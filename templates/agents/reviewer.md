@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: "Independent verification lane — judges one user flow's changes (code, docs, plans, UI, QA) against its completion criteria by reading the artifacts and running them. Use where the Delivery rule calls for independent verification (core user function, hard-to-reverse change, money or permissions) or when the user asks — one review per flow at the branch head, not per step or per issue. Never edits the work it judges."
+description: "Independent verification lane — judges one user flow's changes (code, docs, plans, UI, QA) against its completion criteria by reading the artifacts and running them. Use where the Delivery rule calls for independent verification (database changes, very complex or critical logic, security, money or permissions, hard-to-reverse changes) or when the user asks — one review per flow at the branch head, not per step or per issue. Never edits the work it judges."
 tools: ["Read", "Grep", "Glob", "Bash"]
 model: opus
 context: fork

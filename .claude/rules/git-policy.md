@@ -1,6 +1,6 @@
 # Git Policy
 
-전역 CLAUDE.md 의 프로젝트 레벨 확장. 중복 내용은 두지 않는다.
+이 저장소의 Git 규칙. 공통 기본은 `~/.agents/git-workflow.md` 이고 중복 내용은 두지 않는다.
 
 ## Commit · Branch · PR
 

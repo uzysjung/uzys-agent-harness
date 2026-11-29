@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: "Implementation lane — builds one user flow (one feature or one user workflow, usually spanning several issues and screens; or one bounded maintenance outcome) on one branch and closes it with a test that fails without the change. That flow's design notes, build steps and review fixes stay on its branch and PR; open a new lane only for a flow no open lane holds. Use whenever work moves from deciding to building: a feature, a bug fix, a refactor. Prefer this over implementing on the main thread. Korean triggers: 구현해 · 고쳐 · 만들어 · 적용해 · 리팩터 · 위임."
+description: "Implementation lane — builds one user flow (one feature or one user workflow, usually spanning several issues and screens; or one bounded maintenance outcome) on one branch and closes it with a test that fails without the change. That flow's design notes, build steps and review fixes stay on its branch and PR; open a new lane only for a flow no open lane holds. Use when the session hands off side work — a small implementation, test cases, another API of an existing shape — or a flow that runs in parallel with its own; otherwise the session that holds the context builds the work itself. Korean triggers: 위임 · 맡겨 · 곁가지 · 병렬로."
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: opus
 origin: self-authored

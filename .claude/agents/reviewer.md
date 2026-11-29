@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: "Multi-perspective verification agent. Reviews code, documentation, UI, and QA from an independent evaluator perspective. Enforces Segregation of Duties (SOD) — implementation and verification must be separate. Use for all review phases."
+description: "Multi-perspective verification agent. Reviews code, documentation, UI, and QA from an independent evaluator perspective. Enforces Segregation of Duties (SOD) — implementation and verification must be separate. Use only where independent verification is called for — database changes, very complex or critical logic, security, or this repo's test-policy threshold — or when the user asks."
 tools: ["Read", "Grep", "Glob", "Bash"]
 model: opus
 context: fork
