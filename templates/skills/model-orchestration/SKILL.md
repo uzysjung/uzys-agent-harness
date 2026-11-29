@@ -2,10 +2,9 @@
 name: model-orchestration
 description: >-
   Select models, reasoning effort, and delegation boundaries for a task. Use when
-  choosing direct execution versus subagents, allocating parallel work or
-  independent review, or reducing multi-agent token and context overhead. Favor
-  context reuse and add model calls or workers when their expected contribution
-  justifies the cost.
+  choosing direct execution versus subagents, allocating side work or independent
+  verification, or reducing multi-agent token and context overhead. Keep the work
+  in the session that holds the context; delegate only for a named reason.
 ---
 
 # Model Orchestration
@@ -19,14 +18,15 @@ project requirements remain binding.
 ## 1. Keep ownership with useful context
 
 The current session normally holds the user's intent and relevant project context.
-It chooses the execution structure and owns integration and final acceptance. It
-may plan, draft, implement, run checks, and refine directly, or delegate where
-another model is better suited. Roles describe responsibilities, not model names
-or a requirement for separate workers.
+Keeping that context is worth more than splitting the work: whenever possible the
+same session and model plans, designs, builds, and checks it. The session chooses
+the execution structure and owns integration and final acceptance, and it delegates
+only where §2, §3, or §5 gives a reason. Roles describe responsibilities, not model
+names or a requirement for separate workers.
 
 Keep tightly coupled work together when a handoff would mostly make another
 agent reconstruct the same understanding. Completing the task in one capable
-context is a valid orchestration choice, not a failure to delegate.
+context is the default, not a failure to delegate.
 
 Treat model capability, reasoning effort, and context count as separate choices.
 Where supported, changing model or effort within an existing context may be more
@@ -56,26 +56,25 @@ accumulated in the project's `docs/model-evidence.md`), read its dated entries a
 that evidence and say when none applies; do not infer a routing from model names
 or recency.
 
-For planning and design, keep drafting in the session when context continuity is
-valuable. Use another capable model for problem framing, a first draft, alternative
-designs, trade-off analysis, a focused question, or independent review according to
-the expected information gain. A model useful for review may be the better author.
-Possible arrangements include session drafting followed by useful independent
-review, or session-defined goals and constraints followed by another model's
-design. The session integrates either result; neither arrangement requires an
-extra review by default. Compare separately developed alternatives when their
-different approaches justify the additional work.
+Planning and design stay in the session. Bring in another model to design or to
+review only in the two cases named below. A model useful for review may be the
+better author, so either arrangement works: the session drafts and that model
+reviews, or the session sets goals and constraints and that model designs. The
+session integrates the result; neither arrangement requires an extra review by
+default. Compare separately developed alternatives when their different approaches
+justify the additional work.
 
-Route by how open the work is. When what to do, or the answer itself, is still
-open (setting direction, product planning, scoping, building a plan), use the
-strongest reasoning model available. When a judgment stalls mid-task or a problem
-needs a fresh angle, first measure what you can (run it, check the data, read the
-code) and bring in the strongest model only if the judgment still splits. Design,
-implementation, and verification inside a scope that a spec, the project's
-direction, or a benchmark has already fixed go to a capable general model or the
-session itself. Work with no judgment at all, such as link checks or confirming
-that a rebased change matches the reviewed one, goes to tools, direct execution,
-or the implementer.
+Route by whether the work has a right answer. Use the strongest reasoning model
+available in two cases only: where there is no single right answer (which screens,
+layout, navigation, or information structure serve the user best, how to divide
+menus and how deep to go), and where a technical design is very complex. Have it
+design or review that part. Direction, scoping, planning, design, implementation,
+and verification whose answer can be checked stay in the session. When a judgment
+stalls mid-task or a problem needs a fresh angle, first measure what you can (run
+it, check the data, read the code) and bring in the strongest model only if the
+judgment still splits. Simple side work may go to a subagent or a lighter model
+(§3). Work with no judgment at all, such as link checks or confirming that a
+rebased change matches the reviewed one, goes to tools or direct execution.
 
 Creative work with no single right answer (a name, a brand or product concept, a
 visual direction, copy) gains more from breadth than from depth. Send the same
@@ -93,11 +92,11 @@ or external facts may resolve a risk that more reasoning alone cannot.
 For open work, start at high effort. When open work is also hard to reverse
 (permission boundaries, data deletion, migrations, money), start at a higher
 effort; a high run followed by a rerun pays twice. Being hard to reverse alone
-does not make work open: a migration whose answer is already settled goes to a
-capable builder with a stronger reviewer, not to the strongest model. Count the
-answer as settled only when a spec, a benchmark, or an established pattern
-settles it, and send the work back up when the builder uncovers an open choice. Treat the maximum effort level as an
-exception to raise with the user.
+does not make work open: a migration whose answer is already settled stays with
+the session and gets independent verification (§5), not the strongest model. Count
+the answer as settled only when a spec, a benchmark, or an established pattern
+settles it, and treat an open choice the build uncovers as open work again. Treat
+the maximum effort level as an exception to raise with the user.
 
 Judge every delegated result, from a planner, an implementer, or a reviewer, by
 evidence rather than tone: a shallow report reads as confidently as a sound one.
@@ -122,10 +121,14 @@ new counterexamples or making a judgment.
 
 ## 3. Make additional contexts earn their cost
 
-Add a worker for a concrete benefit: needed expertise or tools, useful context or
-permission isolation, independent scrutiny, or genuinely parallel work that
-shortens the critical path after startup and integration costs. Compare this
-with direct or batched tool use and continuing an existing worker.
+Add a worker for a concrete benefit. Simple side work is one: a small
+implementation, writing test cases, another API of an existing shape, a side build
+or check, a search. The main session keeps the context, hands over what the worker
+needs, and judges what comes back. The others are needed expertise or tools, useful
+context or permission isolation, independent verification where §5 calls for it,
+and genuinely parallel work that shortens the critical path after startup and
+integration costs. Compare each with direct or batched tool use and continuing an
+existing worker.
 
 Choose coherent, independently ownable units. Bundle related work that shares
 context and acceptance criteria instead of splitting by file, phase, or role.
@@ -151,7 +154,9 @@ supported. Start fresh when independence, context overload, or a changed purpose
 makes reuse counterproductive.
 
 Give a worker the objective, essential constraints, relevant artifact and evidence
-references, unresolved question, allowed changes, and completion criteria. Supply
+references, unresolved question, allowed changes, and completion criteria. Where
+the work answers something the user said, pass their words as said rather than a
+restatement. Supply
 enough context to decide correctly, including material failed approaches; favor
 accessible source references over replaying the conversation. Keep critical
 constraints explicit rather than relying on a lossy summary or hidden context.
@@ -188,22 +193,26 @@ existing authority and involves the user only when their decision is needed.
 
 ## 5. Review consequential uncertainty, not every stage
 
-Implementers may write and run relevant tests and correct their work. Writing a
-test and judging whether it sufficiently covers the outcome are different
-responsibilities; assigning a reviewer does not prohibit implementer-written
-tests. Self-checking is verification, not independent review. Add independent
-review when a fresh perspective materially improves assurance or when explicitly
-required.
+Judge the work by tests wherever a test can decide. The session that builds it
+turns each completion criterion into a test that fails without the change and runs
+it; the required user scenarios are covered end to end before release.
+Self-checking is verification, not independent review. Add independent
+verification only where a mistake is costly (database changes, very complex or
+critical logic, security) or when explicitly required; there the verifier also
+checks that those tests actually bite.
 
-Consider the consequence of being wrong: costly-to-reverse product scope or core
-user-flow decisions, long-lived contracts or data models, compatibility, security,
-privacy, deletion, and money. Review uncertain assumptions before dependent work
+A mistake is costly where it is hard to reverse or reaches far: data models and
+migrations, long-lived contracts and compatibility, security, privacy, deletion,
+money, and logic too complex or too central to trust to one reading. Core user
+scenarios are covered by the end-to-end tests rather than by a reviewer. Review
+uncertain assumptions before dependent work
 becomes expensive. Established patterns, confirmed local bug fixes, and mechanical
 updates usually need no additional reviewer unless their actual impact or remaining
 uncertainty warrants one. Apply the same judgment to plans, designs, and code.
 
-Give the reviewer the original objective, constraints, relevant decisions, actual
-artifacts, and execution evidence, with sufficient capability to assess the risks.
+Give the reviewer the user's own words, the original objective, constraints,
+relevant decisions, actual artifacts, and execution evidence, with sufficient
+capability to assess the risks.
 Enable inspection of source code, API and data contracts, and measurements when
 needed; the draft alone may carry the author's mistaken assumptions. Focus on
 consequential assumptions and blind spots without prescribing the conclusion.
@@ -212,6 +221,9 @@ name. Neither model prestige nor agreement among agents substitutes for evidence
 
 Own acceptance and integration: inspect the artifacts and evidence material to
 the outcome, resolve substantiated gaps, and check affected integration behavior.
+Whether the result is what the user asked for is theirs to judge: report it with
+the evidence beside their own words rather than closing it on the session's
+reading.
 Reuse applicable execution and review evidence across stages; revisit areas when
 changes or new information invalidate it. Finish when required readiness is
 supported, rather than commissioning another pass without a likely benefit.

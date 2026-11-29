@@ -92,9 +92,9 @@ A typical rule:
 
 This harness's working principles:
 
-> Choose the depth, timing, and combination of testing, review, and release checks according to actual impact, uncertainty, recovery cost, and existing evidence.
+> Add independent verification only where a mistake is costly (database changes, very complex or critical logic, security) or when explicitly required.
 
-Under the first rule, fixing a typo takes the same steps as changing billing logic. The second gives the model a reason to treat them differently. It doesn't mean testing less. It lets the model judge how much is needed.
+Under the first rule, fixing a typo takes the same steps as changing billing logic. The second puts the extra check where a mistake costs the most. It doesn't mean checking less: tests still judge every behavior change.
 
 ### Goal and finish line first
 
@@ -108,9 +108,9 @@ Hard limits are written down plainly. Destructive actions, deployments, and writ
 
 Every instruction read each session takes up context, and instructions written for an older model's weak spots can get in a newer model's way. So before you install, the wizard shows an estimate of how many tokens the harness's instructions add to every session. Third-party skills are not counted in that number. After you install, the `audit-harness-fit` skill finds instructions your project no longer needs, and procedures that make the agent check the same thing over and over, then suggests what to change.
 
-### The agent that builds is not the one that checks
+### One session keeps the context; tests do the judging
 
-An agent checking its own work tends to miss things. On Claude Code, a `reviewer` subagent that didn't write the code runs your tests or the app and checks the result. On dev tracks, the `model-orchestration` skill also has the agent pick the model and reasoning effort for each task: fast and cheap for light work, stronger where more judgment is needed. That is how speed, cost, and quality get balanced.
+A strong model works best when it keeps the whole context, so the same session plans, builds, and checks the work, and hands only simple side work, such as small implementations, test cases, and searches, to subagents. Completion is judged by tests that fail without the change, and the required user scenarios run end to end before release. Where a mistake is costly, such as database changes, very complex or critical logic, or security, a `reviewer` subagent on Claude Code that didn't write the code runs the tests or the app itself. The strongest reasoning model is kept for questions with no single right answer, like layout and information structure, and for very complex technical design. On dev tracks, the `model-orchestration` skill helps the agent make these calls.
 
 The full working principles are in [templates/CLAUDE.md](templates/CLAUDE.md). They are installed as `CLAUDE-uzys-harness.md` and pulled in by one line in your `CLAUDE.md`. The project's direction is in [docs/NORTH_STAR.md](docs/NORTH_STAR.md).
 
