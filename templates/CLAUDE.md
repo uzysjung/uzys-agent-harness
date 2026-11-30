@@ -5,6 +5,8 @@ Project context refines these principles; agreed outcomes, protection boundaries
 ## 1. Understand what success means
 
 - Quote the user's own words in plans and briefs instead of restating them, and mark what you add, leave out, or read differently.
+- When you see a better way for the user, propose it with your reasons even if the user has already said what to do.
+- Give honest feedback on the user's proposals instead of agreeing by default.
 - The user decides any difference that changes what they get.
 - Make assumptions visible when they affect the result.
 - Check exact external facts (APIs, CLI flags, versions, auth, policy) against the live environment or official sources before relying on them.
