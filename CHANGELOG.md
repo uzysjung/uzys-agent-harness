@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 > v26.x.x 부터 git tag versioning(CalVer, year-2000)으로 통합. CHANGELOG 도 CalVer 로 표기. v0.8.x 는 이전 npm-기반 추적.
 
-## [v26.192.0] — 2026-11-30 (v26.191.0 의 변경을 게시하고, 외부 모델은 용도별로 한 번 묻고 기억한다)
+## [v26.192.0] — 2026-11-30 (update 가 큰 프로젝트에서 죽지 않고, v26.191.0 의 변경을 게시한다)
 
 > v26.191.0 은 릴리즈 CI 의 lint 실패로 npm 에 나가지 않았다. 그 판의 변경(메모리보다 원칙 우선 · `audit-harness-fit` 메모리 정리 · `objective-brief` 서비스 설계 · Gemini 가족 이름 추종)이 이 판으로 함께 나간다 — 내용은 아래 v26.191.0 항목.
 
@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **`external-model-consult` — 용도별 모델 지침이 없으면 먼저 묻고 기억해 쓴다** (#1031, PR #1034) — 한 용도(한국어 다듬기 · 페르소나 리뷰 · 이미지 등)로 Gemini 를 처음 부르기 전에 사용자가 그 용도에 정한 가족 · effort 가 메모리나 프로젝트 지시에 있는지 보고, 없으면 먼저 묻고 답을 기억해 `-t` · `-e` 로 쓴다. 한국어 다듬기처럼 가벼운 설정으로 충분한 용도가 있다.
 
 ### Fixed
+- **`update` · `uninstall` 이 파일이 아주 많은 프로젝트에서 "Maximum call stack size exceeded" 로 죽던 것** (#1027, PR #1037) — 백업을 찾으려고 하네스 자리의 폴더(`.claude/` 등)를 훑는데, `.claude/worktrees/` 처럼 파일이 수십만 개 쌓인 프로젝트에서 목록을 만들다 엔진 한도를 넘어 아무것도 바꾸지 못하고 실패했다. 이제 끝까지 돈다(보고 프로젝트의 26만 개 폴더를 약 1초에).
 - **테스트 파일 포맷** (PR #1035) — v26.191.0 태그 CI 를 막은 `tests/consult-model-tier.test.ts` 포맷 오류.
 
 ## [v26.191.0] — 2026-11-30 (옛 메모리보다 원칙이 앞서고, Gemini 상담은 이름이 바뀌어도 따라간다)
