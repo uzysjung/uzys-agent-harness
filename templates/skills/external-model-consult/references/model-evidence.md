@@ -77,7 +77,7 @@
 | `E-NONE-persona` | 멀티페르소나 · 제3자 비평은 Gemini (Mode P) | 비-Claude 관점이 목적이라는 설계 판단 — Codex 와 비교한 측정 없음 | review 과제 · 찾은 실제 결함 수와 중복률 |
 | `E-NONE-concision` | 간결화 · 재구조화는 Codex (Mode S) | 설계 판단 — 다른 모델과 비교한 측정 없음 | concision 과제 · 보존해야 할 내용 누락 수 · 목표 길이 달성 |
 | `E-NONE-image` | 이미지 기본은 Codex (Mode I) | 운영 사실만 — codex 는 OUT_DIR 로 직접 쓰고 Gemini 는 자기 아티팩트 저장소를 거친다. 화질 비교 측정 없음 | image 과제 · 같은 프롬프트 블라인드 |
-| `E-NONE-pro` | Gemini 호출은 항상 `pro` 티어 (Which tier) | 판단 호출에서 싼 티어로 다시 왕복하는 비용을 피하려는 설계 판단 — 티어별 품질 측정 없음. 운영 사실은 `E-2026-07-26-01` | 같은 과제에서 `pro` 대 빠른 티어 |
+| `E-NONE-pro` | Gemini 호출은 항상 판단용 기본 가족(`auto` = 가장 새 줄에서 agy 가 먼저 나열한 가족, 2026-11-30 `neon` · 그 전 `pro`) · flash 거부 (Which tier) | 판단 호출에서 싼 티어로 다시 왕복하는 비용을 피하려는 설계 판단 — 티어별 품질 측정 없음. 운영 사실은 `E-2026-07-26-01` | 같은 과제에서 `pro` 대 빠른 티어 |
 | `E-NONE-codex-model` | codex 는 `-m` 없이 사용자 설정 모델 (How to call it) | 적어 둔 모델 ID 가 낡아 은퇴한 모델에 묶이는 것을 막는 설계 판단 — 어느 Codex 모델이 낫다는 측정 없음 | 해당 없음(선택이 아니라 위임) |
 
 ## 항목

@@ -52,6 +52,26 @@ const STUB_MODELS = [
   "gpt-oss-120b-medium",
 ];
 
+/**
+ * 실측 `agy models` 출력(2026-11-30) — Google 이 가족 이름을 버전 번호(pro · flash)에서 원소 이름
+ * (neon · hydrogen · carbon · argon)으로 바꿨다. 탭 뒤 표시 이름까지 실제 모양 그대로 둔다 — 래퍼가
+ * 그 꼬리를 슬러그로 착각하면 안 된다. `gemini-pro-orchestrator-neon` 은 버전 없는 라우팅 슬러그라
+ * neon 가족으로 잡히면 안 된다.
+ */
+const STUB_MODELS_2026_11 = [
+  "gemini-4-neon-high\tGemini 4 Neon (High)",
+  "gemini-4-neon-xhigh\tGemini 4 Neon (XHigh)",
+  "gemini-4-neon-medium\tGemini 4 Neon (Medium)",
+  "gemini-4-neon-low\tGemini 4 Neon (Low)",
+  "gemini-4-carbon-high\tGemini 4 Carbon (High)",
+  "gemini-4-hydrogen-xhigh\tGemini 4 Hydrogen (XHigh)",
+  "gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)",
+  "gemini-pro-orchestrator-neon\tOrchestrator (Neon)",
+  "gemini-3.8-flash-high\tGemini 3.8 Flash (High)",
+  "claude-opus-5-5-high\tClaude Opus 5.5 (High)",
+  "gpt-oss-120b-medium\tGPT-OSS 120B (Medium)",
+];
+
 let dir = "";
 let logPath = "";
 
@@ -70,7 +90,7 @@ function agyStub(models: readonly string[] = STUB_MODELS): string {
   return writeStub(
     "agy",
     `if [ "\${1:-}" = "models" ]; then
-  printf '%s\\n' ${models.map((m) => `'${m}'`).join(" ")}
+  printf '%b\\n' ${models.map((m) => `'${m}'`).join(" ")}
   exit 0
 fi
 printf '%s\\n' "$@" > "$LOG"
@@ -145,21 +165,85 @@ describe("external-model-consult — 래퍼 2종이 통합 스킬 아래에 실�
 });
 
 describe("gemini-ask.sh — 티어로 고르고, 모델은 agy models 에서 derive 한다", () => {
-  it("기본 티어는 pro — 가족 안에서 **버전이 가장 높은** 것을 고른다 (나열 순서가 아니라)", () => {
-    const r = run(GEMINI, ["hello"], { AGY_BIN: agyStub() });
+  it("기본(auto)은 가장 새 Gemini 줄에서 agy 가 먼저 나열한 가족 — 그 가족의 가장 높은 effort (2026-11-30 → neon xhigh)", () => {
+    const r = run(GEMINI, ["hello"], { AGY_BIN: agyStub(STUB_MODELS_2026_11), GEMINI_CONSULT_TIER: "" });
+    expect(r.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-4-neon-xhigh");
+    expect(r.err).toContain("auto → newest Gemini family 'neon'");
+  });
+
+  it("auto 는 이름이 바뀌어도 따라간다 — 새 줄(5)이 나오면 코드 수정 없이 그 가족으로, flash 는 제외", () => {
+    const renamed = [
+      "gemini-6-flash-high\tGemini 6 Flash (High)",
+      ...STUB_MODELS_2026_11,
+      "gemini-5-xenon-high\tGemini 5 Xenon (High)",
+      "gemini-5-xenon-low\tGemini 5 Xenon (Low)",
+    ];
+    const r = run(GEMINI, ["hello"], { AGY_BIN: agyStub(renamed), GEMINI_CONSULT_TIER: "" });
+    expect(r.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-5-xenon-high");
+  });
+
+  it("auto 는 옛 이름 목록(pro · flash)에서도 flash 를 건너뛰고 pro 의 최신 버전을 고른다", () => {
+    const r = run(GEMINI, ["hello"], { AGY_BIN: agyStub(), GEMINI_CONSULT_TIER: "" });
     expect(r.code).toBe(0);
     expect(modelOf(sentArgs())).toBe("gemini-3.2-pro-high");
   });
 
-  it("flash 는 티어가 아니다 — Gemini 호출은 pro 단일 (사용자 결정 2026-07-26)", () => {
+  it("GEMINI_CONSULT_TIER 로 기본 가족을 고정할 수 있다", () => {
+    const r = run(GEMINI, ["hello"], {
+      AGY_BIN: agyStub(STUB_MODELS_2026_11),
+      GEMINI_CONSULT_TIER: "hydrogen",
+    });
+    expect(r.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-4-hydrogen-xhigh");
+  });
+
+  it("가족 이름은 상수 목록이 아니다 — agy 가 주는 가족이면 -t 로 고른다 (hydrogen · carbon)", () => {
+    const h = run(GEMINI, ["-t", "hydrogen", "hello"], { AGY_BIN: agyStub(STUB_MODELS_2026_11) });
+    expect(h.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-4-hydrogen-xhigh");
+    const c = run(GEMINI, ["-t", "carbon", "hello"], { AGY_BIN: agyStub(STUB_MODELS_2026_11) });
+    expect(c.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-4-carbon-high");
+  });
+
+  it("-e 는 가족 안의 effort 를 고른다 — 없는 effort 는 exit 3, 모르는 값은 exit 2", () => {
+    const ok = run(GEMINI, ["-t", "hydrogen", "-e", "low", "hello"], {
+      AGY_BIN: agyStub(STUB_MODELS_2026_11),
+    });
+    expect(ok.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-4-hydrogen-low");
+    expect(ok.err).toContain("tier 'hydrogen' (low) → model 'gemini-4-hydrogen-low'");
+    const missing = run(GEMINI, ["-t", "carbon", "-e", "low", "hello"], {
+      AGY_BIN: agyStub(STUB_MODELS_2026_11),
+    });
+    expect(missing.code).toBe(3);
+    const bad = run(GEMINI, ["-e", "ultra", "hello"], { AGY_BIN: agyStub(STUB_MODELS_2026_11) });
+    expect(bad.code).toBe(2);
+    expect(bad.err).toContain("unknown effort");
+  });
+
+  it("버전 없는 라우팅 슬러그(gemini-pro-orchestrator-neon)는 가족 모델로 잡지 않는다", () => {
+    const onlyRouter = ["gemini-pro-orchestrator-neon\tOrchestrator (Neon)"];
+    const r = run(GEMINI, ["-t", "neon", "hello"], { AGY_BIN: agyStub(onlyRouter) });
+    expect(r.code).toBe(3);
+  });
+
+  it("옛 이름 pro 도 agy 가 주면 그대로 된다 — 가족 안에서 **버전이 가장 높은** 것 (나열 순서가 아니라)", () => {
+    const r = run(GEMINI, ["-t", "pro", "hello"], { AGY_BIN: agyStub() });
+    expect(r.code).toBe(0);
+    expect(modelOf(sentArgs())).toBe("gemini-3.2-pro-high");
+  });
+
+  it("flash 는 거부한다 — 외부 왕복은 판단용이다 (사용자 결정 2026-07-26)", () => {
     // 이 스킬이 존재하는 이유가 곧 정책의 근거다: 외부 왕복을 감수하는 건 **판단**이 필요할
     // 때뿐이고(번역투 아닌 한국어·서로 무너지지 않는 페르소나·내가 놓친 지적), 그런 호출에서
     // 싼 티어는 정확히 사러 온 것을 깎는다. 다시 돌려야 하는 왕복이 제대로 한 왕복보다 비싸다.
     // 삭제가 아니라 **거부**로 두는 이유: 지우기만 하면 누가 flash 를 되살려도 아무도 안 막는다.
     const r = run(GEMINI, ["-t", "flash", "hello"], { AGY_BIN: agyStub() });
     expect(r.code).toBe(2);
-    expect(r.err).toContain("unknown tier");
-    expect(r.err).toContain("pro | claude");
+    expect(r.err).toContain("refused");
   });
 
   it("-t claude 는 agy 가 주는 Claude 모델로 간다 (Gemini quota 와 별도 풀)", () => {
@@ -174,8 +258,15 @@ describe("gemini-ask.sh — 티어로 고르고, 모델은 agy models 에서 der
     expect(modelOf(sentArgs())).toBe("some-custom-model");
   });
 
-  it("모르는 티어는 exit 2 — 조용히 기본 티어로 떨어지지 않는다", () => {
+  it("agy 가 안 주는 가족은 exit 3 + 가진 목록 — 조용히 기본 티어로 떨어지지 않는다", () => {
     const r = run(GEMINI, ["-t", "turbo", "hello"], { AGY_BIN: agyStub() });
+    expect(r.code).toBe(3);
+    expect(r.err).toContain("no 'turbo' model");
+    expect(r.err).toContain("gemini-3.1-pro-high");
+  });
+
+  it("티어는 정규식에 들어가므로 소문자 낱말만 받는다 — 그 밖은 exit 2", () => {
+    const r = run(GEMINI, ["-t", "neon|claude", "hello"], { AGY_BIN: agyStub() });
     expect(r.code).toBe(2);
     expect(r.err).toContain("unknown tier");
   });
@@ -307,7 +398,11 @@ echo "too late"
 `,
     );
     const started = Date.now();
-    const r = run(GEMINI, ["hello"], { AGY_BIN: join(dir, "agy"), GEMINI_CONSULT_TIMEOUT: "1" });
+    // 기본 가족(neon)이 아니라 이 스텁이 주는 pro 를 고른다 — 이 테스트가 보는 것은 모델 선택이 아니라 timeout 이다.
+    const r = run(GEMINI, ["-t", "pro", "hello"], {
+      AGY_BIN: join(dir, "agy"),
+      GEMINI_CONSULT_TIMEOUT: "1",
+    });
     const elapsed = Date.now() - started;
     expect(r.code).toBe(124);
     expect(r.err).toMatch(/killed after 1s/);

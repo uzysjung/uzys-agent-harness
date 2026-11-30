@@ -4,17 +4,27 @@
 # on stdout, wrapped in <untrusted-gemini-output> tags; progress → stderr.
 #
 # Usage:
-#   gemini-ask.sh [-t TIER] [-m MODEL] "PROMPT"     # text (Korean polish / persona review)
-#   gemini-ask.sh [-t TIER] [-m MODEL] <<'EOF'      # multi-line prompt via stdin
+#   gemini-ask.sh [-t TIER] [-e EFFORT] [-m MODEL] "PROMPT"   # text (Korean polish / persona review)
+#   gemini-ask.sh [-t TIER] [-e EFFORT] [-m MODEL] <<'EOF'    # multi-line prompt via stdin
 #   ...multi-line prompt...
 #   EOF
 #   gemini-ask.sh -g OUT_DIR [-t TIER] "PROMPT"     # image gen: files copied to OUT_DIR
 #   gemini-ask.sh -- "-leading-dash prompt"         # `--` ends option parsing
 #
-# TIER (default: pro) selects a model FAMILY; the concrete model is resolved
-# from `agy models` at call time, so no version string is pinned in here:
-#   pro    — gemini-*-pro-*   : every Gemini call this skill makes
-#   claude — claude-*         : a non-Gemini reply, or the Gemini quota is spent
+# TIER (default: auto, or $GEMINI_CONSULT_TIER) selects a model FAMILY; the
+# concrete model is resolved from `agy models` at call time, so no version or
+# family name is pinned in here:
+#   auto     — the newest Gemini line agy offers (highest version, flash and
+#              version-less routing slugs excluded); among families on that line,
+#              the one agy lists first. Follows Google's renames with no edit
+#              (2026-11-30 this resolves to the neon family).
+#   <family> — gemini-<version>-<family>-* : any Gemini family `agy models` offers
+#              (2026-11-30: neon, hydrogen, carbon, argon; older lines used pro).
+#              flash is refused (user decision 2026-07-26: an external
+#              round-trip is for judgment, not speed).
+#   claude   — claude-*                    : a non-Gemini reply, or the Gemini quota is spent
+# EFFORT (default: the highest offered) picks the effort suffix inside the
+# family: low | medium | high | xhigh.
 # `-m SLUG` skips tier resolution entirely — pass an exact slug from
 # `agy models`, or a custom model configured in agy's settings.
 #
@@ -35,7 +45,8 @@ set -euo pipefail
 AGY="${AGY_BIN:-$(command -v agy || echo "$HOME/.local/bin/agy")}"
 # Pick a FAMILY (see resolution below), never a version. Empty MODEL means
 # "resolve TIER against `agy models`"; a non-empty one is used verbatim.
-TIER="${GEMINI_CONSULT_TIER:-pro}"
+TIER="${GEMINI_CONSULT_TIER:-auto}"
+EFFORT="${GEMINI_CONSULT_EFFORT:-}"
 MODEL="${GEMINI_CONSULT_MODEL:-}"
 TIMEOUT_S="${GEMINI_CONSULT_TIMEOUT:-300}"
 # Where agy drops generated artifacts (images land here, not in cwd, because
@@ -43,12 +54,13 @@ TIMEOUT_S="${GEMINI_CONSULT_TIMEOUT:-300}"
 BRAIN_DIR="${GEMINI_CONSULT_BRAIN:-$HOME/.gemini/antigravity-cli/brain}"
 OUTDIR=""
 
-while getopts "m:g:t:" opt; do
+while getopts "m:g:t:e:" opt; do
   case "$opt" in
     m) MODEL="$OPTARG" ;;
     g) OUTDIR="$OPTARG" ;;
     t) TIER="$OPTARG" ;;
-    *) echo 'usage: gemini-ask.sh [-t pro|claude] [-m MODEL] [-g OUT_DIR] "PROMPT"' >&2; exit 2 ;;
+    e) EFFORT="$OPTARG" ;;
+    *) echo 'usage: gemini-ask.sh [-t FAMILY|claude] [-e low|medium|high|xhigh] [-m MODEL] [-g OUT_DIR] "PROMPT"' >&2; exit 2 ;;
   esac
 done
 shift $((OPTIND - 1))
@@ -119,19 +131,42 @@ cd "$WORKDIR"
 # 2026-07-26, a flash line was 3.6 while pro was still 3.1 — so neither "newest" nor
 # "best" can be spelled as a constant.
 if [ -z "$MODEL" ]; then
-  case "$TIER" in
-    pro) TIER_RE='^gemini-.*-pro(-|$)' ;;
-    claude) TIER_RE='^claude-' ;;
-    *) echo "gemini-ask.sh: unknown tier '$TIER' (expected pro | claude; use -m for an exact slug)" >&2; exit 2 ;;
-  esac
   MODELS_ERR="$(mktemp)"
   MODELS="$(env -i PATH="$PATH" HOME="$HOME" TERM="${TERM:-dumb}" "$AGY" models 2>"$MODELS_ERR")" || MODELS=""
+  if [ "$TIER" = "auto" ]; then
+    # Newest line first (version compared numerically), then agy's own listing order.
+    AUTO="$(printf '%s\n' "$MODELS" | awk '
+      match($1, /^gemini-[0-9][0-9.]*-[a-z]+(-|$)/) {
+        n = split($1, part, "-"); fam = part[3]
+        if (fam == "flash") next
+        split(part[2], v, "."); score = (v[1] + 0) * 1000 + (v[2] + 0)
+        if (score > best) { best = score; pick = fam }
+      }
+      END { if (pick != "") print pick }')" || AUTO=""
+    if [ -n "$AUTO" ]; then
+      echo "gemini-ask.sh: auto → newest Gemini family '$AUTO'" >&2
+      TIER="$AUTO"
+    fi
+  fi
+  # The tier goes into a regex, so only a plain lowercase word is accepted.
+  case "$TIER" in
+    claude) TIER_RE='^claude-' ;;
+    flash) echo "gemini-ask.sh: tier 'flash' is refused — this skill calls Gemini for judgment; pick a stronger family with -t (see \`agy models\`)" >&2; exit 2 ;;
+    *[!a-z]* | "") echo "gemini-ask.sh: unknown tier '$TIER' (expected a Gemini family name such as neon, or claude; use -m for an exact slug)" >&2; exit 2 ;;
+    # A version segment is required, so routing slugs such as
+    # `gemini-pro-orchestrator-neon` never stand in for the family itself.
+    *) TIER_RE="^gemini-[0-9][0-9.]*-${TIER}(-|\$|[[:space:]])" ;;
+  esac
+  case "$EFFORT" in
+    "" | low | medium | high | xhigh) ;;
+    *) echo "gemini-ask.sh: unknown effort '$EFFORT' (expected low | medium | high | xhigh)" >&2; exit 2 ;;
+  esac
   # Rank candidates: version desc, then capability (opus > sonnet), then effort
   # (high/thinking > medium > low). Digits are read positionally so both slug
   # shapes rank alike — `gemini-3.1-pro-high` and `claude-opus-4-6-thinking`.
   # Fixed-width keys mean a plain `sort -r` suffices (BSD sort has no -V), and
   # `awk NR==1` (not `head -1`) avoids a SIGPIPE under `set -o pipefail`.
-  MODEL="$(printf '%s\n' "$MODELS" | grep -E "$TIER_RE" | awk -F- '
+  MODEL="$(printf '%s\n' "$MODELS" | grep -E "$TIER_RE" | awk -F- -v want="$EFFORT" '
     {
       maj = 0; min = 0; qual = 0; eff = 0
       for (i = 1; i <= NF; i++) {
@@ -141,16 +176,23 @@ if [ -z "$MODEL" ]; then
         }
         if ($i == "opus") qual = 2
         else if ($i == "sonnet") qual = 1
-        if ($i == "high" || $i == "thinking") eff = 3
-        else if ($i == "medium") eff = 2
-        else if ($i == "low") eff = 1
+        # `agy models` prints "slug<TAB>Display name"; compare a copy so $0 stays intact.
+        f = $i; sub(/[[:space:]].*/, "", f)
+        if (f == "xhigh") eff = 4
+        else if (f == "high" || f == "thinking") eff = 3
+        else if (f == "medium") eff = 2
+        else if (f == "low") eff = 1
+      }
+      if (want != "") {
+        w = (want == "xhigh") ? 4 : (want == "high") ? 3 : (want == "medium") ? 2 : 1
+        if (eff != w) next
       }
       printf "%03d%03d%d%d %s\n", maj, min, qual, eff, $0
     }' | sort -r | awk 'NR == 1 { print $2 }')" || MODEL=""
   if [ -z "$MODEL" ]; then
     # Never silently fall back to some other tier: the caller asked for this
     # family for a reason, and a wrong-family answer looks like a right one.
-    echo "gemini-ask.sh: no '$TIER' model offered by \`agy models\` — available:" >&2
+    echo "gemini-ask.sh: no '$TIER'${EFFORT:+ ($EFFORT)} model offered by \`agy models\` — available:" >&2
     printf '%s\n' "$MODELS" | sed 's/^/  /' >&2
     if [ -s "$MODELS_ERR" ]; then
       # Surface agy's own stderr — an auth/network failure here looks exactly
@@ -160,7 +202,7 @@ if [ -z "$MODEL" ]; then
     fi
     exit 3
   fi
-  echo "gemini-ask.sh: tier '$TIER' → model '$MODEL'" >&2
+  echo "gemini-ask.sh: tier '$TIER'${EFFORT:+ ($EFFORT)} → model '$MODEL'" >&2
 else
   echo "gemini-ask.sh: model '$MODEL' (explicit)" >&2
 fi
