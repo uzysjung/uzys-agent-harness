@@ -18,7 +18,7 @@
 ## Session Cleanup (세션 종료 · `/clear` · `/compact` 직전 필수)
 
 0. **띄운 것을 닫는다** — 이 세션의 백그라운드 프로세스·서브에이전트를 종료한다. 세션이 끝나도 프로세스는 안 끝난다: 부모만 죽고 `ppid=1` 로 재부모화돼 메모리·포트·파일락을 계속 쥔다. `ps -eo pid,ppid,etime,command | grep "$(pwd)"` 로 확인, 알아보는 것만. **다른 프로젝트의 프로세스는 건드리지 않는다.**
-1. `gh pr list --state open` — 잔존 PR 이 있으면 **자동 머지 금지**(사용자 명시 합의 필수). `# / title / branch / CI status / mergeable` 을 보고하고 머지 · 그대로 두기 · draft 전환 · 취소를 묻는다.
+1. `gh pr list --state open` — 잔존 PR 은 북극성 기준으로 의심의 여지 없이 해야 하고 게이트를 통과한 것만 머지한다(루트 `CLAUDE.md` §Boundaries). 나머지는 `# / title / branch / CI status / mergeable` 을 보고하고 머지 · 그대로 두기 · draft 전환 · 취소를 묻는다.
 
 ## Post-Merge Cleanup
 
