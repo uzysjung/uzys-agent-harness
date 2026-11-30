@@ -97,8 +97,11 @@ bash "<skill-dir>/scripts/gemini-ask.sh" "PROMPT"
 bash "<skill-dir>/scripts/gemini-ask.sh" <<'EOF'
 ...multi-line prompt...
 EOF
-# -t TIER picks a model FAMILY (pro is the default; see "Which tier"):
+# -t TIER picks a model FAMILY (default auto = the newest Gemini line; see "Which tier"):
 bash "<skill-dir>/scripts/gemini-ask.sh" -t claude "PROMPT"
+# -e EFFORT picks the effort inside the family (low | medium | high | xhigh;
+# default the highest the family offers):
+bash "<skill-dir>/scripts/gemini-ask.sh" -t neon -e low "PROMPT"
 # -m SLUG skips tier resolution — read the slug out of `agy models`, never type
 # one from memory (agy rejects a retired model outright):
 bash "<skill-dir>/scripts/gemini-ask.sh" -m SLUG "PROMPT"
@@ -127,7 +130,7 @@ model beats another, ledger `E-NONE-codex-model`.)
 
 **Output contract.** stdout carries only the model's reply, wrapped in
 `<untrusted-gemini-output>` / `<untrusted-codex-output>` tags. stderr carries
-progress, the resolved model line (`tier 'pro' → model '…'`), and — with `-g` —
+progress, the resolved model line (`tier 'neon' → model '…'`, after `auto → …` when the default picked it), and — with `-g` —
 the list of collected files. Read both streams; relay the model line back when the
 tier mattered (which model answered is part of the answer). **Flags must come
 before the prompt** — trailing flags fail loud rather than being silently dropped.
@@ -182,10 +185,20 @@ wrapper guardrail. Read references relative to this SKILL.md, not the caller's c
   (`1. … 2. … 3. …`) and ask for the same numbering back, instead of one call per
   string.
 
-## Which tier — `pro` / `claude` (Gemini side)
+## Which tier — a Gemini family / `claude`
 
 `-t ` picks a model **family**; the concrete model is resolved from `agy models`
-on every call, so nothing here pins a version. Two measured facts shape the policy
+on every call, so nothing here pins a version. **Any Gemini family `agy models`
+lists works** — the wrapper matches `gemini-<version>-<family>-*`, so a renamed
+line needs no code change. Google does rename them: through 2026-07 the lines were
+`pro` and `flash`; on 2026-11-30 `agy models` listed `neon`, `hydrogen`, `carbon`
+and `argon`. **The default `auto` follows these changes by itself:** it takes the
+newest Gemini line agy offers (highest version; `flash` and version-less routing
+slugs left out) and, among the families on that line, the one agy lists first —
+on 2026-11-30 that is `neon`. The stderr line `auto → newest Gemini family '…'`
+says which; relay it. `GEMINI_CONSULT_TIER` pins a family instead. Which renamed
+family is strongest is not something the name tells you; third-party comparisons
+disagree, so do not claim a ranking you have not measured. Two measured facts shape the policy
 (ledger `E-2026-07-26-01` — one account, one observation):
 
 - **A tier name tells you nothing about recency.** The families do not share a
@@ -199,7 +212,8 @@ on every call, so nothing here pins a version. Two measured facts shape the poli
   166h` while a `claude` call in the same minute answered normally. Lowering the
   tier does not dodge it — there is nothing below to fall back to.
 
-**Every Gemini call this skill makes uses `pro`.** The reason is what the skill is
+**Every Gemini call this skill makes uses the default (`auto`) family at its highest effort — never `flash`,
+which the wrapper refuses.** Lower the effort with `-e` only when the user asks for it. The reason is what the skill is
 for: it exists because a second model's *judgment* is worth an external round-trip
 — natural Korean that doesn't read translated, personas that stay distinct,
 critique that finds what you missed. Those are exactly the calls where a cheaper
@@ -286,8 +300,8 @@ Both wrappers share the shape:
 
 | exit | 의미 | 행동 |
 |---|---|---|
-| `2` | usage (empty prompt · trailing flags · bad OUT_DIR · unknown `-t ` tier) | 호출을 고쳐라. 그대로 재전송 금지 |
-| `3` | CLI 미설치, **또는 `agy models` 가 그 티어를 하나도 안 준다** | 설치·인증은 사용자 몫. stderr 가 가진 목록을 보여주니 `-m ` 으로 고르고, **다른 가족으로 대체하지 마라** |
+| `2` | usage (empty prompt · trailing flags · bad OUT_DIR · `-t ` 가 소문자 낱말이 아님 · `flash` · 모르는 `-e `) | 호출을 고쳐라. 그대로 재전송 금지 |
+| `3` | CLI 미설치, **또는 `agy models` 가 그 가족(· effort)을 하나도 안 준다** | 설치·인증은 사용자 몫. stderr 가 가진 목록을 보여준다. **기본 가족이 이름을 바꿔 사라졌으면** 목록에서 이어받을 가족을 `-t ` 로 골라 다시 부르고, 어느 가족이 답했는지 사용자에게 말하고 `GEMINI_CONSULT_TIER` 를 맞춘다. **사용자가 가족을 지정했으면 다른 가족으로 대체하지 마라** — 보고한다 |
 | `4` | secret-shaped prompt refused | 시크릿을 빼라. override 는 확인된 오탐일 때만 |
 | `5` | image mode produced no artifacts | 태그 안 메시지가 이유를 말한다(대개 정책 거부·쿼터). 프롬프트를 고쳐라, 맹목 재시도 금지 |
 | `124` | timed out (`*_CONSULT_TIMEOUT`, default 300s) | 같은 프롬프트를 그대로 다시 돌리지 마라. 사용자에게 알리고 단축/포기를 묻는다 |

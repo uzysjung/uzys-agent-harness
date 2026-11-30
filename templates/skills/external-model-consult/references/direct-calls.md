@@ -31,7 +31,7 @@ Notes before either block:
   AGY="${AGY_BIN:-$(command -v agy || echo "$HOME/.local/bin/agy")}"
   [ -x "$AGY" ] || { echo "agy not found — ask the user to install it" >&2; exit 3; }
   "$AGY" models   # → read the list, pick a slug for the tier you want:
-                  #   gemini-*-pro-* · claude-*
+                  #   gemini-<version>-<family>-* (e.g. neon) · claude-*
   D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
   cd "$D" && "$AGY" --model="<slug>" -p "PROMPT"
 )
