@@ -12,141 +12,141 @@
     "base": {
       "directive": {
         "items": 7,
-        "tokens": 3813
+        "tokens": 3844
       },
       "firing": {
         "items": 16,
-        "tokens": 1974
+        "tokens": 1991
       }
     },
     "tooling": {
       "directive": {
         "items": 8,
-        "tokens": 3925
+        "tokens": 3956
       },
       "firing": {
         "items": 16,
-        "tokens": 1974
+        "tokens": 1991
       }
     },
     "csr-supabase": {
       "directive": {
         "items": 8,
-        "tokens": 4005
+        "tokens": 4036
       },
       "firing": {
         "items": 17,
-        "tokens": 2095
+        "tokens": 2112
       }
     },
     "csr-fastify": {
       "directive": {
         "items": 8,
-        "tokens": 4005
+        "tokens": 4036
       },
       "firing": {
         "items": 17,
-        "tokens": 2095
+        "tokens": 2112
       }
     },
     "csr-fastapi": {
       "directive": {
         "items": 8,
-        "tokens": 4005
+        "tokens": 4036
       },
       "firing": {
         "items": 17,
-        "tokens": 2095
+        "tokens": 2112
       }
     },
     "ssr-htmx": {
       "directive": {
         "items": 8,
-        "tokens": 4161
+        "tokens": 4192
       },
       "firing": {
         "items": 16,
-        "tokens": 1974
+        "tokens": 1991
       }
     },
     "ssr-htmx-fastify": {
       "directive": {
         "items": 8,
-        "tokens": 3983
+        "tokens": 4014
       },
       "firing": {
         "items": 16,
-        "tokens": 1974
+        "tokens": 1991
       }
     },
     "ssr-htmx-hono": {
       "directive": {
         "items": 8,
-        "tokens": 4110
+        "tokens": 4141
       },
       "firing": {
         "items": 16,
-        "tokens": 1974
+        "tokens": 1991
       }
     },
     "ssr-nextjs": {
       "directive": {
         "items": 8,
-        "tokens": 4005
+        "tokens": 4036
       },
       "firing": {
         "items": 17,
-        "tokens": 2095
+        "tokens": 2112
       }
     },
     "data": {
       "directive": {
         "items": 7,
-        "tokens": 3813
+        "tokens": 3844
       },
       "firing": {
         "items": 17,
-        "tokens": 2046
+        "tokens": 2063
       }
     },
     "executive": {
       "directive": {
         "items": 5,
-        "tokens": 2792
+        "tokens": 2823
       },
       "firing": {
         "items": 6,
-        "tokens": 772
+        "tokens": 789
       }
     },
     "full": {
       "directive": {
         "items": 9,
-        "tokens": 4117
+        "tokens": 4148
       },
       "firing": {
         "items": 19,
-        "tokens": 2256
+        "tokens": 2273
       }
     },
     "project-management": {
       "directive": {
         "items": 5,
-        "tokens": 2792
+        "tokens": 2823
       },
       "firing": {
         "items": 5,
-        "tokens": 683
+        "tokens": 700
       }
     },
     "growth-marketing": {
       "directive": {
         "items": 5,
-        "tokens": 2792
+        "tokens": 2823
       },
       "firing": {
         "items": 5,
-        "tokens": 683
+        "tokens": 700
       }
     }
   },
@@ -160,7 +160,7 @@
     "north-star": 136,
     "gh-issue-workflow": 136,
     "objective-brief": 139,
-    "audit-harness-fit": 133,
+    "audit-harness-fit": 150,
     "model-orchestration": 91,
     "external-model-consult": 171,
     "self-hosted-github-runner": 78,

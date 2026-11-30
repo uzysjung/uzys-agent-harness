@@ -129,6 +129,15 @@ ledger below is what makes the comparison complete.
 Report the precedence table, the ledger (or its per-verdict counts with the
 not-assessed list), and the applied edit for each finding.
 
+**After a harness update, or when memory and principles disagree.** The
+references are the installed working principles and rules as they are now; the
+subjects are the agent's memory notes. Read the memory where the client keeps
+it, which may be outside the project: Claude Code keeps per-project notes under
+`~/.claude/projects/<project>/memory/` with a `MEMORY.md` index. A note that
+repeats an older decision the principles have since replaced is *stale*: rewrite
+it to the current decision or delete it, and update its index line. Use one
+conflict you can already name as the known-conflict control.
+
 ## Instruction value and capability fit
 
 Assess the contribution to accepted outcomes: project-specific knowledge, usable
