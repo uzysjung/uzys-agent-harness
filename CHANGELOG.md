@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 > v26.x.x 부터 git tag versioning(CalVer, year-2000)으로 통합. CHANGELOG 도 CalVer 로 표기. v0.8.x 는 이전 npm-기반 추적.
 
+## [v26.191.0] — 2026-11-30 (옛 메모리보다 원칙이 앞서고, Gemini 상담은 이름이 바뀌어도 따라간다)
+
+### Changed
+- **Working Principles §6 — 메모리 기록이 원칙 · 설치된 룰과 부딪히면 원칙을 따르고 그 기록을 고치거나 지운다** (#1029, PR #1030) — 업데이트로 원칙이 바뀐 뒤 에이전트 메모리에 옛 결정이 남아 있어도 충돌하는 순간 원칙이 이긴다. 네 CLI 모두 매 세션 읽는다. `audit-harness-fit` 에 "메모리 정리" 요청이 닿고, 업데이트 뒤에는 새 원칙 · 룰을 기준으로 프로젝트 밖의 메모리(Claude Code `~/.claude/projects/<project>/memory/`)까지 읽어 낡은 기록을 고친다. 상주 지시문 약 3,925 → 3,956 토큰(tooling).
+  - 근거: v26.189.0 · v26.190.0 뒤 메인테이너 세션의 메모리에 새 원칙과 부딪히는 옛 결정 3건이 남아 있었고, 사용자가 묻기 전까지 아무도 찾지 못했다. 새 줄이 행동을 바꾸는지는 아직 재지 않았다.
+- **`objective-brief` — 기획은 서비스 설계이고, 당연한 조사 · 상식은 브리프에 넣지 않는다** (PR #1019) — 화면 · UX · 정보구조 · 디자인을 정하는 일은 열린 일이다. 받는 쪽이 어차피 하는 검색 · 리서치 · 서비스 비교와 상식은 넣지 않는다. 가장 강한 모델은 정답이 열린 일과 매우 복잡한 기술 설계에만 넘긴다(ADR-122 와 맞춤).
+
+### Fixed
+- **`external-model-consult` — Gemini 가족 이름이 바뀌어도 따라간다** (#1031, PR #1032) — `agy models` 에서 `pro` 줄이 사라지고(neon · hydrogen · carbon · argon) 기본 호출이 전부 실패하던 것을 고쳤다. 기본 `auto` 가 가장 새 Gemini 줄에서 agy 가 먼저 나열한 가족을 고르고(2026-11-30 = neon xhigh), 어느 가족이 골렸는지 화면에 남긴다. `-t` 는 agy 가 주는 어떤 가족이든 받고(flash 거부는 유지), `-e` 로 가족 안의 effort 를 고른다.
+
 ## [v26.190.0] — 2026-11-30 (더 나은 방법은 적극 제안하고, 사용자 제안에는 솔직히 답한다)
 
 ### Changed
