@@ -198,17 +198,26 @@ export function withoutAppleDouble<T extends string | { name: string }>(
  * `engines` 는 `>=20.0.0` 이다. 20.0.x 에서 조용히 `undefined` 를 흘리는 대신 직접 순회한다.
  */
 export function listFilesRecursive(dir: string, prefix = ""): string[] {
-  if (!existsSync(dir)) return [];
   const out: string[] = [];
+  collectFiles(dir, prefix, out);
+  return out;
+}
+
+/**
+ * #1027 — 하위 결과를 `out.push(...child)` 로 펼치면 한 폴더 밑에 파일이 십만 개 넘게 있을 때(설치자의
+ * `.claude/worktrees/` 에 git worktree · `.venv` 가 4 GB 쌓인 실제 사례) 펼친 인자 수가 엔진 한도를 넘어
+ * `Maximum call stack size exceeded` 로 update · uninstall 이 통째로 죽었다. 결과 배열 하나에 바로 쌓는다.
+ */
+function collectFiles(dir: string, prefix: string, out: string[]): void {
+  if (!existsSync(dir)) return;
   for (const entry of withoutAppleDouble(readdirSync(dir, { withFileTypes: true }))) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      out.push(...listFilesRecursive(join(dir, entry.name), rel));
+      collectFiles(join(dir, entry.name), rel, out);
     } else if (entry.isFile()) {
       out.push(rel);
     }
   }
-  return out;
 }
 
 /**
@@ -220,17 +229,26 @@ export function listEntriesRecursive(
   dir: string,
   prefix = "",
 ): Array<{ rel: string; link: boolean }> {
-  if (!existsSync(dir)) return [];
   const out: Array<{ rel: string; link: boolean }> = [];
+  collectEntries(dir, prefix, out);
+  return out;
+}
+
+/** #1027 — `collectFiles` 와 같은 이유로 결과 배열 하나에 바로 쌓는다. */
+function collectEntries(
+  dir: string,
+  prefix: string,
+  out: Array<{ rel: string; link: boolean }>,
+): void {
+  if (!existsSync(dir)) return;
   for (const entry of withoutAppleDouble(readdirSync(dir, { withFileTypes: true }))) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      out.push(...listEntriesRecursive(join(dir, entry.name), rel));
+      collectEntries(join(dir, entry.name), rel, out);
     } else if (entry.isFile() || entry.isSymbolicLink()) {
       out.push({ rel, link: entry.isSymbolicLink() });
     }
   }
-  return out;
 }
 
 function formatStamp(now: Date): string {
