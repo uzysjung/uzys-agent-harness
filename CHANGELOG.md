@@ -7,7 +7,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 > v26.x.x 부터 git tag versioning(CalVer, year-2000)으로 통합. CHANGELOG 도 CalVer 로 표기. v0.8.x 는 이전 npm-기반 추적.
 
+## [v26.192.0] — 2026-11-30 (v26.191.0 의 변경을 게시하고, 외부 모델은 용도별로 한 번 묻고 기억한다)
+
+> v26.191.0 은 릴리즈 CI 의 lint 실패로 npm 에 나가지 않았다. 그 판의 변경(메모리보다 원칙 우선 · `audit-harness-fit` 메모리 정리 · `objective-brief` 서비스 설계 · Gemini 가족 이름 추종)이 이 판으로 함께 나간다 — 내용은 아래 v26.191.0 항목.
+
+### Changed
+- **`external-model-consult` — 용도별 모델 지침이 없으면 먼저 묻고 기억해 쓴다** (#1031, PR #1034) — 한 용도(한국어 다듬기 · 페르소나 리뷰 · 이미지 등)로 Gemini 를 처음 부르기 전에 사용자가 그 용도에 정한 가족 · effort 가 메모리나 프로젝트 지시에 있는지 보고, 없으면 먼저 묻고 답을 기억해 `-t` · `-e` 로 쓴다. 한국어 다듬기처럼 가벼운 설정으로 충분한 용도가 있다.
+
+### Fixed
+- **테스트 파일 포맷** (PR #1035) — v26.191.0 태그 CI 를 막은 `tests/consult-model-tier.test.ts` 포맷 오류.
+
 ## [v26.191.0] — 2026-11-30 (옛 메모리보다 원칙이 앞서고, Gemini 상담은 이름이 바뀌어도 따라간다)
+<!-- npm-publish:none 릴리즈 CI 의 lint(테스트 파일 포맷) 실패로 needs:ci 가 게시를 막았다. 같은 변경이 v26.192.0 으로 나간다 -->
 
 ### Changed
 - **Working Principles §6 — 메모리 기록이 원칙 · 설치된 룰과 부딪히면 원칙을 따르고 그 기록을 고치거나 지운다** (#1029, PR #1030) — 업데이트로 원칙이 바뀐 뒤 에이전트 메모리에 옛 결정이 남아 있어도 충돌하는 순간 원칙이 이긴다. 네 CLI 모두 매 세션 읽는다. `audit-harness-fit` 에 "메모리 정리" 요청이 닿고, 업데이트 뒤에는 새 원칙 · 룰을 기준으로 프로젝트 밖의 메모리(Claude Code `~/.claude/projects/<project>/memory/`)까지 읽어 낡은 기록을 고친다. 상주 지시문 약 3,925 → 3,956 토큰(tooling).
