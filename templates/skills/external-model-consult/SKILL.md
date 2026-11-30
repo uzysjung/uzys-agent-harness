@@ -196,7 +196,14 @@ and `argon`. **The default `auto` follows these changes by itself:** it takes th
 newest Gemini line agy offers (highest version; `flash` and version-less routing
 slugs left out) and, among the families on that line, the one agy lists first —
 on 2026-11-30 that is `neon`. The stderr line `auto → newest Gemini family '…'`
-says which; relay it. `GEMINI_CONSULT_TIER` pins a family instead. Which renamed
+says which; relay it. `GEMINI_CONSULT_TIER` pins a family instead.
+
+**Ask once, then remember.** Before the first call for a kind of work (Korean
+polish, persona review, image, a fresh read), look in your memory and the project
+instructions for the family and effort the user chose for that kind. If there is
+none, ask the user before calling, record the answer in your memory, and pass it
+with `-t ` and `-e ` from then on. A lighter setting is often enough — one user
+settled Korean polish on the neon family at low effort. Which renamed
 family is strongest is not something the name tells you; third-party comparisons
 disagree, so do not claim a ranking you have not measured. Two measured facts shape the policy
 (ledger `E-2026-07-26-01` — one account, one observation):
