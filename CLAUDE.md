@@ -86,7 +86,7 @@ TypeScript + tsup 번들 · Node 20+ · vitest · biome. 배포 = npm `@uzysjung
 리포 전용이다.) **차단하는 훅 2개는 차단할 때마다 `.uzys-agent-harness/hook-blocks.log` 에 1줄
 남긴다**(ADR-061).
 
-**Ask First**: PR 머지 · 태그 push · npm 게시 · 되돌리기 어려운 공유 상태 변경.
+**Ask First**: PR 머지 · 태그 push · npm 게시 · 되돌리기 어려운 공유 상태 변경. 단 **북극성(`docs/NORTH_STAR.md`) 기준으로 의심의 여지 없이 해야 하는 PR 은 AI 가 머지해도 된다**(필요한 리그레션 · 독립 리뷰 게이트를 통과한 것 — 판단이 갈리면 묻는다, 사용자 확정 2026-11-30).
 **커밋·push·PR 생성은 승인 불요** — 되돌리기 비싼 지점은 main 반영이다.
 
 **Never**: main 강제 푸시 · 리뷰 없는 main 직접 푸시 · main 삭제 · 시크릿 포함 푸시
