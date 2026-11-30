@@ -166,7 +166,10 @@ describe("external-model-consult — 래퍼 2종이 통합 스킬 아래에 실�
 
 describe("gemini-ask.sh — 티어로 고르고, 모델은 agy models 에서 derive 한다", () => {
   it("기본(auto)은 가장 새 Gemini 줄에서 agy 가 먼저 나열한 가족 — 그 가족의 가장 높은 effort (2026-11-30 → neon xhigh)", () => {
-    const r = run(GEMINI, ["hello"], { AGY_BIN: agyStub(STUB_MODELS_2026_11), GEMINI_CONSULT_TIER: "" });
+    const r = run(GEMINI, ["hello"], {
+      AGY_BIN: agyStub(STUB_MODELS_2026_11),
+      GEMINI_CONSULT_TIER: "",
+    });
     expect(r.code).toBe(0);
     expect(modelOf(sentArgs())).toBe("gemini-4-neon-xhigh");
     expect(r.err).toContain("auto → newest Gemini family 'neon'");
