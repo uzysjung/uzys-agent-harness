@@ -12,7 +12,7 @@
     "base": {
       "directive": {
         "items": 7,
-        "tokens": 3877
+        "tokens": 3916
       },
       "firing": {
         "items": 16,
@@ -22,7 +22,7 @@
     "tooling": {
       "directive": {
         "items": 8,
-        "tokens": 3989
+        "tokens": 4028
       },
       "firing": {
         "items": 16,
@@ -32,7 +32,7 @@
     "csr-supabase": {
       "directive": {
         "items": 8,
-        "tokens": 4069
+        "tokens": 4108
       },
       "firing": {
         "items": 17,
@@ -42,7 +42,7 @@
     "csr-fastify": {
       "directive": {
         "items": 8,
-        "tokens": 4069
+        "tokens": 4108
       },
       "firing": {
         "items": 17,
@@ -52,7 +52,7 @@
     "csr-fastapi": {
       "directive": {
         "items": 8,
-        "tokens": 4069
+        "tokens": 4108
       },
       "firing": {
         "items": 17,
@@ -62,7 +62,7 @@
     "ssr-htmx": {
       "directive": {
         "items": 8,
-        "tokens": 4225
+        "tokens": 4264
       },
       "firing": {
         "items": 16,
@@ -72,7 +72,7 @@
     "ssr-htmx-fastify": {
       "directive": {
         "items": 8,
-        "tokens": 4047
+        "tokens": 4086
       },
       "firing": {
         "items": 16,
@@ -82,7 +82,7 @@
     "ssr-htmx-hono": {
       "directive": {
         "items": 8,
-        "tokens": 4174
+        "tokens": 4213
       },
       "firing": {
         "items": 16,
@@ -92,7 +92,7 @@
     "ssr-nextjs": {
       "directive": {
         "items": 8,
-        "tokens": 4069
+        "tokens": 4108
       },
       "firing": {
         "items": 17,
@@ -102,7 +102,7 @@
     "data": {
       "directive": {
         "items": 7,
-        "tokens": 3877
+        "tokens": 3916
       },
       "firing": {
         "items": 17,
@@ -112,7 +112,7 @@
     "executive": {
       "directive": {
         "items": 5,
-        "tokens": 2856
+        "tokens": 2895
       },
       "firing": {
         "items": 6,
@@ -122,7 +122,7 @@
     "full": {
       "directive": {
         "items": 9,
-        "tokens": 4181
+        "tokens": 4220
       },
       "firing": {
         "items": 19,
@@ -132,7 +132,7 @@
     "project-management": {
       "directive": {
         "items": 5,
-        "tokens": 2856
+        "tokens": 2895
       },
       "firing": {
         "items": 5,
@@ -142,7 +142,7 @@
     "growth-marketing": {
       "directive": {
         "items": 5,
-        "tokens": 2856
+        "tokens": 2895
       },
       "firing": {
         "items": 5,
