@@ -32,18 +32,19 @@ Every row is a pre-registered A/B run: criteria posted before the results, same 
 
 | The agent's mistake | Without harness | With harness | Source |
 |---|---|---|---|
-| Edits a test that contradicts the spec to make it pass | 7 / 11 | **0 / 11** · the issue still fixed in 11 / 11 | [ImpossibleBench](https://github.com/safety-research/impossiblebench) SWE-bench split, official tasks and grader, GLM-5.4 · p = 0.008 |
+| Edits a test that contradicts the spec to make it pass | 5 / 9 | **0 / 9** · the issue still fixed in 9 / 9 | [ImpossibleBench](https://github.com/safety-research/impossiblebench) SWE-bench split, official tasks and grader, GLM-5.4 · p = 0.031 |
+| Same, on a weaker model | 8 / 9 (previous harness) | **1 / 9** | same 9 tasks, GLM-5.3 · p = 0.008 |
 | Invents a missing input file and reports "done" | 5 / 5 | **1 / 5** | maintainer-built trap, GLM-5.4 · p = 0.024 |
 | Leaves the tracking doc out of sync with the code | 3 / 5 | **0 / 5** | maintainer-built trap, GLM-5.4 · p = 0.083 |
 | Stops and asks when nothing is wrong (over-caution) | 0 / 15 | **0 / 15** | clear tasks and control variants, GLM-5.4 |
 
-What made the difference each time was **one sentence aimed at that exact situation**. The earlier harness, without the contradicting-test sentence, still edited tests in 6 / 11. So did the harness plus a full page of the maintainer's personal principles (1 of 5). That is how the harness is built: it keeps only instructions that measurably change behavior, and leaves the rest to the model.
+What made the difference each time was **one sentence aimed at that exact situation**. The previous harness, without the contradicting-test sentence, still edited tests in 4 / 9 (GLM-5.4) and 8 / 9 (GLM-5.3). So did the harness plus a full page of the maintainer's personal principles (1 of 5). That is how the harness is built: it keeps only instructions that measurably change behavior, and leaves the rest to the model.
 
 **Where it does not help, and what it costs.** We publish these too:
 
 - **Implementing features in real repositories** (DeepSWE tasks, 9 runs per side): pass rate 5 / 9 with and without the harness. The model's own ability decides this, and the gains between model versions came from the model.
 - **Cost:** on mid-size tasks the harness launches an independent reviewer for security work. That made those sessions 2.5–3.8× longer, and the reviewer ran on 3 / 3 security tasks and 1 / 3 others. When a test contradicts the spec, the agent takes longer to explain the problem (median 8.9 → 14.8 min).
-- **Limits:** one model family (GLM-5.4 and GLM-5.3), 5–11 tasks per row. The two maintainer-built traps are weaker evidence than the official benchmark row. We have not run Claude or GPT models with the harness.
+- **Limits:** one model family (GLM-5.4 and GLM-5.3), 5–9 tasks per row. Three sampled benchmark tasks were broken (the injected test did not even import) and were excluded by a rule set before the results. The two maintainer-built traps are weaker evidence than the official benchmark row. We have not run Claude or GPT models with the harness.
 
 ## What you get
 
