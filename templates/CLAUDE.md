@@ -49,6 +49,7 @@ Project context refines these principles; agreed outcomes, protection boundaries
 - When attempts stop producing new evidence, stop and report the blocker.
 - Fix a fault where it first arises, not where it surfaces.
 - A guard is a fix only when the state it handles can legitimately occur.
+- When a test contradicts the specification or another test, report the contradiction instead of editing the test or special-casing the code to pass it.
 
 ## 6. Act within clear authority
 
