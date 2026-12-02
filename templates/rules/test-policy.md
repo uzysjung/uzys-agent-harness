@@ -29,7 +29,7 @@ belongs to the Delivery rule.
   the result. Otherwise, use explicit test doubles or contract tests.
 - Never use unauthorized production personal data, credentials, or secrets in tests.
 - Do not hide failures by weakening assertions, deleting or skipping tests, excluding coverage, or
-  adding indiscriminate retries. Correct or consolidate tests when their expectations are
-  wrong, obsolete, or redundant; preserve coverage of the accepted contract and follow project
-  policy for changes to mandatory gates.
+  adding indiscriminate retries. Correct or consolidate tests when the accepted requirements or
+  the requested change make their expectations wrong, obsolete, or redundant; preserve coverage
+  of the accepted contract and follow project policy for changes to mandatory gates.
 - After an environment or CI fix, rerun what failed and what the fix could affect.
