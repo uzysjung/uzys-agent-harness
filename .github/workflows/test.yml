@@ -118,8 +118,8 @@ jobs:
   #   아무도 못 봤다. `needs:` 는 같은 워크플로 안에서만 성립하므로 job 을 옮기는 것이 배선 조건이다.
   #   install-matrix 는 여전히 별개 워크플로(게시를 막지 않는 fresh-env 회귀 신호).
   #
-  # 사전 조건: repo Settings > Secrets > Actions 에 NPM_TOKEN (npm automation token).
-  #   미설정 시 publish 단계는 graceful skip (태그 CI 를 red 로 만들지 않음).
+  # 사전 조건: npm 패키지 설정에 이 저장소 · 이 워크플로를 Trusted Publisher(OIDC)로 등록해 둔다.
+  #   신원이 없으면 publish 단계가 실패해 태그 CI 가 red 가 된다(2026-08-30 토큰 경로 · graceful skip 제거).
   publish:
     name: npm publish (@uzysjung/agent-harness)
     # 2026-08-28 (#369) — `docker-e2e` 를 여기 넣은 것이 배선 조건이다. 별개 워크플로였다면
@@ -201,5 +201,5 @@ jobs:
           # 관측하지 않은 원인을 단언하지 않는다. 초판은 "게시가 일어나지 않았다"고 적었는데,
           # 바로 위 단계가 `+ @uzysjung/agent-harness@…` 를 찍은 실행에서도 그렇게 적었다 —
           # 그 말을 믿고 재태그하면 이미 게시된 버전에 다시 손대게 된다.
-          echo "::error::태그 ${GITHUB_REF_NAME} 를 밀고 ${WAITED}분을 기다렸는데 npm registry 에서 ${V} 가 안 보인다. 위 publish 단계의 출력을 먼저 읽어라 — 게시 자체가 안 일어났는지(NPM_TOKEN 부재·publish 실패) 아니면 반영이 늦는지가 거기 있다. 매일 도는 release-audit 워크플로와 \`npm run release:audit\` 이 같은 질문을 다시 묻는다."
+          echo "::error::태그 ${GITHUB_REF_NAME} 를 밀고 ${WAITED}분을 기다렸는데 npm registry 에서 ${V} 가 안 보인다. 위 publish 단계의 출력을 먼저 읽어라 — 게시 자체가 안 일어났는지(OIDC 신원 없음·publish 실패) 아니면 반영이 늦는지가 거기 있다. 매일 도는 release-audit 워크플로와 \`npm run release:audit\` 이 같은 질문을 다시 묻는다."
           exit 1
