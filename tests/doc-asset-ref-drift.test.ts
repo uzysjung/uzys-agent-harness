@@ -112,6 +112,8 @@ const NOT_OUR_ASSET_REPO: ReadonlyMap<string, string> = new Map([
   // skills CLI 자체 — 번들 스킬을 하네스 없이 받는 설치 도구다. `find-skills` 자산이 은퇴(#492)하면서 이
   // 저장소가 카탈로그 출처에서 빠졌지만, README 가 도구로서 링크하는 것은 자산 주장이 아니다.
   ["vercel-labs/skills", "skills CLI 도구 자체 — 카탈로그 자산 아님"],
+  // README 의 측정 근거 — 하네스 효과를 잰 공식 벤치마크 저장소다(#513 · ADR-123). 설치하는 자산이 아니다.
+  ["safety-research/impossiblebench", "벤치마크 출처 — 측정 근거 링크, 카탈로그 자산 아님"],
 ]);
 
 /** 자산 id 로 오인될 수 있는 형태 — 소문자·숫자·하이픈만, 4자 이상. */
