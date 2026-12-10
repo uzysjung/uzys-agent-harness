@@ -10,7 +10,7 @@ import type { CliTargets } from "./types.js";
  * v26.103.0 (ADR-032) — Session-Start Context Cost.
  *
  * 설치 자산이 세션 시작 시 상주시키는 descriptor(SKILL.md frontmatter: name + description)의
- * 토큰 추정치. NORTH_STAR §2 NSM "Session-Start Context Cost" 의 계측 구현.
+ * 토큰 추정치. `docs/METRICS.md` §상주 비용 의 계측 구현.
  *
  * 측정 범위 (no-false-ship):
  * - repo-bundled internal 스킬만 실측 — frontmatter 문자수 → chars/4 근사 (표기는 항상 "~").

@@ -94,7 +94,8 @@
 
 실측(2026-07-27): `docs/` 마크다운 **165개 · 22,601줄**.
 
-- [ ] **F1. `NORTH_STAR.md` 감량** — 384줄에 §5 Phase Roadmap · §6 의사결정 휴리스틱 · §8 Changelog 가
+- [x] **F1. `NORTH_STAR.md` 감량** — 2026-12-11 #1055 로 완료: 405줄 → 42줄(7개 항목). 행선지 = 지표 `docs/METRICS.md` ·
+      옛 판 전문 `docs/archive/north-star-2026-12-11.md` · 이력 `docs/archive/north-star-changelog.md`. 착수 당시 기록: 384줄에 §5 Phase Roadmap · §6 의사결정 휴리스틱 · §8 Changelog 가
       들어 있다. `doc-governance` 가 정한 역할("왜·어디로 — 비전·지표·Non-Goals")을 **자기 규약이 자기를
       어긴 상태**다. 빠지는 절은 **삭제가 아니라 이동** — 행선지를 전부 지정한다.
 - [ ] **F2. 현행/archive 격리** — `docs/specs/` 20 · `research/` 17 · `dev/` 8 · `dogfood/` 4 의 다수가
