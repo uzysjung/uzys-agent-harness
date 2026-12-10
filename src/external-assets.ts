@@ -295,7 +295,7 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     id: "north-star",
     tier: "official", // uzys 자사 스킬 리포
     description:
-      "North Star — create or safely update the project direction baseline and its revision-linked roadmap, then analyze the impact on audits, verification criteria, issues, and work in progress",
+      "North Star — write and update a short product direction (one sentence, users, priorities, current strategy, non-goals) and check work in progress against it, including the basics similar services offer",
     category: "workflow",
     source: "uzys",
     // 전 트랙 상주 보존 — 이관 전에는 manifest COMMON_SKILL_DIRS(조건 없는 전 트랙 설치)였다.

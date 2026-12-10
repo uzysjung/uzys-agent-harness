@@ -46,7 +46,7 @@ The method skills are built into this repo — written and maintained here, bund
 
 | Skill | What it does |
 |---|---|
-| `north-star` | Direction baseline — the north-star metric as a proxy, pillars, will/won't, decision gates — and the roadmap derived from it |
+| `north-star` | A short product direction — one sentence, users, priorities, current strategy, non-goals — checked against work in progress, including the basics similar services offer. Metrics and roadmap on request |
 | `objective-brief` | Normalizes work about to be delegated, designed, or carried out in several steps into one brief: objective, inputs, invariants, success criteria, boundaries, autonomy, verification. One-line questions and routine edits get no brief |
 | `gh-issue-workflow` | GitHub Issues as the async backlog and decision channel, with read-only, draft, and remote-write stages kept apart |
 | `audit-harness-fit` | Checks whether the instructions and skills your agent loads still fit: needless questions and repeated checks, contradicting decisions, missing context, procedures a better model no longer needs. Fills your `CLAUDE.md` / `AGENTS.md` project sections from repository evidence. Read-only unless you ask it to apply |

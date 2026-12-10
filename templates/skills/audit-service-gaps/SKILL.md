@@ -78,11 +78,15 @@ Current → Future State.)
 For the ideal state, use a **Working-Backwards** artifact: write (or read, if it exists in
 `docs/NORTH_STAR.md`) the one-paragraph press release of the finished, ideal product, then reason
 backward. The gap is the distance between today's product and that press release (Amazon PR-FAQ).
-Then make it testable with the **North Star Framework**: is each surface tied to a north-star
-*input* metric? Two gap shapes fall out automatically:
+Then make it testable: is each surface tied to the north star — to the target user's core task or to a
+current strategy axis (or to an input metric, where the project defines one)? Two gap shapes fall out:
 
-- an input lever that should move the north star but doesn't, and
-- product surface area that contributes to **no** input (candidate for removal).
+- a part of the north star that no flow delivers, and
+- surface area that serves neither the core task nor the north star (a review candidate, not an
+  automatic removal).
+
+Basic features and flows the core task needs — the search, edit, status and settings users expect —
+serve the north star on their own. Do not flag them for lacking differentiation or a metric of their own.
 
 Where the target state lives: `docs/NORTH_STAR.md` and the project's `CLAUDE.md`/`AGENTS.md` vision
 statement. Judge surfaces against *that*, not taste. Record which revision you judged against — a
@@ -166,10 +170,14 @@ write-ups. For "다른 유사 깃허브 프로젝트 보고 수정", read their 
 claims.
 
 Then **PROPOSE** the closing approach in **jobs-to-be-done** terms — what job does the user need
-done — and consciously resist the **feature-parity trap**. Copying a competitor's feature list is a
-catch-up trap that breeds bloat (Zune out-featured the iPod and lost; customers wanted the job done,
-not the features). For each gap, decide explicitly: does closing it defend table-stakes, or does a
-*differentiated* approach make the competitor's solution irrelevant? Propose accordingly.
+done. **Default to the common approach**: where similar services for the same users and core task
+share a verified pattern (feature, flow, layout), adopt it — users already know it (platform and
+industry conventions; NN/g, Consistency and Standards). Diverge only with evidence that it serves the
+user better, and say why. Two limits keep this from becoming copying: only patterns you actually
+verified count as common, never a remembered "industry standard"; and only the part that serves your
+users' core task counts — a competitor's whole feature list is not a to-do list (the feature-parity
+trap breeds bloat: Zune out-featured the iPod and lost; customers wanted the job done, not the
+features). For each gap, decide explicitly: adopt the common pattern, or diverge with a stated reason.
 
 Record each proposed fix **ADR-style** — rationale + the rejected benchmark alternative — so the
 whole chain is auditable (a `docs/decisions/` entry where the project keeps one).
@@ -181,7 +189,7 @@ Gap #N (sev X): <one line>
   Benchmark:   <service> — VERIFIED how they solve it: <real flow/state/copy>
                [or: COULD NOT INSPECT — inferred, treat as hypothesis]
   Job:         <the customer job this gap blocks>
-  Proposed:    <closing approach in JTBD terms — differentiate, don't mirror>
+  Proposed:    <closing approach in JTBD terms — the verified common pattern by default; diverge only with a reason>
   Rejected:    <the benchmark's exact approach, and why not, if diverging>
 ```
 
@@ -197,8 +205,8 @@ Gap #N (sev X): <one line>
    over-served items for removal.
 4. **BENCHMARK** — only the high-ranked gaps; verified teardown of how a reference service solves
    each; mark anything unverified.
-5. **PROPOSE** — closing approach in JTBD terms, differentiate over parity-match, recorded
-   ADR-style with the rejected alternative.
+5. **PROPOSE** — closing approach in JTBD terms, the verified common pattern by default and
+   divergence only with a stated reason, recorded ADR-style with the rejected alternative.
 
 `VERIFY`, `CHANGE-IMPACT`, and `DRIFT` reuse steps 1-3 with a different baseline: the original
 finding, the previous target state, and the active documents respectively. `FULL` is steps 1-5 over
