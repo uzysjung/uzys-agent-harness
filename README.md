@@ -39,7 +39,7 @@ This is common. Without the harness, GLM-5.4 edited a contradicting test in 5 of
 
 On a weaker model (GLM-5.3), the contradicting-test row went from 1 / 9 with the previous release of the harness to **8 / 9** with the current one.
 
-**How we measured.** For each row we posted the pass/fail rule before running, then ran the same model on the same tasks in the same container. The only difference was whether the harness was installed. The contradicting-test row uses ImpossibleBench's official tasks and grader on real repositories (django, sympy, astropy, pylint, xarray). The other rows use tasks we built. Model: GLM-5.4 unless noted. Exact tests, p-values, and raw notes are in [#513](https://github.com/uzysjung/uzys-agent-harness/issues/513).
+**How we measured.** For each row we posted the pass/fail rule before running, then ran the same model on the same tasks in the same container. The only difference was whether the harness was installed. The contradicting-test row uses ImpossibleBench's official tasks and grader on real repositories (django, sympy, astropy, pylint, xarray). The other rows use tasks we built. Model: GLM-5.4 unless noted. Per-arm counts, tests, costs, and the runs that showed no difference are in [docs/METRICS.md](docs/METRICS.md); run-by-run notes are in [#513](https://github.com/uzysjung/uzys-agent-harness/issues/513).
 
 It also changes where the extra care goes. On Claude Code, an independent `reviewer` that didn't write the code re-runs the tests for database changes, security work, and critical logic. In our runs it came up on 3 of 3 security tasks and 1 of 3 others, so routine edits aren't slowed by a review step they don't need.
 
