@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // v26.116.0 (ADR-043 후속 ①) — 자산별 컨텍스트 비용 순위표.
 //
-// NORTH_STAR 1차 NSM `Context Cost per Install` 의 계측 산출물. 값싼 결정론 계측으로 전수
+// `docs/METRICS.md` §상주 비용 의 계측 산출물. 값싼 결정론 계측으로 전수
 // 순위를 세우고(1단계), 비싼 with/without eval 은 상위 자산에만 돌린다(2단계).
 //
 // 사용: npm run cost:report   (= npm run build && node scripts/context-cost-report.mjs)

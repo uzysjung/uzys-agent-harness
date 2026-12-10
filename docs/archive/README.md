@@ -12,4 +12,7 @@
 | `phase1-foundation/` | 초기 기반 구축 plan/todo | — |
 | `phase-4b/` | Phase 4b plan/spec/todo | — |
 | `c2-install-matrix/` | C2 fresh-env 설치 매트릭스 CI (`install-matrix.yml` 신설) plan/todo | #131 (2026-05-31) 머지로 완료. 미체크로 남아 있던 "머지 후 dispatch" 항목은 실제로는 충족 — 매트릭스가 태그마다 돌고 있다 |
+| `north-star-2026-12-11.md` | **직전 `docs/NORTH_STAR.md` 전문**(405줄) — 지표 정의의 경위 · Pillar · Phase Roadmap · 4-Gate · Trade-offs 를 담고 있다 | 2026-12-11 #1055 로 7개 항목 판으로 바꾸면서 내용 그대로 이동. 현행 방향은 `docs/NORTH_STAR.md`, 지표는 `docs/METRICS.md` |
+| `north-star-changelog.md` | 북극성 변경 이력 | 계속 쌓인다(현행 문서에는 이력 절이 없다) |
+| `resident-cost-history.md` | 상주 비용 수치가 바뀐 경위 | 계속 쌓인다. 현재 값은 `docs/METRICS.md` |
 | `spec-foundation-v26.38.md` | **직전 `docs/SPEC.md`** — Foundation(v26.38) 시점의 Persistent Anchor. `DO NOT CHANGE 본문` 으로 보존돼 있었다 | 2026-07-29 사용자 승인으로 **내용 그대로 이동**. 옮긴 이유는 본문이 *"현재 목표로 읽지 말 것"* 이라 적혀 있는데 SessionStart 훅이 매 세션 "이걸 먼저 읽어라"고 안내해 **안내가 자기부정 문서를 지목**하고 있었기 때문이다. 내용 불변은 git 이력이 보증한다(해시 고정 테스트는 2026-09-21 #454 로 퇴역) |

@@ -4,7 +4,8 @@ import { residentCost } from "../src/context-cost.js";
 import { buildAssetSpec, buildManifest } from "../src/manifest.js";
 import { DEFAULT_OPTIONS, type Track } from "../src/types.js";
 
-// NORTH_STAR 가 광고하는 1차 NSM 수치 ↔ 실제 계측의 정합 게이트.
+// 문서가 광고하는 상주 비용 수치 ↔ 실제 계측의 정합 게이트. 수치는 2026-12-11 에 NORTH_STAR 에서
+// docs/METRICS.md 로 옮겼다(#1055) — 파일 이름은 이 게이트를 가리키는 문서들 때문에 그대로 둔다.
 //
 // 왜 필요한가: 이 수치는 `npm run cost:report` 가 파일에서 derive 하는데 NORTH_STAR 는 그것을
 // **수기로 옮겨 적는다**. 같은 사실이 두 곳에 있으면 한쪽만 갱신되고, 그게 이미 3번 일어났다 —
@@ -19,7 +20,7 @@ import { DEFAULT_OPTIONS, type Track } from "../src/types.js";
 // 바뀌었으면 문서도 바뀌어야 한다 — 그 강제가 이 게이트의 전부다.
 
 const TRACK: Track = "tooling";
-const northStar = readFileSync(new URL("../docs/NORTH_STAR.md", import.meta.url), "utf8");
+const northStar = readFileSync(new URL("../docs/METRICS.md", import.meta.url), "utf8");
 
 /** cost:report 와 동일한 경로로 실측한다 (scripts/context-cost-report.mjs 참조). */
 function measured() {
@@ -37,17 +38,17 @@ function statedFigures(label: string): { items: number; tokens: number } {
   const m = new RegExp(`${label}\\s*([\\d,]+)개\\s*~([\\d,]+)`).exec(northStar);
   if (!m?.[1] || !m?.[2])
     throw new Error(
-      `NORTH_STAR 에서 "${label}" 의 (개수, 토큰) 표기를 못 찾았다 — ` +
+      `docs/METRICS.md 에서 "${label}" 의 (개수, 토큰) 표기를 못 찾았다 — ` +
         "표기가 바뀌었으면 이 게이트도 같이 고쳐라",
     );
   return { items: Number(m[1].replace(/,/g, "")), tokens: Number(m[2].replace(/,/g, "")) };
 }
 
-describe("NORTH_STAR 상주 비용 수치 ↔ 실측", () => {
+describe("METRICS 상주 비용 수치 ↔ 실측", () => {
   const r = measured();
 
   it("두 축과 합계가 각각 실측과 일치한다 (ADR-083)", () => {
-    // 이 줄이 빨간불이면 고칠 곳은 테스트가 아니라 NORTH_STAR 다: npm run cost:report 를 돌려
+    // 이 줄이 빨간불이면 고칠 곳은 테스트가 아니라 docs/METRICS.md 다: npm run cost:report 를 돌려
     // 나온 값을 옮겨 적어라.
     //
     // **축을 따로 문다**: 합계만 재면 지시문이 늘고 발화 표면이 줄어 상쇄될 때 통과한다.
