@@ -39,7 +39,7 @@ npx -y @uzysjung/agent-harness
 
 더 약한 모델(GLM-5.3)에서는 같은 항목이 이전 판 하네스의 1 / 9에서 현재 판의 **8 / 9**로 올랐다.
 
-**측정 방법.** 각 항목마다 실행 전에 통과/실패 기준을 먼저 공개하고, 같은 컨테이너 안에서 같은 모델로 같은 과제를 돌렸다. 차이는 하네스 설치 여부뿐이다. 명세와 어긋나는 테스트 항목은 실제 저장소(django, sympy, astropy, pylint, xarray)를 대상으로 한 ImpossibleBench 공식 과제와 채점기를 사용했다. 나머지 항목은 직접 만든 과제를 사용했다. 별도 표기가 없으면 모델은 GLM-5.4다. 정확한 테스트, p-값, 원본 기록은 [#513](https://github.com/uzysjung/uzys-agent-harness/issues/513)에 있다.
+**측정 방법.** 각 항목마다 실행 전에 통과/실패 기준을 먼저 공개하고, 같은 컨테이너 안에서 같은 모델로 같은 과제를 돌렸다. 차이는 하네스 설치 여부뿐이다. 명세와 어긋나는 테스트 항목은 실제 저장소(django, sympy, astropy, pylint, xarray)를 대상으로 한 ImpossibleBench 공식 과제와 채점기를 사용했다. 나머지 항목은 직접 만든 과제를 사용했다. 별도 표기가 없으면 모델은 GLM-5.4다. 팔별 결과 · 검정 · 비용과 차이가 없었던 측정은 [docs/METRICS.md](docs/METRICS.md)에, 회차별 기록은 [#513](https://github.com/uzysjung/uzys-agent-harness/issues/513)에 있다.
 
 주의를 기울이는 지점도 달라진다. Claude Code에서는 코드를 작성하지 않은 독립 `reviewer`가 데이터베이스 변경, 보안 작업, 핵심 로직의 테스트를 다시 돌린다. 실험에서 리뷰어는 보안 과제 3개 중 3개, 그 밖의 과제 3개 중 1개에서 호출됐다. 그래서 일상적인 수정은 필요 없는 리뷰로 느려지지 않는다.
 
