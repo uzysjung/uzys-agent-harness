@@ -1,6 +1,6 @@
 # ADR-040: north-star 스킬 보강 — metric-as-proxy · Pillars · 우선순위 순서 (라이프사이클 자산화 ④)
 
-- Status: Accepted
+- Status: Superseded by ADR-124 (2026-12-11 — 세 요소는 지우지 않고 north-star 의 참조 문서로 옮겼다)
 - Date: 2026-07-18
 - PR: #226
 - Context: 라이프사이클 자산화 큐 ④ (SSOT `docs/plans/lifecycle-codification-2026-07-18.md`).

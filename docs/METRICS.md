@@ -28,8 +28,8 @@
 - **지시문**(Directive Cost): 항상 읽히게 넣은 룰 파일과 `CLAUDE.md` 2종. 판단 기준은 크기가 아니라 "불필요한 지시문이 있나"다. ratchet 은 아무도 모르게 느는 것만 막는다.
 - **발화 표면**(Firing Surface): 스킬 · 에이전트가 불리려고 상주시키는 설명. 자산을 더하면 느는 것이 정상이라 총합은 막지 않고 스킬별 상한만 둔다. 깎으면 스킬이 안 불린다(#333 · #399).
 
-**현재 값**(tooling 트랙, `npm run cost:report`): 지시문 8개 ~4,041 · 발화 표면 16개 ~1,991 · 합계 24개 ~6,032.
-내역: rules 6개 ~1,687 · CLAUDE.md 2개 ~2,354 · skill 14개 ~1,663 · agent 2개 ~328.
+**현재 값**(tooling 트랙, `npm run cost:report`): 지시문 8개 ~4,041 · 발화 표면 16개 ~1,986 · 합계 24개 ~6,027.
+내역: rules 6개 ~1,687 · CLAUDE.md 2개 ~2,354 · skill 14개 ~1,658 · agent 2개 ~328.
 
 - 위 수치는 `tests/north-star-cost-figures.test.ts` 가 `npm run cost:report` 산출과 정확히 대조한다. 값이 바뀌면 여기를 고친다.
 - 다른 트랙의 수치는 옮겨 적지 않는다. SSOT 는 `context-cost-baseline.json` 이고 `npm run cost:report <track>` 이 현재 값을 낸다. 값이 늘면 같은 커밋에서 `npm run cost:baseline` 으로 baseline 을 올리고, 증가 승인은 사용자가 한다.
