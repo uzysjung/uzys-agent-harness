@@ -1,8 +1,8 @@
 # ADR-124: north-star 스킬은 짧은 방향의 정의 · 갱신 · 점검에 집중하고, 지표 · 로드맵 절차는 참조 문서로 내린다
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
-- PR: (머지 때 채운다)
+- PR: #1058
 - Supersedes: ADR-040
 
 ## Context
