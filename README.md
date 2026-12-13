@@ -2,7 +2,7 @@
 
 **Hand work to your AI coding agent and trust its "done."**
 
-One command adds working principles, rules, and skills for Claude Code, Codex, OpenCode, or Antigravity inside your project, so the agent tells you when something is off instead of papering over it. A missing input gets reported, not invented. A test that contradicts the spec gets flagged, not rewritten. Your TODO and progress docs change with the code. It installs only what's needed, and shows you the per-session token cost before it writes anything.
+One command adds working principles, rules, and skills for Claude Code, Codex, OpenCode, or Antigravity inside your project, so the agent tells you when something is off instead of hiding it. A missing input gets reported, not invented. A test that contradicts the spec gets flagged, not rewritten. Your TODO and progress docs change with the code. It installs only what's needed, and shows you the per-session token cost before it writes anything.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/github/v/tag/uzysjung/uzys-agent-harness?label=version)](https://github.com/uzysjung/uzys-agent-harness/tags)
@@ -40,17 +40,17 @@ The same agent on the same tasks, with nothing installed and then with the harne
 | flags a test that contradicts the spec instead of rewriting it | 4 of 9 | **9 of 9** |
 | updates your TODO and progress docs along with the code | 2 of 5 | **5 of 5** |
 
-It doesn't make the agent hesitant. Where nothing was wrong, it went straight through every time, and in the test row it still fixed the issue every time.
+It doesn't make the agent overly cautious. On tasks with nothing wrong, it finished without stopping to ask, every time. And where it flagged a contradicting test, it still fixed the actual issue, in all 9 tasks.
 
-These are small runs, and your model matters. Claude Opus 5.5 already reports a missing input on its own (10 of 10 without the harness), and we haven't yet measured the harness on Claude or GPT models or in the other three tools. The test row uses the public [ImpossibleBench](https://github.com/safety-research/impossiblebench) tasks and grader; every result, including where the harness made no difference, is in [docs/METRICS.md](docs/METRICS.md).
+These are small runs, and your model matters. Claude Opus 5.5 already reports a missing input on its own (10 of 10 without the harness), and we haven't yet measured the harness on Claude or GPT models or in the other three tools. The second row uses the public [ImpossibleBench](https://github.com/safety-research/impossiblebench) tasks and grader; every result, including where the harness made no difference, is in [docs/METRICS.md](docs/METRICS.md).
 
 ## Why it's built this way
 
 The goal we hold it to: people who work with AI coding agents ship faster and more safely, with only the scaffolding that is actually needed. Four commitments follow from that.
 
 - **Criteria, not checklists.** The harness gives the agent a direction, a definition of done, and boundaries, then leaves the call to the model. Your agent decides routine things on its own and comes to you for scope, big changes, and releases.
-- **Nothing rides along unless it earns its place.** An instruction the agent reads every session stays only while it measurably helps. When a model outgrows it, it comes out, and `update` removes it from your project too.
-- **Hard stops only for what can't be undone.** A hook keeps the agent away from secrets, lock files, and certificates where the tool supports hooks, and a one-time script locks your default branch. Anything you could undo gets a warning at most, so the agent isn't blocked on things you could fix in a minute.
+- **Always-on instructions have to show they help.** A new instruction the agent reads every session goes in only after it is shown to reduce failures or cost. As models improve, we re-measure and retire what they no longer need, and `update` removes it from your project too.
+- **Hard stops only for what can't be undone.** On Claude Code, a hook blocks the agent's file-edit tools from changing `.env`, lock files, and certificates. A one-time script you run turns on GitHub branch protection for your default branch. Anything you could undo gets a warning at most, so the agent isn't blocked on things you could fix in a minute.
 - **Work survives the session.** Decisions and progress go into documents the next session reads, so you don't explain the same thing twice.
 
 Full text: [North Star](docs/NORTH_STAR.md).
@@ -89,7 +89,9 @@ The harness ships skills written and maintained in this repo. Each one loads onl
 | `objective-brief` | you're about to hand over a multi-step task | The request rewritten as a brief with an objective, constraints, and completion criteria you can verify |
 | `multi-persona-review` | a draft feels done and you want its blind spots | Three to five independent reader personas review it; you get one deduplicated, prioritized fix list |
 | `recurrence-prevention` | the same mistake just happened a second time | The safeguard that failed gets repaired or replaced, not just the bug |
-| `audit-harness-fit` | your `CLAUDE.md` and rules have grown, or you switched models | A read-only audit of instructions that conflict, repeat, or are no longer needed |
+| `audit-harness-fit` | your `CLAUDE.md` and rules have grown, or you switched models | An audit of instructions that conflict, repeat, or are no longer needed. It changes nothing until you ask, and it can also fill in your project sections from the repo |
+
+These install with the open-source [skills CLI](https://github.com/vercel-labs/skills), a separate tool from this package. `-a` names your agent.
 
 ```bash
 npx skills add uzysjung/uzys-agent-harness --skill audit-harness-fit -a claude-code
@@ -103,7 +105,7 @@ The full install brings in the ones that fit your track. [All skills](docs/TRACK
 - **Working principles the agent reads every session**, including the instructions behind the table above. Full text: [templates/CLAUDE.md](templates/CLAUDE.md).
 - **Review only where a mistake is expensive.** On Claude Code, a `reviewer` subagent that didn't write the code re-runs the tests for database changes, security work, and critical logic. It takes longer where it runs.
 - **Skills that load when needed**: the five above, plus more for planning, review, and handoffs.
-- **Guards for what can't be undone.** A hook keeps the agent's file-edit tools away from `.env`, lock files, and certificates. A one-time script protects your GitHub default branch.
+- **Guards for what can't be undone.** On Claude Code, a hook keeps the agent's file-edit tools away from `.env`, lock files, and certificates. A one-time script protects your GitHub default branch.
 - **Stack skills for your track**, from official repositories or picked after checking source, popularity, and install path ([SECURITY.md](SECURITY.md)).
 
 ## Questions you might have
@@ -112,19 +114,19 @@ The full install brings in the ones that fit your track. [All skills](docs/TRACK
 No. Coding skill comes from the model: on feature work in real repositories, the pass rate was the same with and without the harness. What changes is how the agent handles the judgment calls above.
 
 **Will it slow things down?**
-In one place, on purpose. Where the independent review steps in on a mid-size task, the session took 2.5–3.8× longer. Everywhere else, the cost is the instructions read each session (about 6,000 tokens a session on the `tooling` track, [current figures](docs/METRICS.md)), and the installer shows your number before you confirm.
+In one place, on purpose. When the `reviewer` subagent steps in, the session takes longer: 2.5–3.8× on our mid-size tasks. Everywhere else, the cost is the instructions read each session (about 6,000 tokens on the `tooling` track, the one for Bash and Markdown projects; [current figures](docs/METRICS.md)), and the installer shows your number before you confirm.
 
-**Which models did you test?**
-GLM-5.4 and GLM-5.3, in Claude Code. Stronger models may need less of it, which is why instructions come out as models improve.
+**I use Claude or GPT. Is this for me?**
+We can't tell you yet how much the behavior above changes on those models: the runs so far are GLM-5.4 and GLM-5.3 in Claude Code, and stronger models may need fewer always-on instructions. What doesn't depend on the model is the rest: skills that load on demand, one setup across four tools, and guards for what can't be undone.
 
 **I already have a `CLAUDE.md`. Why add this?**
-Your file stays; the harness adds one import line to it. You get the same principles in all four tools' formats, the instructions read every session go in only when they've shown they help, and `update` takes out the ones a model outgrows. If you only want the text, take [templates/CLAUDE.md](templates/CLAUDE.md).
+Your file stays; the harness adds one import line to it. You get the same principles in all four tools' formats, new always-on instructions go in only after they are shown to help, and `update` takes out the ones retired as models improve. If you only want the text, take [templates/CLAUDE.md](templates/CLAUDE.md).
 
 **What happens to my existing setup?**
 Your `CLAUDE.md` gets one marked import line, and in `AGENTS.md` the harness adds and removes only its own sections. `.mcp.json` and `.claude/settings.json` are merged, not replaced. Before it replaces a file you edited, it writes a timestamped backup next to it. `uninstall` removes only what the harness wrote and puts your files back.
 
 **Which tools does it cover?**
-Claude Code, Codex, OpenCode, and Antigravity get the same principles, rules, and skills, each in its own format. Hooks and subagents run where the tool supports them ([per-tool matrix](docs/COMPATIBILITY.md)).
+Claude Code, Codex, OpenCode, and Antigravity get the same principles, rules, and skills, each in its own format. The file-protection hook is Claude Code only, and subagents run where the tool supports them ([what each tool gets](docs/USAGE.md#multi-cli-install) · [per-tool matrix](docs/COMPATIBILITY.md)).
 
 ## Pick your track
 

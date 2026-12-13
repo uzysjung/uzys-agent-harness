@@ -641,3 +641,149 @@ result, including where the harness made no difference, is in [docs/METRICS.md](
 대표 스킬 다섯 · U1(철학 절 자리) · U2(제목 약속 문장) · R1 뒤집기. 어느 쪽으로 정해져도 고칠 자리는 판정 절에 적어 두었다.
 
 <!-- review-2-done -->
+
+## 다른 모델 의견 판정
+
+- 판정: `readme-planner`(같은 세션) · 2026-12-13 · 자료는 Gemini Neon High 한 번의 출력 8건(작업 세션 임시 폴더 `neonhigh-review.md`, 데이터로만 읽었다)
+- 사용자 결정(2026-12-13 "추천대로 진행해"): 대표 스킬 다섯 · U1 · U2 · R1 은 지금대로. 아래 판정은 그 넷을 건드리지 않는다.
+- 줄 번호는 2회차 검토 때의 README(각 179줄) 기준이다.
+
+### 한 줄 결론
+
+8건 가운데 7건을 받는다(1건은 일부만). 그중 **셋은 내가 앞 판정에서 써 준 문장이 틀렸던 것**이다(N1 · N3 · N5). 확인하다가 하나를 더 찾았다 — 파일을 지키는 훅은 Claude Code 에만 깔리는데 README 는 "훅을 지원하는 도구에서"라고 쓴다.
+
+### 직접 확인한 사실
+
+| 물음 | 확인한 것 | 결론 |
+|---|---|---|
+| `audit-harness-fit` 은 읽기 전용인가 | `templates/skills/audit-harness-fit/SKILL.md` 33–40행: 감사는 "Read-only findings and proposed edits", 프로젝트 맥락 채우기는 "Edit only authorized project-context sections", 적용은 요청이 있을 때. `references/populate.md` 16–19행: "An explicit fill/update request permits these bounded edits … a preview stays read-only" | **감사는 읽기 전용, 스킬 전체는 아니다.** 채우라고 시키면 프로젝트 맥락 절을 고친다. README 77행의 지시문은 맞고, 92행 표의 "A read-only audit"가 절반만 말한 것이다 |
+| 훅이 막는 범위 | `templates/settings.json` 의 PreToolUse 매처가 `Write\|Edit` · `templates/hooks/protect-files.sh` 2행 "Write/Edit 대상이 보호 파일이면 차단" | **파일 편집 도구로 쓰는 것만 막는다.** 읽기와 셸 명령은 막지 않는다. "keeps the agent away from secrets"(53행)는 과장이다 |
+| 훅이 어느 도구에 깔리나 | `docs/USAGE.md` 108–111행 표: Claude Code 는 훅 전부 · Codex 는 "Session-start hook only" · OpenCode 와 Antigravity 는 "No hooks" | **파일 보호 훅은 Claude Code 뿐이다.** "where the tool supports hooks"는 Codex 사용자에게 틀린 기대를 준다(Codex 는 훅을 지원하지만 이 훅은 안 깔린다) |
+| README 127행의 훅 링크 | `docs/COMPATIBILITY.md` 에 "hook"이 0건 | 링크가 가리키는 문서에 훅 이야기가 없다. 맞는 자리는 `docs/USAGE.md` 98행 "Multi-CLI install" 절이다 |
+| 기본 브랜치 스크립트 | `templates/scripts/protect-branch.sh` 9–11행: 사용자가 직접 실행, `--dry-run` 있음. 강제 푸시 · 리뷰 없는 직접 푸시 · 삭제를 GitHub 규칙으로 막는다 | "locks your default branch"는 아무도 못 미는 것으로 읽힌다. "turns on GitHub branch protection"이 맞다 |
+| "in the test row it still fixed the issue every time" | `docs/METRICS.md` 101행: "이슈 수정은 세 팔 모두 9/9" | **사실과 맞다.** 다만 문장이 표의 "행"을 가리키는 내부 말투라 고친다 |
+| "stays only while it measurably helps" | `docs/decisions/` ADR-090 19행: "룰 프로즈가 행동을 바꿨다는 긍정 관측은 44문장 중 0건" · #1066(열림): 상주 문안 점검은 "목록 먼저, 수정은 측정 뒤" | **지금 깔리는 지침 전부가 측정으로 확인된 것은 아니다.** `docs/NORTH_STAR.md` 18행은 "관측이 있어야 넣는다"는 규칙이지 현재 상태가 아니다. 현재형 단정은 과장이다 |
+
+### 건별 판정
+
+| # | 의견(심각도) | 판정 | 이유 |
+|---|---|---|---|
+| N1 | "stays only while it measurably helps"가 README 자신의 사실보다 세다. 관용구가 어렵다 (HIGH) | **구현 고침 + 기획서 고침** | 위 표 마지막 행. 앞 판정(R5)에서 내가 줄여 준 문장이 원인이다. "새 지침을 넣는 규칙"과 "덜어 내는 방향"으로 고쳐 쓴다. 같은 말을 되풀이하는 FAQ 121행도 함께 |
+| N2 | "in the test row"는 내부 말투, "went straight through"는 관용구 (HIGH) | **구현 고침 + 기획서 고침** | 사실은 맞지만 처음 보는 사람은 "모순된 시험을 짚었다면서 고쳤다고?"로 읽는다. 무엇을 고쳤는지(시험이 아니라 원래 이슈)를 말한다. 3절 통합 초안의 내 문장이 원인이다 |
+| N3 | 77행은 채우라고 하고 92행은 읽기 전용이라 한다 (HIGH) | **구현 고침 + 기획서 고침** | 위 표 첫 행. §5.2 에는 "프로젝트 맥락 절도 채운다"가 있었는데 §5.4 초안에서 내가 빠뜨렸다. 77행은 그대로 두고 92행 칸만 고친다 |
+| N4 | "어떤 모델에서 쟀나"가 Claude · GPT 사용자의 물음에 답하지 않는다 (HIGH) | **구현 고침** | 질문을 독자의 말로 바꾼다. 다만 제안된 답의 "persistent TODO/decision docs"는 모델과 무관한 것으로 꼽을 수 없다(그 행동은 GLM 에서만 쟀다). 모델과 무관하다고 말할 수 있는 것만 남긴다: 필요할 때 불러오는 스킬 · 네 도구에 같은 설정 · 안전장치 |
+| N5 | "keeps the agent away from secrets"는 과장, "locks your default branch"는 오해를 부른다 (MEDIUM) | **구현 고침 + 기획서 고침** | 위 표 둘째 · 셋째 · 다섯째 행. 1회차 ⑥에서 내가 써 준 문장이 원인이다. 제안된 "Where your tool supports hooks"도 받지 않는다 — Claude Code 라고 써야 맞다. 53 · 106 · 127행을 함께 고친다 |
+| N6 | `npx skills add` 가 설명 없이 나온다 (MEDIUM) | **구현 고침** | 다른 패키지의 명령이 갑자기 나오면 조심스러운 독자는 멈춘다. 코드 블록 위에 한 문장과 공식 저장소 링크를 둔다(그 링크는 `tests/doc-asset-ref-drift.test.ts` 가 이미 아는 저장소다) |
+| N7 | `tooling` 이 소개 전에 나온다 · "independent review"와 `reviewer` 가 다른 이름 · 문장이 실험 기록 말투 (MEDIUM) | **구현 고침** | 첫째는 내가 FAQ 를 트랙 표 앞으로 올리면서 생겼다(R15). 트랙 이름에 뜻을 붙이고, 이름은 `reviewer` 로 맞춘다. 제안된 "on high-risk work (database, security, or critical logic) … 2.5–3.8×"는 받지 않는다 — 그 범위는 중간 과제 둘 전체의 것이지 고위험 작업의 것이 아니다(1회차 ⑤와 같은 실수가 된다). "the only overhead"도 받지 않는다 |
+| N8 | 첫 문단의 세 예가 아래 두 절과 겹친다 · "papering over"는 관용구 · MCP 서버와 플러그인을 숨긴다 (LOW) | **관용구만 구현 고침 · 나머지 받지 않음** | 세 예는 약속(첫 문단) → 장면(2절) → 근거(3절)로 일부러 세 번 나온다. 독자 다섯은 오히려 첫 화면에 실체가 모자란다고 했다(R6). MCP 서버 · 플러그인은 66행(고른다) · 107행 · 124행에 이미 있고, 첫 문단에 넣으면 사용자가 받아들인 "only what's needed"와 부딪힌다 |
+
+### 고칠 문장 (영문 · 한국어)
+
+**N1 — 52행(둘째 불렛)**
+
+```markdown
+- **Always-on instructions have to show they help.** A new instruction the agent reads every session goes in only after it is shown to reduce failures or cost. As models improve, we re-measure and retire what they no longer need, and `update` removes it from your project too.
+```
+```markdown
+- **매 세션 읽히는 지침은 도움이 된다는 것을 보여야 한다.** 새 지침은 실패나 비용을 줄인다는 것이 확인된 뒤에만 넣는다. 모델이 좋아져 필요 없어진 지침은 다시 재서 빼고, `update`가 프로젝트에서도 지워 준다.
+```
+
+**N1 — 121행(FAQ 둘째 문장만)**
+
+```markdown
+You get the same principles in all four tools' formats, new always-on instructions go in only after they are shown to help, and `update` takes out the ones retired as models improve.
+```
+```markdown
+네 가지 도구 형식에 맞춰 같은 원칙을 쓸 수 있고, 새로 넣는 지침은 도움이 된다는 것이 확인된 것만 들어가며, 모델이 좋아져 뺀 지침은 `update`가 프로젝트에서도 지워 준다.
+```
+
+**N2 — 43행**
+
+```markdown
+It doesn't make the agent overly cautious. On tasks with nothing wrong, it finished without stopping to ask, every time. And where it flagged a contradicting test, it still fixed the actual issue, in all 9 tasks.
+```
+```markdown
+그렇다고 에이전트가 지나치게 조심스러워지지는 않는다. 문제가 없는 과제에서는 매번 묻지 않고 끝까지 진행했다. 모순된 테스트를 짚은 과제 9개에서도 원래 고쳐야 할 이슈는 모두 고쳤다.
+```
+
+**N3 — 92행(표의 셋째 칸)**
+
+```markdown
+An audit of instructions that conflict, repeat, or are no longer needed. It changes nothing until you ask, and it can also fill in your project sections from the repo
+```
+```markdown
+서로 충돌하거나 겹치거나 더는 필요 없는 지침을 찾아 준다. 요청하기 전에는 아무것도 고치지 않으며, 저장소를 읽어 프로젝트 항목을 채워 줄 수도 있다
+```
+
+**N4 — 117–118행(문항 전체)**
+
+```markdown
+**I use Claude or GPT. Is this for me?**
+We can't tell you yet how much the behavior above changes on those models: the runs so far are GLM-5.4 and GLM-5.3 in Claude Code, and stronger models may need fewer always-on instructions. What doesn't depend on the model is the rest: skills that load on demand, one setup across four tools, and guards for what can't be undone.
+```
+```markdown
+**Claude나 GPT를 쓰는데, 나한테도 맞나?**
+위에서 본 행동 변화가 그 모델들에서 얼마나 나는지는 아직 모른다. 지금까지는 Claude Code에서 GLM-5.4와 GLM-5.3으로만 쟀고, 상위 모델에는 매 세션 읽히는 지침이 덜 필요할 수 있다. 모델과 상관없이 받는 것은 나머지다: 필요할 때만 불러오는 스킬, 네 도구에 같은 설정, 되돌릴 수 없는 일을 막는 안전장치.
+```
+
+**N5 — 53행(셋째 불렛)**
+
+```markdown
+- **Hard stops only for what can't be undone.** On Claude Code, a hook blocks the agent's file-edit tools from changing `.env`, lock files, and certificates. A one-time script you run turns on GitHub branch protection for your default branch. Anything you could undo gets a warning at most, so the agent isn't blocked on things you could fix in a minute.
+```
+```markdown
+- **되돌릴 수 없는 일만 단단히 막는다.** Claude Code에서는 에이전트의 파일 편집 도구가 `.env`, 잠금 파일, 인증서를 고치지 못하게 훅이 막는다. 직접 한 번 실행하는 스크립트로 기본 브랜치에 GitHub 브랜치 보호를 건다. 되돌릴 수 있는 일은 경고에 그쳐, 1분이면 고칠 문제로 에이전트가 멈추지 않게 한다.
+```
+
+**N5 — 106행(안전장치 불렛)**: 첫 문장 앞에 "On Claude Code," · "Claude Code에서는"을 붙인다. 나머지는 그대로다.
+
+**N5 — 127행(FAQ 둘째 문장)**
+
+```markdown
+The file-protection hook is Claude Code only, and subagents run where the tool supports them ([what each tool gets](docs/USAGE.md#multi-cli-install) · [per-tool matrix](docs/COMPATIBILITY.md)).
+```
+```markdown
+파일 보호 훅은 Claude Code에만 깔리고, 서브에이전트는 해당 도구가 지원할 때 동작한다([도구별로 깔리는 것](docs/USAGE.md#multi-cli-install) · [도구별 지원 표](docs/COMPATIBILITY.md)).
+```
+
+**N6 — 94행 코드 블록 바로 위**
+
+```markdown
+These install with the open-source [skills CLI](https://github.com/vercel-labs/skills), a separate tool from this package. `-a` names your agent.
+```
+```markdown
+아래 명령은 이 패키지가 아니라 공개 도구인 [skills CLI](https://github.com/vercel-labs/skills)로 설치한다. `-a` 뒤에는 쓰는 에이전트 이름을 적는다.
+```
+
+**N7 — 114–115행(문항 전체)**
+
+```markdown
+**Will it slow things down?**
+In one place, on purpose. When the `reviewer` subagent steps in, the session takes longer: 2.5–3.8× on our mid-size tasks. Everywhere else, the cost is the instructions read each session (about 6,000 tokens on the `tooling` track, the one for Bash and Markdown projects; [current figures](docs/METRICS.md)), and the installer shows your number before you confirm.
+```
+```markdown
+**속도가 느려지나?**
+한 곳에서, 일부러 느려진다. `reviewer` 서브에이전트가 붙으면 세션이 길어지는데, 우리가 잰 중간 규모 과제에서는 2.5–3.8배였다. 그 밖의 비용은 세션마다 읽는 지침이며(Bash · Markdown 프로젝트용인 `tooling` 트랙 기준 세션당 약 6,000토큰, [현재 수치](docs/METRICS.md)), 설치할 때 확정하기 전에 내 수치를 먼저 보여 준다.
+```
+
+**N8 — 5행(관용구 하나)**: "instead of papering over it" → "instead of hiding it". 한국어("덮어 두지 않고")는 그대로 둔다.
+
+### 기획서 정정
+
+| 어디 | 틀렸던 것 | 바로잡음 |
+|---|---|---|
+| §5.4 스킬 표 초안 · §5.2 | `audit-harness-fit` 을 "A read-only audit"로만 적었다 | 위 N3 문장. 감사는 읽기 전용이고, 채우기 · 적용은 요청하면 고친다 |
+| 1회차 ⑥의 고침 문장 | "A hook keeps the agent away from secrets … where the tool supports hooks … locks your default branch" | 위 N5 문장. 훅은 Claude Code 에만, 막는 것은 파일 편집 도구의 쓰기, 스크립트는 GitHub 브랜치 보호를 켠다 |
+| §4.3 셋째 불렛의 출처 메모 | "훅이 도는 CLI 는 `docs/COMPATIBILITY.md` 가 기준" | 기준은 `docs/USAGE.md` 98–111행이다. `docs/COMPATIBILITY.md` 에는 훅이 없다 |
+| "다른 검토자 의견 판정"의 R5 문장 | "stays only while it measurably helps" | 위 N1 문장 |
+| 3절 통합 초안의 안심 문장 | "went straight through … in the test row it still fixed the issue every time" | 위 N2 문장. 근거에 더한다: "in all 9 tasks" = `docs/METRICS.md` 101행 |
+| R6 의 이유 | "네 도구 모두에 닿는 것은 원칙 · 규칙 · 스킬뿐" | 그대로 맞다. 덧붙임: 파일 보호 훅은 Claude Code 뿐이다 |
+
+### 다시 볼 것
+
+- 고친 뒤 확인은 앞과 같다(시험 둘 · 렌더 · 영한 숫자). 새 닻 `docs/USAGE.md#multi-cli-install` 은 98행 제목과 맞는지 한 번 본다.
+- N6 문장에서 에이전트 이름을 백틱으로 따로 쓰지 않았다 — 자산 id 모양 낱말이라 `tests/doc-asset-ref-drift.test.ts` 가 물 수 있다.
+- 서브에이전트가 어느 도구에서 도는지는 이번에 다시 확인하지 않았다. 127행의 그 절반은 원래 문장 그대로다.
+- 이슈로 남길 것은 새로 없다.
+
+<!-- triage-2-done -->
