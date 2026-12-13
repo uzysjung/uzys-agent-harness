@@ -76,13 +76,15 @@ judgment still splits. Simple side work may go to a subagent or a lighter model
 (§3). Work with no judgment at all, such as link checks or confirming that a
 rebased change matches the reviewed one, goes to tools or direct execution.
 
-Creative work with no single right answer (a name, a brand or product concept, a
-visual direction, copy) gains more from breadth than from depth. Send the same
-brief separately to two or three models with different tendencies and collect
-their candidates. Leave your own examples and hypotheses out of that brief: one
-example pulls every candidate toward it. Let the user choose from the candidates
-side by side; simulated personas are not the user's judgment. Refining the chosen
-direction is then work inside a settled scope.
+When the user is choosing a direction with no single right answer (a name, a brand
+or product concept, a visual direction), breadth gains more than depth. Send the
+same brief separately to two or three models with different tendencies and
+collect their candidates. Leave your own examples and hypotheses out of that
+brief: one example pulls every candidate toward it. Let the user choose from the
+candidates side by side; simulated personas are not the user's judgment. Refining
+the chosen direction is then work inside a settled scope. When the request asks
+for one finished piece, such as a headline, page copy or an edit to existing
+text, write it directly.
 
 Choose effort by actual difficulty, interacting decisions, remaining uncertainty,
 likely rework, and the benefit of further reasoning. High stakes call for stronger
