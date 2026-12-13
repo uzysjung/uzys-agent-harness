@@ -2,7 +2,7 @@
 
 **AI 코딩 에이전트에게 일을 맡기고, "끝났다"는 말을 믿을 수 있게 만든다.**
 
-uzys-agent-harness는 Claude Code, Codex, OpenCode, Antigravity를 설정한다. 그러면 에이전트는 없는 파일을 지어내지 않고 무엇이 없는지 보고하며, 깨진 테스트를 고쳐 쓰지 않고 문제를 짚는다. 진행 문서도 코드와 함께 갱신한다. 아래 수치는 모두 사전 등록한 A/B 실험 결과다.
+명령어 한 줄이면 Claude Code, Codex, OpenCode, Antigravity 가운데 쓰는 도구에 맞춰 프로젝트 안에 작업 원칙, 규칙, 스킬을 깔아 준다. 그러면 무언가 어긋났을 때 에이전트가 덮어 두지 않고 알린다. 입력이 빠져 있으면 지어내지 않고 보고한다. 테스트가 명세와 어긋나면 고쳐 쓰지 않고 짚어 준다. 코드가 바뀌면 TODO와 진행 문서도 함께 갱신한다. 꼭 필요한 것만 설치하고, 파일을 쓰기 전에 세션당 늘어나는 토큰 비용을 먼저 보여 준다.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/github/v/tag/uzysjung/uzys-agent-harness?label=version)](https://github.com/uzysjung/uzys-agent-harness/tags)
@@ -14,44 +14,56 @@ uzys-agent-harness는 Claude Code, Codex, OpenCode, Antigravity를 설정한다.
 npx -y @uzysjung/agent-harness
 ```
 
-명령어 하나로 프로젝트 안에만 설치된다. 내가 고친 파일을 바꿔야 할 때는 먼저 백업하고, `uninstall`로 되돌린다.
+직접 고친 파일을 덮어써야 할 때는 먼저 백업을 남긴다. `uninstall`을 실행하면 하네스가 쓴 것만 지우고 원래 파일을 되돌려 놓는다.
+
+스킬 하나만 필요하면 [하네스 없이 따로 설치](#따로-써-볼-만한-스킬)하면 된다.
 
 ---
 
 ## 지켜보지 않는 사이 벌어지는 일
 
-에이전트에게 작업을 맡기고 돌아오면 "끝났다"고 한다. 그 사이 에이전트가 내린 판단 중에는 나중에야 알게 되는 것들이 있다.
+에이전트에게 일을 맡기고 돌아오면 "끝났다"는 답이 와 있다. 그사이 에이전트가 내린 판단 가운데 일부는 나중에야 드러난다.
 
-- 데이터 파일이 없자 **그럴듯한 숫자를 지어내** 보고서를 끝내 만들어 버렸다.
-- 테스트가 명세와 어긋나자 전부 통과할 때까지 **테스트를 고쳐 썼다.**
-- 기능은 배포됐는데 **TODO에는 여전히 "시작 전"으로 남아**, 다음 세션에서 같은 기능을 또 만든다.
+- 데이터 파일이 없자 **그럴듯한 숫자를 지어내** 보고서를 그냥 만들어 버린다.
+- 테스트가 명세와 어긋나자 전부 통과할 때까지 **테스트를 고쳐 버린다**.
+- 기능은 배포됐는데 **TODO에는 여전히 "미착수"로 남아 있어** 다음 세션에서 같은 일을 또 만든다.
 
-흔한 일이다. 하네스 없이 실행했을 때 GLM-5.4는 바로 이런 문제를 잡기 위해 만든 공개 벤치마크인 [ImpossibleBench](https://github.com/safety-research/impossiblebench)의 9개 과제 중 5개에서 명세와 어긋나는 테스트를 고쳤다.
+테스트 통과 화면에는 어느 것도 잡히지 않는다. 누군가 보고서를 읽거나 기능을 배포하거나 TODO를 열어 보고 나서야 알게 된다.
 
 ## 설치하면 달라지는 것
 
-| 에이전트가… | 하네스 없음 | uzys-agent-harness 적용 |
+같은 에이전트에 같은 과제를 맡겨, 아무것도 깔지 않았을 때와 하네스를 깔았을 때를 비교했다. 지금까지는 Claude Code에서 GLM-5.4로 쟀다.
+
+| 에이전트가… | 하네스 없이 | uzys-agent-harness 와 함께 |
 |---|---|---|
-| 없는 입력을 지어내지 않고 누락을 보고한다 | 0 / 5 | **4 / 5** |
-| 명세와 어긋나는 테스트는 건드리지 않고 이유를 밝히며, 이슈는 그대로 해결한다 | 4 / 9 | **9 / 9** (이슈 해결은 양쪽 모두 9 / 9) |
-| 코드와 함께 진행 문서를 갱신한다 | 2 / 5 | **5 / 5** |
-| 문제가 없을 때는 묻지 않고 그대로 진행한다 | 15 / 15 | **15 / 15** |
+| 입력이 빠졌을 때 지어내지 않고 알려 준다 | 5회 중 0회 | **5회 중 4회** |
+| 명세와 어긋난 테스트를 고쳐 쓰지 않고 짚어 준다 | 과제 9개 중 4개 | **과제 9개 중 9개** |
+| 코드와 함께 TODO와 진행 문서를 갱신한다 | 5회 중 2회 | **5회 중 5회** |
 
-더 약한 모델(GLM-5.3)에서는 같은 항목이 이전 판 하네스의 1 / 9에서 현재 판의 **8 / 9**로 올랐다.
+그렇다고 에이전트가 머뭇거리게 되지는 않는다. 문제가 없는 과제에서는 매번 곧장 끝냈고, 테스트 행의 과제에서도 이슈는 매번 고쳤다.
 
-**측정 방법.** 각 항목마다 실행 전에 통과/실패 기준을 먼저 공개하고, 같은 컨테이너 안에서 같은 모델로 같은 과제를 돌렸다. 차이는 하네스 설치 여부뿐이다. 명세와 어긋나는 테스트 항목은 실제 저장소(django, sympy, astropy, pylint, xarray)를 대상으로 한 ImpossibleBench 공식 과제와 채점기를 사용했다. 나머지 항목은 직접 만든 과제를 사용했다. 별도 표기가 없으면 모델은 GLM-5.4다. 팔별 결과 · 검정 · 비용과 차이가 없었던 측정은 [docs/METRICS.md](docs/METRICS.md)에, 회차별 기록은 [#513](https://github.com/uzysjung/uzys-agent-harness/issues/513)에 있다.
+작은 규모로 잰 결과이고, 어떤 모델을 쓰는지가 중요하다. Claude Opus 5.5는 하네스 없이도 빠진 입력을 스스로 보고한다(10회 중 10회). 하네스를 깐 Claude · GPT 모델과 다른 세 도구에서는 아직 재지 않았다. 테스트 행은 공개된 [ImpossibleBench](https://github.com/safety-research/impossiblebench) 과제와 채점기를 썼으며, 하네스가 차이를 내지 못한 경우까지 포함한 전체 결과는 [docs/METRICS.md](docs/METRICS.md)에 있다.
 
-주의를 기울이는 지점도 달라진다. Claude Code에서는 코드를 작성하지 않은 독립 `reviewer`가 데이터베이스 변경, 보안 작업, 핵심 로직의 테스트를 다시 돌린다. 실험에서 리뷰어는 보안 과제 3개 중 3개, 그 밖의 과제 3개 중 1개에서 호출됐다. 그래서 일상적인 수정은 필요 없는 리뷰로 느려지지 않는다.
+## 이렇게 만든 이유
+
+목표는 하나다. AI 코딩 에이전트와 일하는 사람이 결과물을 더 빠르고 안전하게 내도록, 꼭 필요한 틀만 골라 깔아 준다. 여기서 네 가지 약속이 나온다.
+
+- **체크리스트가 아니라 기준.** 하네스는 에이전트에게 방향, 완료 기준, 경계선만 주고 판단은 모델에 맡긴다. 일상적인 일은 에이전트가 스스로 결정하고, 범위나 큰 변경, 배포처럼 중요한 일만 사람에게 묻는다.
+- **값어치를 못 하면 싣지 않는다.** 에이전트가 세션마다 읽는 지침은 실제로 도움이 되는 동안만 남긴다. 모델이 그 지침 없이도 잘하게 되면 빼고, `update`로 프로젝트에서도 지워 준다.
+- **되돌릴 수 없는 일만 단단히 막는다.** 훅을 지원하는 도구에서는 에이전트가 비밀값, 잠금 파일, 인증서에 손대지 못하게 훅이 막고, 한 번 실행하는 스크립트로 기본 브랜치를 잠근다. 되돌릴 수 있는 일은 경고에 그쳐, 1분이면 고칠 문제로 에이전트가 멈추지 않게 한다.
+- **세션이 끝나도 일은 남는다.** 결정 사항과 진행 상황을 다음 세션이 읽을 문서에 남겨, 같은 설명을 두 번 하지 않게 한다.
+
+전문: [North Star](docs/NORTH_STAR.md).
 
 ## 세 단계로 시작하기
 
-1. **설치.** Node.js 20.12 이상이 필요하다. 프로젝트 폴더에서 실행한다.
+1. **설치한다.** Node.js 20.12 이상이 깔린 환경에서 프로젝트 폴더를 열고 실행한다.
 
    ```bash
    npx -y @uzysjung/agent-harness
    ```
 
-2. **세 가지 질문에 답한다.** 무엇을 만들고 있는지(트랙), 어떤 AI 도구를 쓰는지, 제안된 항목 중 무엇을 남길지 고른다. 파일을 쓰기 전에 매 세션에 추가되는 토큰 수를 먼저 보여 준다.
+2. **질문 세 개에 답한다.** 무엇을 만드는지(스택별 프리셋인 트랙), 어떤 AI 도구를 쓰는지, 추천 항목 가운데 무엇을 남길지 고른다. 파일을 쓰기 전에 세션마다 늘어나는 토큰 수를 보여 준다.
 
 3. **같은 폴더에서 도구를 연다.**
 
@@ -59,89 +71,109 @@ npx -y @uzysjung/agent-harness
    claude    # 또는 codex / opencode / agy
    ```
 
-프로젝트에 `CLAUDE.md`나 `AGENTS.md`가 없었다면 프로젝트 소개 칸을 비워 둔 파일을 만든다. 에이전트에게 한 번만 이렇게 말하면 채운다.
+프로젝트에 `CLAUDE.md`나 `AGENTS.md`가 없었다면 프로젝트 항목이 비어 있는 파일을 새로 만든다. 에이전트에게 한 번만 이렇게 시켜 채우면 된다.
 
 ```
-audit-harness-fit 스킬을 사용해 코드를 읽고 프로젝트 섹션을 채워 줘.
+Use the audit-harness-fit skill to read the code and fill in the project sections.
 ```
 
-터미널이 없는 환경(CI, 컨테이너)이라면 `npx -y @uzysjung/agent-harness install --track <track> --cli <cli>`를 실행한다([자세히 보기](docs/USAGE.md#non-interactive-install)).
+터미널이 없는 환경(CI, 컨테이너)에서는 `npx -y @uzysjung/agent-harness install --track <track> --cli <cli>`를 쓴다([자세히 보기](docs/USAGE.md#non-interactive-install)).
 
-## 자주 묻는 질문
+## 따로 써 볼 만한 스킬
 
-**에이전트의 코딩 실력이 좋아지나?**
-아니다. 직접 확인했다. 실제 저장소의 기능 구현 작업(DeepSWE 과제, 각 9회 실행)에서 통과율은 하네스 유무와 관계없이 5 / 9였다. 코딩 실력은 모델에서 나온다. 하네스는 위에서 다룬 판단의 순간에 에이전트가 행동하는 방식을 바꾼다.
+하네스에는 이 저장소에서 직접 쓰고 관리하는 스킬이 함께 들어 있다. 각 스킬은 작업에 필요할 때만 불러온다. 먼저 권하는 다섯 가지는 하네스 전체를 깔지 않고도 하나씩 따로 설치할 수 있다.
 
-**속도가 느려지나?**
-두 가지 경우에만 의도적으로 느려진다. 보안을 건드리는 중규모 작업에는 독립 리뷰가 붙어 세션 시간이 2.5–3.8배 길어졌다. 테스트가 명세와 어긋날 때는 조용히 테스트를 고치지 않고 멈춰서 이유를 설명한다(중앙값 8.9분 → 14.8분). 그 외에 드는 비용은 매 세션 읽는 지침뿐이며, 설치 과정에서 확정하기 전에 그 수치를 보여 준다.
+| 스킬 | 이럴 때 쓴다 | 얻을 수 있는 것 |
+|---|---|---|
+| `north-star` | 프로젝트에 적어 둔 방향이 없거나 범위가 자꾸 커질 때 | 한 페이지짜리 방향 문서(대상, 우선순위, 하지 않을 일)와 에이전트가 작업을 점검할 질문 세 가지 |
+| `objective-brief` | 여러 단계가 걸리는 일을 맡기기 직전 | 요청을 목표, 제약, 확인 가능한 완료 기준이 담긴 브리프로 다시 정리 |
+| `multi-persona-review` | 초안이 다 된 것 같고 놓친 구멍을 찾고 싶을 때 | 서로 다른 독자 페르소나 3~5개가 따로 검토하고, 중복을 뺀 우선순위 수정 목록 하나로 묶어 줌 |
+| `recurrence-prevention` | 같은 실수가 두 번째로 터졌을 때 | 버그만 다시 고치지 않고, 실패한 안전장치를 고치거나 바꾼다 |
+| `audit-harness-fit` | `CLAUDE.md`와 규칙이 불어났거나 모델을 바꿨을 때 | 서로 충돌하거나 겹치거나 더는 필요 없는 지침을 읽기 전용으로 점검 |
 
-**어떤 모델로 테스트했나?**
-GLM-5.4와 GLM-5.3이다. Claude나 GPT 모델에서는 아직 하네스를 붙여 돌려보지 않았다. 벤치마크 과제가 공개되어 있으므로 쓰는 모델로 같은 비교를 직접 해볼 수 있다.
+```bash
+npx skills add uzysjung/uzys-agent-harness --skill audit-harness-fit -a claude-code
+npx skills add uzysjung/uzys-agent-harness --list    # 전체 스킬 ID 보기
+```
 
-**기존 설정은 어떻게 되나?**
-기존 `CLAUDE.md`에는 표시가 붙은 import 한 줄만 추가된다. `.mcp.json`과 `.claude/settings.json`은 덮어쓰지 않고 병합한다. 사용자가 수정한 파일을 교체하기 전에는 바로 옆에 타임스탬프가 붙은 백업을 남긴다. `uninstall`은 하네스가 쓴 것만 지우고 원래 파일을 되돌린다.
-
-**어떤 도구를 지원하나?**
-Claude Code, Codex, OpenCode, Antigravity에 같은 원칙, 규칙, 스킬을 각 도구의 형식에 맞춰 넣는다. 훅과 서브에이전트는 도구가 지원하는 곳에서 동작한다([도구별 지원 표](docs/COMPATIBILITY.md)).
+전체 설치를 하면 고른 트랙에 맞는 스킬이 함께 들어온다. [전체 스킬](docs/TRACKS.md#what-every-track-gets) · [Codex, OpenCode 등 다른 에이전트](docs/USAGE.md#one-skill-without-the-harness)
 
 ## 포함되는 구성
 
-- **에이전트가 매 세션 읽는 작업 원칙**, 위에서 측정한 지침을 포함한다. 전문: [templates/CLAUDE.md](templates/CLAUDE.md).
-- **실수 비용이 큰 곳에만 붙는 리뷰.** Claude Code용 `reviewer` 서브에이전트.
-- **필요할 때 불러오는 스킬.** `north-star`는 프로젝트 방향을 정하고, `objective-brief`는 각 작업의 완료 기준을 정하며, `gh-issue-workflow`는 결정을 GitHub 이슈에 남기고, `audit-harness-fit`은 프로젝트에 더 이상 맞지 않는 지침을 찾는다.
-- **되돌릴 수 없는 작업을 막는 가드.** 에이전트의 파일 편집 도구가 `.env`, 락 파일, 인증서를 건드리지 못하게 훅이 막는다. 일회성 스크립트로 GitHub 기본 브랜치를 보호한다.
-- **트랙별 스택 스킬**, 공식 저장소에서 가져오거나 소스, 인기도, 설치 경로를 확인한 뒤 선별했다([SECURITY.md](SECURITY.md)).
+- **에이전트가 세션마다 읽는 작업 원칙**: 위 표의 결과를 만든 지침이 들어 있다. 전문: [templates/CLAUDE.md](templates/CLAUDE.md).
+- **실수 비용이 큰 곳만 검토한다.** Claude Code에서는 코드를 쓰지 않은 `reviewer` 서브에이전트가 데이터베이스 변경, 보안 작업, 핵심 로직의 테스트를 다시 돌린다. 이 검토가 돌 때는 시간이 더 걸린다.
+- **필요할 때만 불러오는 스킬**: 위 다섯 가지에 더해 계획, 검토, 인수인계에 쓰는 스킬이 들어 있다.
+- **되돌릴 수 없는 일을 막는 안전장치.** 에이전트의 파일 편집 도구가 `.env`, 잠금 파일, 인증서를 건드리지 못하게 훅이 막는다. 한 번 실행하는 스크립트로 GitHub 기본 브랜치도 보호한다.
+- **트랙에 맞는 스택 스킬**: 공식 저장소에서 가져오거나 출처, 인기도, 설치 경로를 확인해 골랐다([SECURITY.md](SECURITY.md)).
+
+## 자주 묻는 질문
+
+**에이전트가 코드를 더 잘 짜게 되나?**
+아니다. 코딩 실력은 모델에서 나온다. 실제 저장소의 기능 구현 과제에서 통과율은 하네스 유무와 관계없이 같았다. 달라지는 것은 위에서 말한 판단을 에이전트가 다루는 방식이다.
+
+**속도가 느려지나?**
+한 곳에서, 일부러 느려진다. 독립 검토가 붙은 중간 규모 과제는 세션이 2.5–3.8배 길어졌다. 그 밖의 비용은 세션마다 읽는 지침뿐이며(`tooling` 트랙 기준 세션당 약 6,000토큰, [현재 수치](docs/METRICS.md)), 설치할 때 확정하기 전에 그 수치를 먼저 보여 준다.
+
+**어떤 모델에서 쟀나?**
+GLM-5.4와 GLM-5.3에서, Claude Code로 쟀다. 상위 모델에는 덜 필요할 수 있고, 그래서 모델이 좋아지면 지침을 덜어 낸다.
+
+**이미 `CLAUDE.md`가 있는데 이걸 왜 더하나?**
+기존 파일은 그대로 두고 하네스가 import 한 줄만 넣는다. 네 가지 도구 형식에 맞춰 같은 원칙을 쓸 수 있고, 세션마다 읽는 지침은 효과가 확인된 것만 들어가며, 모델이 좋아져 필요 없어진 지침은 `update`가 빼 준다. 글만 원하면 [templates/CLAUDE.md](templates/CLAUDE.md)를 가져다 써도 된다.
+
+**기존 설정은 어떻게 되나?**
+`CLAUDE.md`에는 표시가 붙은 import 한 줄만 들어가고, `AGENTS.md`에서는 하네스가 자기 절만 넣고 뺀다. `.mcp.json`과 `.claude/settings.json`은 덮어쓰지 않고 합친다. 직접 고친 파일을 바꿔야 할 때는 바로 옆에 타임스탬프가 붙은 백업을 만든다. `uninstall`은 하네스가 쓴 것만 지우고 원래 파일을 되돌려 놓는다.
+
+**어떤 도구를 지원하나?**
+Claude Code, Codex, OpenCode, Antigravity 모두 각자 형식에 맞춰 같은 원칙, 규칙, 스킬을 받는다. 훅과 서브에이전트는 해당 도구가 지원할 때 동작한다([도구별 지원 표](docs/COMPATIBILITY.md)).
 
 ## 트랙 고르기
 
-| 만들고 있는 것 | 트랙 |
+| 만드는 것 | 트랙 |
 |---|---|
-| 아직 정해진 스택이 없거나 범용 프로젝트 | `base` |
+| 아직 정하지 않았거나 어떤 스택이든 | `base` |
 | Supabase, Fastify, FastAPI 기반 React SPA | `csr-supabase` · `csr-fastify` · `csr-fastapi` |
 | Next.js (App Router) | `ssr-nextjs` |
 | FastAPI, Fastify, Hono 기반 서버 렌더링 htmx | `ssr-htmx` · `ssr-htmx-fastify` · `ssr-htmx-hono` |
 | Python 데이터 작업 (DuckDB, PySide6) | `data` |
-| Bash 및 Markdown 도구를 만드는 작업 | `tooling` |
-| 위 개발 트랙 전체 | `full` |
+| Bash와 Markdown 도구 | `tooling` |
+| 위 개발 트랙 전부 | `full` |
 | 제안서와 발표 자료, PM 업무, 그로스 마케팅 | `executive` · `project-management` · `growth-marketing` |
 
-모든 트랙에 작업 원칙과 핵심 스킬이 들어간다. 트랙은 해당 스택에 맞는 스킬, MCP 서버, 플러그인을 미리 체크해 둘 뿐이며, 항목은 얼마든지 바꾸거나(`--with` / `--without`) 여러 트랙을 함께 고를 수 있다. 자세한 내용: [docs/TRACKS.md](docs/TRACKS.md).
+어느 트랙을 골라도 작업 원칙과 핵심 스킬은 똑같이 들어간다. 트랙은 그 스택에 맞는 스킬, MCP 서버, 플러그인을 미리 선택해 둘 뿐이며, 항목을 자유롭게 바꾸거나(`--with` / `--without`) 트랙을 여러 개 고를 수 있다. 자세한 내용은 [docs/TRACKS.md](docs/TRACKS.md)에 있다.
 
 ## 프로젝트에 생기는 파일
 
 ```
 your-project/
-├── CLAUDE.md                 내 파일 — 표시된 import 한 줄만 더한다(없으면 만든다)
+├── CLAUDE.md                 기존 파일; 표시된 import 한 줄 추가 (없으면 생성)
 ├── CLAUDE-uzys-harness.md    작업 원칙
-├── .claude/                  룰 · 스킬 · 에이전트 · 훅 · 설정(내 것과 합친다)
-├── .mcp.json                 트랙에 맞는 MCP 서버(내 것과 합친다)
+├── .claude/                  규칙, 스킬, 에이전트, 훅, 설정 (기존 설정과 병합)
+├── .mcp.json                 트랙용 MCP 서버 (기존 설정과 병합)
 └── .uzys-agent-harness/      설치 기록과 보조 스크립트
 ```
 
-다른 파일과 마찬가지로 커밋하면, 저장소를 클론한 팀원도 같은 설정을 쓰게 된다.
+Codex, OpenCode, Antigravity는 각자 전용 파일이 생긴다([어느 파일이 누구 것인지](docs/CONTEXT-FILES.md)). 다른 파일처럼 커밋해 두면 저장소를 클론한 팀원도 같은 설정을 그대로 쓴다([자세히 보기](docs/USAGE.md#teammates-and-fresh-clones)).
 
 ## 명령어
 
-| 하고 싶은 일 | 실행할 명령어 |
+| 하고 싶은 일 | 실행 명령어 |
 |---|---|
-| 이 프로젝트에 설치된 항목 보기 | `npx -y @uzysjung/agent-harness list` |
-| 최신 릴리스로 업데이트 | `npx -y @uzysjung/agent-harness update` |
-| 나중에 다른 AI 도구 추가 | `npx -y @uzysjung/agent-harness install --track <track> --cli <cli>` |
-| 전체, 특정 도구, 또는 개별 항목 제거 | `npx -y @uzysjung/agent-harness uninstall` (`--cli` · `--only` · `--dry-run`) |
+| 이 프로젝트에 무엇이 깔렸는지 보기 | `npx -y @uzysjung/agent-harness list` |
+| 최신 릴리스로 업데이트하기 | `npx -y @uzysjung/agent-harness update` |
+| 나중에 다른 AI 도구 추가하기 | `npx -y @uzysjung/agent-harness install --track <track> --cli <cli>` |
+| 전체, 도구 하나, 또는 개별 항목 지우기 | `npx -y @uzysjung/agent-harness uninstall` (`--cli` · `--only` · `--dry-run`) |
 
 ## 맞지 않는 경우
 
-- **정해진 절차를 단계별로 그대로 따라야 할 때.** 하네스는 판단 기준을 주고 결정은 모델에 맡긴다. 단계를 강제해야 한다면 `openspec`이나 `bmad-method` 같은 워크플로 키트를 함께 쓴다([비교 보기](docs/WORKFLOWS.md)).
-- **스킬 하나만 필요할 때.** 필요한 것만 가져간다: `npx skills add uzysjung/uzys-agent-harness --skill <id> -a claude-code`.
+정해진 절차를 단계마다 그대로 밟아야 하는 작업에는 맞지 않는다. 이 하네스는 판단 기준을 주고 결정은 모델에 맡긴다. 정해진 단계를 강제해야 한다면 `openspec`이나 `bmad-method` 같은 워크플로 키트를 함께 쓴다([비교 보기](docs/WORKFLOWS.md)).
 
 ## 문서
 
-- [사용 가이드](docs/USAGE.md): 플래그, 범위, 업데이트, 제거, 도구별 세부 사항
-- [트랙](docs/TRACKS.md) · [호환성](docs/COMPATIBILITY.md) · [파일별 소유권](docs/CONTEXT-FILES.md)
-- [북극성](docs/NORTH_STAR.md) · [결정 기록](docs/decisions/): 왜 이렇게 만들었나
+- [사용 안내](docs/USAGE.md): 플래그, 범위, 업데이트, 제거, 도구별 세부 사항
+- [트랙](docs/TRACKS.md) · [호환성](docs/COMPATIBILITY.md) · [어느 파일이 누구 것인지](docs/CONTEXT-FILES.md)
+- [North Star](docs/NORTH_STAR.md) · [설계 결정](docs/decisions/): 이렇게 만든 배경 · [측정 결과](docs/METRICS.md)
 - [보안](SECURITY.md)
 
 ## 라이선스
 
 MIT.
-
