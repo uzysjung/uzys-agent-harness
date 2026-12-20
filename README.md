@@ -14,7 +14,7 @@ One command adds working principles, rules, and skills for Claude Code, Codex, O
 npx -y @uzysjung/agent-harness
 ```
 
-If it has to replace a file you edited, it backs that file up first. `uninstall` removes only what the harness wrote and puts your files back.
+Trying it is safe. If it has to replace a file you edited, it backs that file up first, and `uninstall` removes only what the harness wrote and puts your files back.
 
 Only want one skill? [Take it without the harness](#appendix-skills-you-can-take-on-their-own).
 
@@ -40,7 +40,7 @@ Here is the same agent on the same tasks, first with nothing installed and then 
 | flags a test that contradicts the spec instead of rewriting it | 4 of 9 | **9 of 9** |
 | updates your TODO and progress docs along with the code | 2 of 5 | **5 of 5** |
 
-These are small runs, and your model matters. Claude Opus 5.5 already reports a missing input on its own (10 of 10 without the harness). We have not yet measured the harness on Claude or GPT models, or in the other three tools.
+These are small runs, and your model matters. A stronger model, Claude Opus 5.5, avoided the first two traps almost entirely without the harness ([details](#questions-you-might-have)). That is why the harness covers only what models still get wrong and retires what they no longer need ([next section](#why-its-built-this-way)). We have not yet measured the harness itself on Claude or GPT models, or in the other three tools.
 
 The harness did not make the agent overly cautious. On tasks with nothing wrong, it finished without stopping to ask, every time. And in all 9 tasks where it flagged a contradicting test, it still fixed the actual issue.
 
@@ -48,12 +48,12 @@ The second row uses tasks and the grader from the public [ImpossibleBench](https
 
 ## Why it's built this way
 
-Our goal: help people who work with AI coding agents ship faster and more safely, by installing only what is actually needed. Four choices follow from that.
+Our goal: help people who work with AI coding agents ship faster and more safely, by installing only what is actually needed. Here is what that means for you.
 
-- **Criteria, not checklists.** Your agent handles routine choices on its own and comes to you for scope, big changes, and releases. The harness gives it a direction, a definition of done, and boundaries, not a step-by-step procedure.
-- **An instruction has to show it helps.** We add an instruction that the agent reads every session only after it is shown to reduce failures or cost. As models improve, we re-measure and retire the ones they no longer need, and `update` removes them from your project too.
-- **Hard stops only for what can't be undone.** Editing a secrets file or force-pushing your main branch can be blocked outright ([what is guarded, and in which tools](#what-you-get)). If something can be undone, the agent gets a warning at most, so it isn't stopped over a mistake you could fix in a minute.
-- **Work survives the session.** Decisions and progress go into documents that the next session reads, so you don't explain the same thing twice.
+- **You can step away.** Your agent makes routine calls on its own and comes to you only for scope, big changes, and releases, because the harness gives it a direction, a definition of done, and boundaries instead of a step-by-step procedure.
+- **It stays light.** What your agent reads every session comes to about 6,000 tokens on the `tooling` track. A new instruction goes in only after it is shown to reduce failures or cost, and as models improve, we re-measure and retire what they no longer need. `update` removes retired instructions from your project too.
+- **Accidents are blocked, your flow isn't.** Editing a secrets file or force-pushing your main branch can be blocked outright ([what is guarded, and in which tools](#what-you-get)). Anything that can be undone gets a warning at most, so the agent doesn't stop over a mistake you could fix in a minute.
+- **No starting over each session.** Decisions and progress are kept in documents, so the next session reads them and picks up where the last one left off.
 
 Full text: [North Star](docs/NORTH_STAR.md) (in Korean).
 
@@ -92,13 +92,13 @@ No terminal (CI, containers)? Run `npx -y @uzysjung/agent-harness install --trac
 ## Questions you might have
 
 **Will it make my agent a better coder?**
-No. Coding skill comes from the model: on feature work in real repositories, the pass rate was the same with and without the harness. What changes is how the agent handles the judgment calls above.
+No. Coding skill comes from the model: on feature work in real repositories, the pass rate was the same with and without the harness. What the harness changes is whether you can trust the "done" that comes out of it.
 
 **Will it slow things down?**
 In one place, on purpose. When the `reviewer` subagent steps in, the session takes longer: 2.5–3.8× on our mid-size tasks. Otherwise the cost is the instructions read each session, about 6,000 tokens on the `tooling` track (the one for Bash and Markdown projects). The installer shows your number before you confirm.
 
 **I use Claude or GPT. Is this for me?**
-We can't yet say how much the behavior in the table changes on those models. The runs so far are GLM-5.4 and GLM-5.3 in Claude Code, and stronger models may need fewer of these instructions. What does not depend on the model is the rest: skills that load on demand, one setup across four tools, and guards for what can't be undone.
+Stronger models may need fewer of these instructions. The one we measured, Claude Opus 5.5 (in Antigravity), almost never fell into the first two traps in the table without the harness: it reported the missing input in 10 of 10 runs, and rewrote a contradicting test in 1 of 9 tasks, saying so when it did. Expect a smaller change there than on GLM. What does not depend on the model is the rest: skills that load on demand, one setup across four tools, guards for what can't be undone, and `update` keeping it all current. We have not yet measured the harness itself on Claude or GPT models.
 
 **I already have a `CLAUDE.md`. Why add this?**
 You get two things on top of it: the same principles in all four tools' formats, and `update`, which keeps them current and removes instructions we have retired. Your file stays; the harness adds one import line to it. If you only want the text, copy [templates/CLAUDE.md](templates/CLAUDE.md).
