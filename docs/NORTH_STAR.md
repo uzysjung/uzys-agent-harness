@@ -41,4 +41,5 @@
   - 범위와 완료 기준: `docs/SPEC.md`
   - 지표와 현재 값: `docs/METRICS.md`
   - 결정과 그 근거: `docs/decisions/`
+  - 영문 요약(이 문서를 고치면 함께 고친다): `docs/en/NORTH_STAR.md`
   - 이 문서의 이전 판 전문(2026-12-11 까지)과 변경 이력: `docs/archive/north-star-2026-12-11.md` · `docs/archive/north-star-changelog.md`
