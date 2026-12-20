@@ -13,50 +13,62 @@ Thanks for your interest. This project follows a minimal contribution model — 
 ```bash
 git clone https://github.com/uzysjung/uzys-agent-harness.git
 cd uzys-agent-harness
+npm ci
 
-# Install on this repo itself (dogfooding)
-bash scripts/setup-harness.sh --track tooling --project-dir .
-
-# Run the full test suite (≈8 min, 111 tests)
-bash scripts/test-harness.sh
-
-# Or run quick mode for iteration (≈5s, 85 tests, skips install tests)
-bash scripts/test-harness.sh --quick
+npm test            # unit tests (vitest) — fast feedback while you work
+npm run ci          # typecheck + lint + tests with coverage + build — run this before you open a PR
 ```
+
+`npm test` alone skips the coverage gate (`vitest.config.ts`, branches 86%), so a change can pass it and still fail CI.
+Use `npm run ci` before a PR.
+
+To see a full install end to end, use the Docker scenarios. Installing or running the real AI CLIs (Claude Code, Codex,
+OpenCode, Antigravity) and trying installs happen only inside containers, so your own machine's settings stay untouched:
+
+```bash
+bash test/docker/run.sh smoke        # build the image and run the smoke scenario
+```
+
+The other scenarios are listed at the top of `test/docker/run.sh`.
+
+`templates/` is what ships to users. `.claude/` is this repo's own development copy. Files with the same name in the two
+places differ on purpose — edit the one you mean.
 
 ## Adding a new Track
 
-Tracks are defined in `scripts/setup-harness.sh`. Adding `mytrack`:
-
-1. **Validation list** — add `mytrack` to `VALID_TRACKS` (line ~75)
-2. **Track menu** — add `mytrack` to `TRACKS=(...)` (line ~316)
-3. **Track-specific rules** — add case in `get_track_rules()` (line ~388)
-4. **Optional MCPs** — add row to `templates/track-mcp-map.tsv`:
+1. Add the id to `TRACKS` in `src/types.ts`.
+2. Run `npm run typecheck`. Every per-track table is a `Record<Track, …>`, so the compiler lists each place that needs
+   an entry (for example `TRACK_RULES` in `src/manifest.ts` and `TRACK_LABELS` in `src/prompts.ts`).
+3. Optional MCP servers for the track: add a row to `templates/track-mcp-map.tsv`:
    ```
    <mcp_name>	<track_pattern>	<command>	<args_json>
    my-mcp	mytrack|full	npx	["-y", "@org/my-mcp"]
    ```
-5. **Project CLAUDE.md** — no per-track template needed. The delivered `CLAUDE.md`/`AGENTS.md` is a track-agnostic fill-in scaffold (`src/project-claude-merge.ts`); a new track only needs an entry in `TRACK_DISPLAY_NAMES` (compile-enforced — `Record<Track, …>`) for the `> Active track(s):` note. See ADR-025.
-6. **Expected count** — add case in `RULES_EXPECTED` switch (line ~807)
-7. **test-harness** — add `mytrack` to `T5_TRACKS` array (line ~178)
-8. Update [docs/REFERENCE.md](./docs/REFERENCE.md) and the Tracks table in README files
+4. Run `npm run cost:baseline` so the new track has a context-cost baseline (the context-cost test fails without one).
+5. Update [docs/TRACKS.md](./docs/TRACKS.md) and the track tables in both README files.
 
 ## Adding a Rule
 
-Rules live in `templates/rules/*.md`. They are non-obvious project-specific invariants. Don't add anything a senior engineer already knows or a linter catches.
+Rules live in `templates/rules/*.md`. Every installed rule is read by the agent in every session, so the bar is high:
+a rule goes in only when measurement shows it reduces failures or cost for installers (see the priority rules in
+[docs/NORTH_STAR.md](./docs/NORTH_STAR.md)). Don't add anything the model already does or a linter catches.
 
-1. Create `templates/rules/your-rule.md` (≤60 lines, focused)
-2. Decide which Tracks need it:
-   - All dev tracks → add to `DEV_RULES` in `scripts/setup-harness.sh`
-   - UI tracks (csr-*, ssr-*) → add to `UI_RULES`
-   - Single Track → add to `get_track_rules()` case
-3. Update `RULES_EXPECTED` counts
-4. Run `bash scripts/test-harness.sh --quick` and verify
+1. Create `templates/rules/your-rule.md`.
+2. Wire it in `src/manifest.ts`: `COMMON_RULES` (every track), `DEV_RULES` (development tracks), `UI_RULES`
+   (React UI tracks), or the track's entry in `TRACK_RULES`.
+3. Run `npm run cost:report` to see the per-session cost. If the context-cost test fails, the new rule raised it past the
+   recorded baseline: refresh it with `npm run cost:baseline` and give the reason in the commit body.
+4. Run `npm run ci`.
 
 **Anti-patterns** (don't add):
-- "Use `const` instead of `let`" → linter does this
-- "No hardcoded secrets" → covered by security-reviewer agent + AgentShield
-- "Use spread to avoid mutation" → obvious to senior engineers
+- "Use `const` instead of `let`" → the linter does this
+- "Use spread to avoid mutation" → the model already knows it
+
+## Adding a Skill
+
+Bundled skills live in `templates/skills/<id>/` (a `SKILL.md` plus optional `references/`). Register the id in
+`INTERNAL_BUNDLED_SKILL_IDS` in `src/external-assets.ts`. Only the skill's `description` is read every session; keep it
+to when the skill applies, and put the method in the body.
 
 ## Adding a Hook
 
@@ -67,6 +79,7 @@ Hooks live in `templates/hooks/*.sh`. Two types:
 - Block via `exit 2` + clear stderr message
 - Pass via `exit 0` (no output)
 - jq fallback required (some users won't have jq)
+- Block only what cannot be undone. Anything reversible gets a warning at most.
 
 **On-demand utilities** (called explicitly by commands):
 - Documented in `docs/REFERENCE.md`
@@ -84,12 +97,6 @@ now written and maintained in this repo (`templates/skills/`). If you want to br
 prefer a catalog entry (`src/external-assets.ts`, installed from the source at install time) over a copy — a
 copy needs a sync mechanism, and the last one rotted with no members.
 
-### Do NOT
-
-- Silently modify a cherry-pick without flipping `modified: true`
-- Commit a file whose `src_hash` mismatches the actual content (`--check` fails CI)
-- Bump `commit` SHA without running sync first
-
 ## Commit conventions
 
 Conventional Commits format:
@@ -99,47 +106,46 @@ Conventional Commits format:
 <optional body explaining "why">
 ```
 
-Types: `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `perf` / `ci` / `security`
+Types: `feat` / `fix` / `refactor` / `docs` / `test` / `chore` / `perf` / `ci`
 
 **Focus on "why" in the body.** The "what" is in the diff.
 
 Example:
 ```
-feat(setup): --update orphan prune + stale hook ref cleanup
+fix(update): keep a file the user edited when its asset is retired
 
-Why: Existing --update only overwrote files. Templates-removed
-files persisted in old installations + settings.json kept stale
-hook references → hook-not-found errors.
+Why: update removed retired assets by path, so a file the user had
+changed was deleted with it. Now it is backed up first and the
+screen says where.
 
-Scope:
-- prune_orphans: delete files in .claude/{rules,agents,commands/uzys,hooks}
-  not present in templates
-- clean_stale_hook_refs: remove settings.json hook entries pointing
-  to non-existent files
+Closes #123
 ```
 
 ## Pull Request checklist
 
-- [ ] `bash scripts/test-harness.sh` passes (full or quick if change is trivial)
-- [ ] If you added/removed files: counts updated in `scripts/setup-harness.sh` (`HOOKS_EXP`, `RULES_EXPECTED`) and `scripts/test-harness.sh` (T5, T13)
-- [ ] Both `templates/` and `.claude/` paths synced (if applicable)
-- [ ] `docs/REFERENCE.md` updated for any new asset
-- [ ] No regression in `--quick` mode
-- [ ] Commit message follows conventions
+- [ ] `npm run ci` passes
+- [ ] New behavior has a test that fails without your change
+- [ ] Docs updated for any new or changed asset (`docs/REFERENCE.md`, `docs/TRACKS.md`, README tables)
+- [ ] If the change deletes, overwrites, or backs up files on an installer's disk (`update`, `uninstall`), say so in the
+      PR description — those changes get an independent review before merge
+- [ ] PR body says `Closes #N` for the issue it resolves
+- [ ] Commit message follows the conventions above
 
 ## Security policy
 
 - **Never commit secrets.** `.env` is gitignored; `.claude/settings.local.json` is gitignored.
-- **Run AgentShield** before opening a PR that touches hooks/agents/settings:
+- **Run the security check** before opening a PR that touches hooks/agents/settings:
   ```bash
-  npx ecc-agentshield scan
+  npm run security
   ```
 - **Reporting a vulnerability:** see [SECURITY.md](SECURITY.md) — private reporting via GitHub
   Security Advisories, supported versions, and the harness-code vs curated-asset scope.
 
 ## Code style
 
-See `templates/rules/cli-development.md` for Bash conventions:
+TypeScript: `npm run lint` (Biome) checks `src` and `tests`; `npm run lint:fix` applies fixes.
+
+Bash: see `templates/rules/cli-development.md`:
 - BSD/GNU compatibility (macOS + Linux)
 - Hook stdin JSON format with jq fallback
 - `mktemp` for temp files (no `/tmp/fixed-name`)
@@ -148,7 +154,7 @@ See `templates/rules/cli-development.md` for Bash conventions:
 ## Out-of-scope contributions
 
 The harness is intentionally **lean**. PRs likely to be declined:
-- Adding rules/hooks for things linter or AgentShield already catches
+- Adding rules/hooks for things a linter or the security check already catches
 - Track abstractions for stacks with no real user
 - Mocking convenience features for tests when real environment works
 - "Universal" wrappers around things that already work
