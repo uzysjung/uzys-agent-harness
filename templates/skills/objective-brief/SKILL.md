@@ -108,14 +108,18 @@ lookup, a single edit, or a routine change does not get a brief — answer it.
    not an open question, and asking about it spends a round trip on something you knew.
 3. **Delete sections that do not apply.** No `invariants` for a docs edit; no
    `recommended_direction` when you have no preference. The template's own rule.
-4. **Ask only when interpretation changes the result.** The `<autonomy>` section already states
-   the questioning policy — 대화형 asks when the answer materially changes the artifact, 무인형
-   does not ask at all and reports the assumption instead. Choosing the mode *is* choosing the
-   question policy; do not add a second one on top.
+4. **Ask the what; state the how.** Ask only when interpretation changes the result — and a gap
+   in what is wanted always does: the outcome, why, for whom, and what "done" looks like. In
+   대화형, interview the user until the requirement has no such gap; building from a thin spec is
+   the usual regret. Do not ask how to build it — that is your call, and step 6 tells the user.
+   무인형 does not ask at all and reports the assumption instead. The `<autonomy>` section
+   already states the questioning policy; choosing the mode *is* choosing it, so do not add a
+   second one on top.
 5. **Do not invent scope.** Normalizing means giving structure to what was asked, not enlarging
    it. If a field is genuinely empty and nothing in context fills it, leave it out and say so.
-6. **Show the brief before executing on anything expensive** — a long autonomous run, a fan-out,
-   or an irreversible step. The brief is the cheapest place to catch a misread of the request.
+6. **Tell the user how you will build it before you start, and show the brief before executing on
+   anything expensive** — a long autonomous run, a fan-out, or an irreversible step. The brief is
+   the cheapest place to catch a misread of the request.
 
 The result is not a document to keep. It is the working definition of the task for this turn: the
 thing you check the finished work against.
