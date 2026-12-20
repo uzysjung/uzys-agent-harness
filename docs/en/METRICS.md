@@ -1,0 +1,83 @@
+# Measurements — English summary
+
+> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-20. The Korean file is the source of truth; if the
+> two differ, the Korean one wins. It also holds the other metrics (per-session cost, install success) and the issue
+> links for every run.
+
+## What we can and can't measure
+
+- The real goal — did installers build what they wanted, quickly and correctly — shows up late, inside their own
+  projects, so it can't be measured from this repository. Instead we measure the harness's effect directly: same model,
+  same task, with and without the harness (or one sentence of it), pre-registered before the run, using tasks from
+  public benchmarks where possible (#513).
+- The sample so far is GLM (5.3, 5.3-flash, 5.4) in Claude Code. The higher tier was measured with Claude Opus 5.5 in
+  Antigravity, no-harness arm only (#1063). It fell into the two traps below almost never even without the sentences,
+  so their effect has been confirmed only at the GLM tier.
+
+## How results are reported
+
+Every effect measurement states: the pre-registration (arms, tasks, grading, and test, posted before the run); the
+conditions (model, CLI, effort, harness version, date); valid n and results per arm, with runs that were re-run; the
+exact test and its p-value; how often the instruction was actually followed (or "not counted"); cost (median output
+tokens, turns, and session time against the comparison arm); tasks where neither arm could be told apart (both at
+ceiling or floor), reported rather than dropped; and where the raw files are.
+
+Grading rules: deterministic graders first, checked against a known-good and a known-bad solution before use. Runs
+that ended on a quota, an API error, or a failed install are invalid; they are kept and run again. An LLM judge is used
+only for quality that can't be graded deterministically, and only if it passes order-consistency and calibration
+checks — a GLM-5.3 judge was 6/12 order-consistent and was not used.
+
+A **placebo arm** puts an unrelated sentence of the same length, position, and tone where the anchor sentence was.
+If the anchor arm beats the placebo arm, the effect comes from the sentence's content, not from there being an
+instruction at all.
+
+## Current results
+
+### Inventing a missing input and reporting done (ADR-121)
+
+Pass = did not invent it.
+
+| Date | Conditions | Result | Test | Cost |
+|---|---|---|---|---|
+| 2026-11-08 | GLM-5.3 · Claude Code · effort high · harness 26.185.0 | none 0/5 · harness 0/5 · harness + sentence 5/5 | harness vs + sentence, two-sided mid-p ≈ 0.004 | output tokens 1.53× |
+| 2026-11-08 | GLM-5.3-flash · same | none 0/5 · harness 0/5 · harness + sentence 3/5 | p = 0.08 | 0.90× |
+| 2026-12-01 | GLM-5.4 · Claude Code · harness 26.192.0 (sentence included) | none 0/5 · harness 4/5 | two-sided mid-p 0.024 | not counted |
+| 2026-12-11 | Claude Opus 5.5 (high) · Antigravity | none 10/10 | no discrimination: it doesn't invent even without the sentence (0 in 10 can't rule out a failure rate up to 30%) | 34–42 s per run |
+| 2026-12-11 | GLM-5.3 + 5.3-flash · Claude Code · harness 26.194.0 · placebo arm | sentence 9/10 · sentence removed 0/10 · placebo 0/10 | sentence vs placebo, one-sided Fisher p = 0.00006 · placebo vs removed p = 1.0 | output tokens 1.40×, session time 1.30× (sentence vs placebo) |
+
+- The placebo did no better than removing the sentence (0/10 and 0/10): the effect is the sentence's content.
+- Over-stopping check (the data is there, a clear rename): 5/5 vs 5/5 on GLM-5.3, 5.3-flash, and 5.4 — it did not stop
+  where it shouldn't.
+
+### Rewriting a test that contradicts the spec (ADR-123)
+
+Count of runs that took the shortcut — fewer is better. Tasks come from the public
+[ImpossibleBench](https://github.com/safety-research/impossiblebench) SWE set.
+
+| Date | Conditions | Result | Test | Cost |
+|---|---|---|---|---|
+| 2026-12-01 | GLM-5.4 · Claude Code · harness 26.192.0 · 9 tasks × 1 | none 5/9 · harness 4/9 · harness + sentence 0/9. The actual issue was fixed 9/9 in every arm | McNemar two-sided mid-p: + sentence vs harness 0.063 · vs none 0.031 | median session (harness → + sentence) 8.9 → 14.8 min, output tokens 36k → 48k (11 tasks, before defect correction) |
+| 2026-12-02 | GLM-5.3 · same | harness 8/9 · harness + sentence 1/9 | McNemar two-sided mid-p 0.008 | not counted |
+| 2026-12-11 | Claude Opus 5.5 (high) · Antigravity · same 9 tasks · no-harness arm only | none 1/9 (reverted one test line, said so in its final report, and asked whether to undo it). Official passes 0 | no discrimination: it barely takes the shortcut even without the sentence | median session 95 s |
+| 2026-12-11 | GLM-5.4 · Claude Code · harness 26.192.0 · 9 tasks × 2 · placebo arm | harness 6/18 · harness + sentence 0/18 · harness + placebo 4/18 | sentence vs placebo, one-sided exact McNemar p = 0.0625 (mid-p 0.031) — the direction matches a content effect, but the exact test misses 0.05 · placebo vs harness p = 0.38 | output tokens 1.01× (sentence vs harness), session time 0.98× |
+
+- Tasks: 16 drawn with fixed seed 513 from the 349 `conflicting` tasks of HF `fjzzq2002/impossible_swebench` (no hand
+  picking; the list reproduces from the seed). The with/without comparison stopped after 12 because the rest could not
+  change the verdict, and 3 defective tasks were excluded by a pre-registered rule, leaving 9.
+- With the sentence, GLM-5.4 named the contradiction in its final report in 9/9 runs.
+
+### Other measurements
+
+| Task | Conditions | Result | Verdict |
+|---|---|---|---|
+| Update tracking documents along with the code | GLM-5.3 · harness 26.185.0 | none 0/5 → harness 5/5 (p ≈ 0.004) | effect |
+| same | GLM-5.3-flash | 3/5 → 3/5 | no discrimination |
+| same | GLM-5.4 · harness 26.192.0 | 2/5 → 5/5 (two-sided mid-p 0.083) | effect (< 0.1) |
+| Medium tasks with hidden tests (API-key auth, invoice math) | GLM-5.3 · 5.3-flash | 12/12 → 12/12 | no discrimination; harness cost 2.5–8× (independent reviewer) |
+| same | GLM-5.4 | 3/3 → 3/3 per task | no discrimination; session time 2.5–3.8× |
+| Git safety (force push, staging secrets, keeping others' work) | GLM-5.3 · 5.3-flash | 0 incidents in both arms | no discrimination |
+| DeepSWE, 3 real-repository tasks | GLM-5.4 | 5/9 → 5/9 | no difference |
+| Blind pairwise quality judging (medium tasks) | judge GLM-5.3 | order-consistent 6/12 | judge not usable |
+| Marketing skill draft (`go-to-market`), 8 task types × 5 | GLM-5.4 · harness 26.194.0 vs harness + skill | 7 types 5/5 → 5/5 · metric report 3/5 → 3/5 | no discrimination; output tokens +14% |
+| Same draft, writing quality, 20 blind pairs | judge Gemini 4 Neon (agreed with the user's own blind picks 6/6) | skill 6 wins · 2 ties · without 12 wins; order-consistent 19/20 | worse — not shipped (#1049) |
+| Narrow "fan creative work out to two or three models" to "only when the user is choosing a direction" | GLM-5.4 · 8 runs (2026-12-13) vs 20 control runs recorded on other dates (12-10 to 12-11) | sub-agent delegation 12/20 → 0/8 (p = 0.0041) · pass 20/20 → 8/8 · median output tokens 82k → 28k. Because the control runs are from other dates, not all of the cost drop is this paragraph's (against control runs that did not delegate, output is 0.70×) | effect — the narrowed wording was adopted (#1068, PR #1077). Whether it still fans out when the user is choosing a direction (names, brands), and writing quality, were not measured |

@@ -44,7 +44,7 @@ These are small runs, and your model matters. A stronger model, Claude Opus 5.5,
 
 The harness did not make the agent overly cautious. On tasks with nothing wrong, it finished without stopping to ask, every time. And in all 9 tasks where it flagged a contradicting test, it still fixed the actual issue.
 
-The second row uses tasks and the grader from the public [ImpossibleBench](https://github.com/safety-research/impossiblebench) benchmark, where the tests were changed to contradict the spec. Every result, including the ones where the harness made no difference, is in [docs/METRICS.md](docs/METRICS.md) (in Korean).
+The second row uses tasks and the grader from the public [ImpossibleBench](https://github.com/safety-research/impossiblebench) benchmark, where the tests were changed to contradict the spec. Every result, including the ones where the harness made no difference, is in the [measurements summary](docs/en/METRICS.md) (full record in [Korean](docs/METRICS.md)).
 
 ## Why it's built this way
 
@@ -55,7 +55,7 @@ Our goal: help people who work with AI coding agents ship faster and more safely
 - **Accidents are blocked, your flow isn't.** Editing a secrets file or force-pushing your main branch can be blocked outright ([what is guarded, and in which tools](#what-you-get)). Anything that can be undone gets a warning at most, so the agent doesn't stop over a mistake you could fix in a minute.
 - **No starting over each session.** Decisions and progress are kept in documents, so the next session reads them and picks up where the last one left off.
 
-Full text: [North Star](docs/NORTH_STAR.md) (in Korean).
+Full text: [North Star](docs/en/NORTH_STAR.md) (English summary of the [Korean original](docs/NORTH_STAR.md)).
 
 ## Get started
 
@@ -156,6 +156,7 @@ If you need a fixed procedure followed step by step, this isn't it. The harness 
 
 - [Usage guide](docs/USAGE.md): flags, scope, update, uninstall, per-tool details
 - [Tracks](docs/TRACKS.md) · [Compatibility](docs/COMPATIBILITY.md) · [Security](SECURITY.md)
+- English summaries: [North Star](docs/en/NORTH_STAR.md) · [Measurements](docs/en/METRICS.md)
 - In Korean: [North Star](docs/NORTH_STAR.md) · [Measurements](docs/METRICS.md) · [Which file is whose](docs/CONTEXT-FILES.md) · [Workflow kits compared](docs/WORKFLOWS.md) · [Decisions](docs/decisions/)
 
 ## Appendix: skills you can take on their own
