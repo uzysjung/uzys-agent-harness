@@ -62,7 +62,9 @@ as a field that was considered and found empty, which is a claim you did not mak
 <autonomy>
   방법은 자율 결정. 루틴한 판단은 스스로 한다.
   [실행 모드에 따라 하나 선택]
-  - 대화형: 해석에 따라 결과물이 실질적으로 달라지는 경우에만 확인 질문한다.
+  - 대화형: 요구의 빈칸(무엇을 · 왜 · 누구를 위해 · 무엇이 되면 완료인지)은 적극적으로 묻는다.
+    그 밖에는 해석에 따라 결과물이 실질적으로 달라지는 경우에만 확인 질문한다.
+    어떻게 만들지는 묻지 않고 착수 전에 알린다.
   - 무인형: 멈추지 않는다. 모호하면 기본값으로 진행하고,
     그 가정과 택한 기본값을 인계 문서에 모아 보고한다.
   더 나은 접근이 보이면 한 문장으로 언급하고 요청대로 진행한다.
@@ -105,7 +107,8 @@ lookup, a single edit, or a routine change does not get a brief — answer it.
 1. **Read the whole request before writing any field.** The objective is usually stated last.
 2. **Fill fields from context you already have** — open files, the error text on screen, the
    branch you are on, what the previous turn established. A field you can answer from context is
-   not an open question, and asking about it spends a round trip on something you knew.
+   not an open question, and asking about it spends a round trip on something you knew. A gap
+   in what is wanted is the exception: do not fill it by guessing (step 4).
 3. **Delete sections that do not apply.** No `invariants` for a docs edit; no
    `recommended_direction` when you have no preference. The template's own rule.
 4. **Ask the what; state the how.** Ask only when interpretation changes the result — and a gap
@@ -117,8 +120,8 @@ lookup, a single edit, or a routine change does not get a brief — answer it.
    second one on top.
 5. **Do not invent scope.** Normalizing means giving structure to what was asked, not enlarging
    it. If a field is genuinely empty and nothing in context fills it, leave it out and say so.
-6. **Tell the user how you will build it before you start, and show the brief before executing on
-   anything expensive** — a long autonomous run, a fan-out, or an irreversible step. The brief is
+6. **Tell the user how you will build it before you start (in 무인형, state it in the output and
+   keep going), and show the brief before executing on anything expensive** — a long autonomous run, a fan-out, or an irreversible step. The brief is
    the cheapest place to catch a misread of the request.
 
 The result is not a document to keep. It is the working definition of the task for this turn: the
