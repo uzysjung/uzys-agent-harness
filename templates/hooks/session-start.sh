@@ -28,6 +28,12 @@ CHANGELOG_EXISTS="false"
 for c in "docs/CHANGELOG.md" "CHANGELOG.md"; do
   if [ -f "$c" ]; then CHANGELOG_EXISTS="true"; break; fi
 done
+# 북극성(제품 방향) 안내 — 있을 때만, 감지한 실제 경로로(SPEC 과 같은 판정). SPEC 은 지금 범위, 북극성은
+# 그 범위를 고르는 기준이라 둘은 서로를 대신하지 않는다(사용자 결정 2026-12-21, #1067).
+NORTH_STAR_NOTE=""
+for n in "docs/NORTH_STAR.md" "NORTH_STAR.md"; do
+  if [ -f "$n" ]; then NORTH_STAR_NOTE=" North star exists — read ${n} too (product direction)."; break; fi
+done
 
 # 2. 이전 세션이 남긴 고아 프로세스 감지
 #
@@ -115,9 +121,9 @@ if [ "$SPEC_EXISTS" = "true" ]; then
   # #635 — Change Log 안내는 실존할 때만(없으면 매 세션 헛된 조회를 시킨다 — 감지도 안 하던 것).
   CHANGELOG_NOTE=""
   [ "$CHANGELOG_EXISTS" = "true" ] && CHANGELOG_NOTE=" Check Change Log and current Phase before starting work."
-  MSG="Session started. Branch: $BRANCH. SPEC exists — read ${SPEC_PATH} first (Persistent Anchor).${CHANGELOG_NOTE}${ORPHAN_NOTE}"
+  MSG="Session started. Branch: $BRANCH. SPEC exists — read ${SPEC_PATH} first (Persistent Anchor).${CHANGELOG_NOTE}${NORTH_STAR_NOTE}${ORPHAN_NOTE}"
 else
-  MSG="Session started. Branch: $BRANCH. No SPEC found.${ORPHAN_NOTE}"
+  MSG="Session started. Branch: $BRANCH. No SPEC found.${NORTH_STAR_NOTE}${ORPHAN_NOTE}"
 fi
 
 # JSON 문자열 이스케이프 — 백슬래시 먼저, 그 다음 따옴표(순서를 바꾸면 이중 이스케이프된다).
