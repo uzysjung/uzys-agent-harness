@@ -95,7 +95,7 @@ const CODEX_SIZE_NOTE = [
 ].join("\n");
 
 const CODEX_SESSION_START =
-  "`docs/SPEC.md` 가 있으면 세션 시작 때 먼저 읽는다 — 현재 범위와 완료 기준의 앵커다. 없으면 이 줄은 해당 없다.";
+  "`docs/SPEC.md` 가 있으면 세션 시작 때 먼저 읽는다 — 현재 범위와 완료 기준의 앵커다. `docs/NORTH_STAR.md` 가 있으면 함께 읽는다 — 제품 방향의 기준이다. 없는 파일은 건너뛴다.";
 
 /** CLI 마다 그 CLI 의 1차 방어 한 줄 — 없는 CLI 는 줄이 없다. */
 const PROTECTED_LEAD: Partial<Record<AgentsMdCli, string>> = {

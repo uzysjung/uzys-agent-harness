@@ -76,6 +76,12 @@ describe("renderAgentsMd — 깔린 집합으로 렌더 (#642)", () => {
     expect(sections(render(["antigravity"]))).not.toContain("Session Start");
   });
 
+  it("Codex 의 Session Start 문장은 시작 훅과 같은 두 문서(SPEC · 북극성)를 안내한다 (#1067)", () => {
+    const out = render(["codex"]);
+    expect(out).toContain("`docs/SPEC.md` 가 있으면 세션 시작 때 먼저 읽는다");
+    expect(out).toContain("`docs/NORTH_STAR.md` 가 있으면 함께 읽는다");
+  });
+
   it("## Harness Rules(인라인 룰)는 codex 또는 opencode 가 있을 때만 — antigravity 단독은 .agents/rules/ 로 받는다", () => {
     for (const set of [["codex"], ["opencode"], ["codex", "antigravity"]] as const) {
       const out = render(set);

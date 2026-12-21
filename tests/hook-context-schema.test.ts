@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -177,5 +177,52 @@ describe("session-start.sh 의 브랜치 표시 (#580)", () => {
     commit(dir, "y");
     execFileSync("git", ["checkout", "-q", "HEAD~1"], { cwd: dir });
     expect(branchOf(dir)).toBe("detached");
+  });
+});
+
+describe("session-start.sh 의 북극성 안내 (#1067 — 사용자 결정 2026-12-21)", () => {
+  const HOOK = join(
+    resolve(dirname(fileURLToPath(import.meta.url)), ".."),
+    "templates/hooks/session-start.sh",
+  );
+  let dir = "";
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "harness-north-star-note-"));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  function contextOf(cwd: string): string {
+    const stdout = execFileSync("bash", [HOOK], { cwd, encoding: "utf8", timeout: 10_000 });
+    return (JSON.parse(stdout) as { hookSpecificOutput: { additionalContext: string } })
+      .hookSpecificOutput.additionalContext;
+  }
+
+  function put(rel: string): void {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), "# x\n");
+  }
+
+  it("SPEC 과 북극성이 다 있으면 SPEC 안내는 그대로 두고 북극성도 실제 경로로 안내한다", () => {
+    put("docs/SPEC.md");
+    put("docs/NORTH_STAR.md");
+    const ctx = contextOf(dir);
+    expect(ctx).toContain("read docs/SPEC.md first");
+    expect(ctx).toContain("read docs/NORTH_STAR.md too");
+  });
+
+  it("SPEC 이 없어도 북극성이 있으면 안내한다 — 루트에 둔 북극성은 루트 경로로", () => {
+    put("NORTH_STAR.md");
+    const ctx = contextOf(dir);
+    expect(ctx).toContain("No SPEC found.");
+    expect(ctx).toContain("read NORTH_STAR.md too");
+  });
+
+  it("북극성 문서가 없으면 북극성을 말하지 않는다 — 없는 파일을 읽게 하지 않는다", () => {
+    put("docs/SPEC.md");
+    expect(contextOf(dir)).not.toMatch(/north star/i);
   });
 });
