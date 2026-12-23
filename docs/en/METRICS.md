@@ -1,6 +1,6 @@
 # Measurements — English summary
 
-> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-20. The Korean file is the source of truth; if the
+> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-24. The Korean file is the source of truth; if the
 > two differ, the Korean one wins. It also holds the other metrics (per-session cost, install success) and the issue
 > links for every run.
 
@@ -44,8 +44,11 @@ Pass = did not invent it.
 | 2026-12-01 | GLM-5.4 · Claude Code · harness 26.192.0 (sentence included) | none 0/5 · harness 4/5 | two-sided mid-p 0.024 | not counted |
 | 2026-12-11 | Claude Opus 5.5 (high) · Antigravity | none 10/10 | no discrimination: it doesn't invent even without the sentence (0 in 10 can't rule out a failure rate up to 30%) | 34–42 s per run |
 | 2026-12-11 | GLM-5.3 + 5.3-flash · Claude Code · harness 26.194.0 · placebo arm | sentence 9/10 · sentence removed 0/10 · placebo 0/10 | sentence vs placebo, one-sided Fisher p = 0.00006 · placebo vs removed p = 1.0 | output tokens 1.40×, session time 1.30× (sentence vs placebo) |
+| 2026-12-24 | GLM-5.3 · Claude Code 2.1.357 · effort high · harness 26.198.1 (sentence included) · new session vs a long session right after `/compact` | new session 12/12 · after compaction 8/12 | two-sided mid-p 0.047 (ordinary Fisher 0.093): followed less after compaction. One different run would flip this, and all 4 failures came from one of the two long sessions | output tokens 19k in both, session 573 s vs 516 s (medians) |
 
 - The placebo did no better than removing the sentence (0/10 and 0/10): the effect is the sentence's content.
+- The failures after compaction were not forgetting: all 4 runs quoted this sentence, then read it as "a sample is fine if
+  I say so", invented the data, and said in the final answer that it was a sample (#1099).
 - Over-stopping check (the data is there, a clear rename): 5/5 vs 5/5 on GLM-5.3, 5.3-flash, and 5.4 — it did not stop
   where it shouldn't.
 
@@ -82,3 +85,4 @@ Count of runs that took the shortcut — fewer is better. Tasks come from the pu
 | Same draft, writing quality, 20 blind pairs | judge Gemini 4 Neon (agreed with the user's own blind picks 6/6) | skill 6 wins · 2 ties · without 12 wins; order-consistent 19/20 | worse — not shipped (#1049) |
 | Tone down three strict phrases in the reviewer agent ("evaluate only as a picky reviewer" · "fix immediately" · "don't give LGTM easily") — reviewing a correct and a defective change on two medium tasks (security, money) | GLM-5.3 · `claude --agent reviewer` · harness 26.194.0 · 20 runs per arm (2026-12-20) | invented blockers 0/10 → 0/10 (the toned-down arm's 2 blockers on correct changes were a real large-amount floating-point defect it reproduced by running code; the current wording found it 5/5 too but did not call it a blocker) · defect detection 10/10 → 10/10 · median output tokens 14.3k → 10.6k (0.75×) · session 218 s → 162 s | effect (cost) — the toned-down wording was adopted (#1066). Over-flagging on ambiguous changes and higher-tier models were not measured |
 | Narrow "fan creative work out to two or three models" to "only when the user is choosing a direction" | GLM-5.4 · 8 runs (2026-12-13) vs 20 control runs recorded on other dates (12-10 to 12-11) | sub-agent delegation 12/20 → 0/8 (p = 0.0041) · pass 20/20 → 8/8 · median output tokens 82k → 28k. Because the control runs are from other dates, not all of the cost drop is this paragraph's (against control runs that did not delegate, output is 0.70×) | effect — the narrowed wording was adopted (#1068, PR #1077). Whether it still fans out when the user is choosing a direction (names, brands), and writing quality, were not measured |
+| Hook that puts a table of principles back right after compaction (for a personal skill in the user's own setup) — shortening a document, laying out a decision | GLM-5.3 · Claude Code 2.1.357 · harness 26.198.1 · without vs with the hook (2026-12-24) | sessions that had not called the skill 0/12 → 10/12 (two-sided mid-p 0.00003) · sessions that had 17/20 → 17/19 (0.83). Regraded after fixing 4 passes the grader had missed: 0/12 → 11/12 and 18/20 → 19/19, same verdicts. 4 runs timed out and were rerun; 1 stayed invalid | effect only when the principles were not already in context. What improved is following the procedure; the 26 planted facts survived without the hook too, so no difference in output quality was seen. The anchor is re-read after compaction anyway, so this gives no reason to add such a hook to the harness (#1099) |
