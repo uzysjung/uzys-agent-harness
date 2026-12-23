@@ -56,16 +56,21 @@ E2E 테스트가 PASS 했어도 시각적 회귀(layout shift, 색상/간격 변
 
 ### 절차
 
-핵심은 셋이다. ⓐ **영속 profile dir** — 프로젝트별로 분리해 매 iteration 재사용한다. cookie ·
+핵심은 셋이다. ⓐ **영속 profile dir** — 프로젝트 안 `.browser-profile/main` 하나를 매 iteration 재사용한다. cookie ·
 IndexedDB · Service Worker 가 보존돼야 재로그인이 사라진다. ⓑ **Chrome for Testing 별도 binary**
 (`npx playwright install chromium`) — 사용자의 일반 Chrome 과 완전히 분리한다. ⓒ **사용자가 키를
 입력하는 동안 자동화 layer 0** — main session 은 창을 띄우기만 하고, capture·검증은 입력이 끝난 뒤
 별도 process 에서 돈다.
 
 ```js
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 
-const PROFILE_DIR = process.env.PROJECT_PROFILE_DIR || `${process.env.HOME}/.<project>-audit-profile`;
+// 프로젝트 루트에서 실행한다. 로그인 정보가 들어가므로 폴더가 스스로 git 에서 빠지게 한다.
+const PROFILE_DIR = process.env.PROJECT_PROFILE_DIR || resolve('.browser-profile/main');
+mkdirSync(PROFILE_DIR, { recursive: true });
+writeFileSync(`${PROFILE_DIR}/.gitignore`, '*\n');
 const TARGET = process.env.PROJECT_URL || 'http://localhost:<port>';
 
 const ctx = await chromium.launchPersistentContext(PROFILE_DIR, {
@@ -84,6 +89,16 @@ await page.reload({ waitUntil: 'networkidle' });
 
 // 창을 띄운 채 자동화는 detach — 사용자가 직접 쓴다. ctx.close() 를 부르지 않는다.
 ```
+
+**profile 은 프로젝트 안에 두고 늘리지 않는다** — 하나가 수백 MB 까지 커지고 로그인 정보가 들어 있다.
+
+- 홈 폴더에는 만들지 않는다. 프로젝트 안에 있어야 어느 프로젝트 것인지 보이고, 워크트리를 지울 때 함께 없어진다.
+- 평소에는 `main` 하나를 다시 쓴다. 창 두 개를 동시에 띄우거나 다른 계정이 필요할 때만 `.browser-profile/<용도>` 를
+  더 만들고, 그 일이 끝나면 창을 닫고 지운다. 지우는 것은 이번 작업에서 만든 것만이다.
+- 옛 기본 위치(`~/.<project>-audit-profile`)에 profile 이 있으면 새로 만들지 말고, 그것을 쓰는 창을 닫은 뒤
+  `.browser-profile/main` 으로 옮겨 이어 쓴다.
+- 저장소를 통째로 복사하는 Dockerfile 이 있으면 `.dockerignore` 에 `.browser-profile` 을 넣는다 — 안 넣으면 로그인
+  정보가 이미지에 들어간다.
 
 **두 가지 사용 형태**
 
