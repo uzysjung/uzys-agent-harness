@@ -63,4 +63,14 @@ describe("settings.json 참조 경로의 설치 파리티", () => {
         "참조 대상의 설치 조건을 넓히거나 참조를 뺀다",
     ).toEqual([]);
   });
+
+  it("`.env` · 인증서를 지키는 훅이 새로 쓰기와 고치기 둘 다에 걸린다", () => {
+    const settings = JSON.parse(readFileSync(SETTINGS_TEMPLATE, "utf8")) as {
+      hooks: { PreToolUse: { matcher: string; hooks: { command: string }[] }[] };
+    };
+    const tools = settings.hooks.PreToolUse.filter((h) =>
+      h.hooks.some((x) => x.command.includes("protect-files.sh")),
+    ).flatMap((h) => h.matcher.split("|"));
+    expect(tools).toEqual(expect.arrayContaining(["Write", "Edit"]));
+  });
 });

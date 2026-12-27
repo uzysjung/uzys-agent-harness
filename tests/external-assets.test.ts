@@ -160,6 +160,36 @@ describe("external-assets EXTERNAL_ASSETS catalog", () => {
   });
 });
 
+// 고르지 않은 것이 깔리거나 docs/TRACKS.md 가 약속한 것이 빠지면 설치자가 바로 겪는다.
+it("트랙마다 기본으로 깔리는 외부 자산이 docs/TRACKS.md 의 약속과 같다", () => {
+  const ui = ["frontend-design"];
+  const react = [...ui, "react-best-practices", "shadcn-ui"];
+  const supabase = ["supabase-agent-skills", "postgres-best-practices"];
+  const expected: Record<Track, string[]> = {
+    base: [],
+    tooling: [],
+    "csr-supabase": [...react, ...supabase],
+    "csr-fastify": react,
+    "csr-fastapi": react,
+    "ssr-htmx": ui,
+    "ssr-htmx-fastify": ui,
+    "ssr-htmx-hono": ui,
+    "ssr-nextjs": react,
+    data: ["anthropic-data-plugin"],
+    executive: ["anthropic-document-skills"],
+    full: [...react, ...supabase, "anthropic-data-plugin", "anthropic-document-skills"],
+    "project-management": [],
+    "growth-marketing": [],
+  };
+  const bundled = new Set<string>([...INTERNAL_BUNDLED_SKILL_IDS, "ci-scaffold"]);
+  for (const track of TRACKS) {
+    const defaults = EXTERNAL_ASSETS.filter(
+      (a) => !bundled.has(a.id) && shouldInstallAsset(a, { tracks: [track], options: NO_OPTIONS }),
+    ).map((a) => a.id);
+    expect(defaults.sort(), track).toEqual([...expected[track]].sort());
+  }
+});
+
 // #709 (ADR-101) — 트랙 기본값은 스택이 정한다 + MCP 서버의 선택 경로.
 describe("#709 — 트랙 기본값 · railway-mcp-server 선택 항목", () => {
   const find = (id: string): ExternalAsset => {

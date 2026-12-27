@@ -39,7 +39,7 @@ import type { CliBase, InstallSpec, Track } from "../src/types.js";
 const ROOT = resolve(__dirname, "..");
 const TEMPLATE = readFileSync(join(ROOT, AGENTS_MD_TEMPLATE), "utf8");
 const TEMPLATE_SECTIONS = [...TEMPLATE.matchAll(/^## (.+)$/gm)].map((m) => m[1] ?? "");
-/** git-policy 룰 본문의 canary — 앵커에는 없다(`resident-reach-4cli` 가 자기검증한다). */
+/** git-policy 룰 본문의 canary — 앵커에는 없다. */
 const RULE_CANARY = "공유 이력을 바꾸거나";
 const POINTER = "하네스 룰은 `.agents/rules/` 에 있다";
 

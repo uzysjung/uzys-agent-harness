@@ -190,7 +190,7 @@ export const DEV_TRACKS: ReadonlyArray<Track> = [
  * 외부 자산 매트릭스. bash setup-harness.sh@911c246~1 L791~1067 + 1320~1370 동등.
  *
  * 자산 수는 여기 적지 않는다 — SSOT 는 `EXTERNAL_ASSETS.length` 이고 사람이 읽는 수는
- * `docs/COMPATIBILITY.md` 서문이다(`tests/docs-supply-chain.test.ts` 가 대조). 여기 세어 적은
+ * `docs/COMPATIBILITY.md` 서문이다(`npm run gen:compat`). 여기 세어 적은
  * 수는 두 번째 사본이라 썩는다(#726 때 "50" 이 실제 52 였다). **들어오고 나간 이력은 여기
  * 쌓지 않는다** — 그건 ADR·CHANGELOG 것이고, 여기 쌓이면 다음 사람이 카탈로그 대신 이력을
  * 읽는다(#492 직전까지 11줄이 그랬다). 빠진 자산을 기존 설치본에 말하는 표는 `REMOVED_CATALOG_ASSETS`.
