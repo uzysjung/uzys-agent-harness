@@ -12,12 +12,13 @@
 # - command: 실행 명령 (npx 등). 리터럴 `url` 이면 원격(Streamable HTTP) 행이다
 # - args_json: jq 인자 배열 (JSON 형식). 원격 행은 {"url":"https://…","bearerEnv":"ENV_NAME"?} —
 #   bearerEnv 는 Authorization: Bearer 를 그 환경변수에서 읽게 한다. 값은 어느 파일에도 쓰지 않는다
+#   인자의 {HOME} 은 CLI 가 실행 때 푸는 홈 폴더, {PROJECT} 는 프로젝트 이름이다(#1133)
 #
 # 신규 MCP 추가 시: 이 파일에 1줄 추가만 하면 setup-harness.sh 수정 불필요.
 # 주석 (#) 라인은 무시.
 context7	*	npx	["-y", "@upstash/context7-mcp@latest"]
 railway-mcp-server	csr-supabase|csr-fastify|csr-fastapi|ssr-htmx|ssr-htmx-fastify|ssr-htmx-hono|full	url	{"url":"https://mcp.railway.com"}
 supabase	csr-supabase|full	url	{"url":"https://mcp.supabase.com/mcp"}
-chrome-devtools	csr-*|ssr-*|full	npx	["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics", "--userDataDir=.browser-profile/devtools"]
+chrome-devtools	csr-*|ssr-*|full	npx	["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics", "--userDataDir={HOME}/.cache/chrome-devtools-mcp/{PROJECT}"]
 vercel	-	url	{"url":"https://mcp.vercel.com"}
 github-mcp	-	url	{"url":"https://api.githubcopilot.com/mcp/","bearerEnv":"GITHUB_PAT"}

@@ -63,12 +63,7 @@ import {
   restoreDisplaced,
   withoutRestored,
 } from "../displaced.js";
-import {
-  BROWSER_PROFILE_LINE,
-  gitignoreRender,
-  HARNESS_RUNTIME_IGNORES,
-  nestedBrowserProfiles,
-} from "../env-files.js";
+import { gitignoreRender, HARNESS_RUNTIME_IGNORES } from "../env-files.js";
 import { CONTINUOUS_SKILLS } from "../external-assets.js";
 import {
   type GlobalCopyReclaim,
@@ -2438,17 +2433,10 @@ function stripSharedFiles(
     if (path === AGENTS_MD && sha === undefined) {
       if (removeUnrecordedLegacyAgentsMd(path, projectDir, io, out, pruneFrom)) continue;
     }
-    // #1133 — 하위 폴더의 브라우저 프로필은 이 줄만이 가린다. 프로필은 남으므로 줄도 남긴다(걷으면 로그인 정보가 커밋 대상이 된다)
-    const profiles =
-      path === ".gitignore" && (log.portions ?? []).some((p) => p.key === BROWSER_PROFILE_LINE)
-        ? nestedBrowserProfiles(projectDir)
-        : [];
     const r = stripShared({
       projectDir,
       path,
-      portions: (log.portions ?? []).filter(
-        (p) => profiles.length === 0 || p.key !== BROWSER_PROFILE_LINE,
-      ),
+      portions: log.portions ?? [],
       excluded: [...excludedIds(log)],
       remnant: remnantFor(path, log, io.harnessRoot, projectDir, out.legacyWiring),
       remnantLine: remnantLine(path),
@@ -2456,8 +2444,6 @@ function stripSharedFiles(
       // 하네스가 만든 파일(#569 `created` · #13 `externalFiles`)은 몫을 걷고 남는 것이 없으면 파일째 지운다
       removeIfEmpty: created.has(path) || sha !== undefined,
     });
-    if (profiles.length > 0)
-      r.line = `${BROWSER_PROFILE_LINE} stays: it keeps the browser logins in ${profiles.map(screenText).join(" · ")} out of git`;
     if (r.fileRemoved) pruneFrom.push(path);
     out.shared.push(r);
   }

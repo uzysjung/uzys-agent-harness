@@ -4,21 +4,17 @@
  * SPEC: docs/specs/cli-rewrite-completeness.md F7, F8
  * Source: bash setup-harness.sh@911c246~1 L880~890 + L954~996.
  *
- * 3 종 산출:
+ * 2 종 산출:
  *   1. .env.example  (csr-supabase / full Track) — Supabase 토큰 가이드. 없을 때만 한 번 쓴다.
  *   2. .gitignore 의 하네스 몫 렌더(`gitignoreRender`) — 쓰기는 installer 가 `lines` 어댑터로 한다(#551 PR-3).
- *   3. .browser-profile/ 의 .gitignore 둘 (chrome-devtools 서버를 까는 설치) — 로그인 정보를 git 에서 뺀다. 없을 때만 한 번 쓴다.
  *
  * 2026-08-16 (ADR-072) — `.mcp-allowlist` 생성기 제거. 그 파일을 읽던 `mcp-pre-exec.sh` 훅이
  * 목적 부적합으로 빠지면서(루트 `CLAUDE.md` §판정은 목적에서 시작한다) 읽는 쪽이 없어졌다.
  * 생성기만 남기면 아무도 안 보는 파일을 남의 저장소에 계속 만든다.
  */
 
-import { type Dirent, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import type { InstallLogRootFile } from "./install-log.js";
-import type { McpJson } from "./mcp-merge.js";
-import { outsideProjectTarget } from "./outside-project.js";
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Track } from "./types.js";
 
 const ENV_EXAMPLE_BODY = `# .env.example — csr-supabase Track
@@ -75,12 +71,6 @@ export const RETIRED_GITIGNORE_LINES: ReadonlyMap<string, string> = new Map([
   [".uzys-agent-harness/", ".uzys-agent-harness/"],
 ]);
 
-/**
- * #1133 — 브라우저 프로필(로그인 정보)을 어느 깊이에서든 가린다. 폴더 바로 아래의 파일(`BROWSER_PROFILE_IGNORE`)은 가리지 않는다 —
- * 가리면 그 파일이 커밋에서 빠진다.
- */
-export const BROWSER_PROFILE_LINE = "**/.browser-profile/*/";
-
 const AGENT_ARTIFACT_DIRS = [
   ".factory/",
   ".goose/",
@@ -91,7 +81,6 @@ const AGENT_ARTIFACT_DIRS = [
   ".codex.backup-*/",
   ".opencode.backup-*/",
   "*.backup-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T*",
-  BROWSER_PROFILE_LINE,
 ];
 const GITIGNORE_AGENT_ARTIFACT_HEADER =
   "# agent CLI / harness 자동 생성물 (auto-added by agent-harness)";
@@ -110,76 +99,6 @@ export function writeEnvExample(projectDir: string, tracks: ReadonlyArray<Track>
   }
   writeFileSync(path, ENV_EXAMPLE_BODY);
   return true;
-}
-
-/** 폴더에서 커밋되는 단 하나의 파일 — 클론으로 간다. */
-export const BROWSER_PROFILE_IGNORE = ".browser-profile/.gitignore";
-
-/**
- * #1133 (ADR-128) — `chrome-devtools` 서버의 프로필(`--userDataDir=.browser-profile/devtools`)에는 로그인 정보가 들어간다.
- * `git add -A` 에 실리지 않게 셋이 나눠 가린다. 하나만으로는 샌다.
- *
- * - 프로필 폴더 안의 `*` — 스스로도 무시되어 추적되지 않는다. 브랜치 전환 · `stash -u` · `clean -fd` 가 치우지 못한다(이 PC)
- * - `BROWSER_PROFILE_IGNORE` — 커밋되어 클론으로 간다. `.gitignore` 가 없는 프로젝트의 팀원을 지킨다
- * - 루트 `.gitignore` 의 `BROWSER_PROFILE_LINE` — 하위 폴더에서 CLI 를 시작해 생긴 프로필과, 위 파일을 빼고 커밋한 저장소의 클론
- *
- * 두 파일은 `.env.example` 처럼 없을 때만 쓰고, 쓴 뒤에는 설치자 것이다(uninstall 이 남긴다 — 프로필도 남는다).
- */
-const BROWSER_PROFILE_FILES: ReadonlyArray<readonly [path: string, body: string]> = [
-  [".browser-profile/devtools/.gitignore", "*\n"],
-  [
-    BROWSER_PROFILE_IGNORE,
-    "# browser profiles hold your logins - only this file is committed\n*\n!/.gitignore\n",
-  ],
-];
-
-/** `.mcp.json` 에 이 서버를 쓰는 실행이면 **그 전에** 부른다. @returns 이번에 만든 파일(프로젝트 상대) */
-export function writeBrowserProfileIgnores(projectDir: string, mcp: McpJson): string[] {
-  if (mcp.mcpServers["chrome-devtools"] === undefined) return [];
-  return BROWSER_PROFILE_FILES.flatMap(([rel, body]) => {
-    const path = join(projectDir, rel);
-    if (outsideProjectTarget(projectDir, path) !== null) return [];
-    try {
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, body, { flag: "wx" });
-      return [rel];
-    } catch {
-      return []; // 이미 있다(EEXIST) · 폴더 자리에 파일이 있다 · 권한 — 설치를 멈출 일이 아니다
-    }
-  });
-}
-
-/** 설치 기록에 남기는 줄. install 과 update 가 같은 것을 적는다. */
-export function browserProfileRecords(paths: ReadonlyArray<string>): InstallLogRootFile[] {
-  return paths.map((path) => ({
-    path,
-    change: "created",
-    notes: ["브라우저 로그인 정보를 git 에서 뺀다"],
-  }));
-}
-
-/**
- * 하위 폴더에 생긴 프로필 — uninstall 이 `BROWSER_PROFILE_LINE` 을 걷어도 되는지 본다. 이 줄만이 그 프로필을 가린다. 모노레포의
- * 앱 폴더까지만 본다(세 단계 · `node_modules` 와 숨김 폴더 제외).
- */
-export function nestedBrowserProfiles(projectDir: string): string[] {
-  const found: string[] = [];
-  const walk = (rel: string, depth: number): void => {
-    let entries: Dirent[];
-    try {
-      entries = readdirSync(join(projectDir, rel), { withFileTypes: true });
-    } catch {
-      return; // 못 읽는 폴더 — 말할 근거가 없다
-    }
-    for (const e of entries) {
-      if (!e.isDirectory()) continue;
-      if (e.name === ".browser-profile" && rel !== "") found.push(`${rel}/${e.name}`);
-      else if (depth < 3 && !e.name.startsWith(".") && e.name !== "node_modules")
-        walk(rel === "" ? e.name : `${rel}/${e.name}`, depth + 1);
-    }
-  };
-  walk("", 0);
-  return found.sort();
 }
 
 /**

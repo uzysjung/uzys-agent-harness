@@ -22,14 +22,12 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createInstallRenderer,
@@ -166,18 +164,21 @@ function toLegacyLog(): void {
   writeFileSync(installLogPath(projectDir), JSON.stringify(rest), "utf8");
 }
 
-const CHROME_NOW = {
+const CHROME_199 = ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"];
+/** 이 판의 인자 — 홈 자리는 CLI 마다 표기가 다르다. */
+const chromeArgs = (home: string, name = basename(projectDir)): string[] => [
+  ...CHROME_199,
+  `--userDataDir=${home}/.cache/chrome-devtools-mcp/${name}`,
+];
+// biome-ignore lint/suspicious/noTemplateCurlyInString: 파일에 쓰는 리터럴 — Claude Code 가 실행 때 펼친다
+const CLAUDE_HOME = "${HOME}";
+const chromeNow = () => ({
   type: "stdio",
   command: "npx",
-  args: [
-    "-y",
-    "chrome-devtools-mcp@latest",
-    "--no-usage-statistics",
-    "--userDataDir=.browser-profile/devtools",
-  ],
-};
+  args: chromeArgs(CLAUDE_HOME),
+});
 const PROFILE_NOTE =
-  "now keeps this project's own browser profile in .browser-profile/ — sign in to your sites once more; usage statistics off";
+  "each project now has its own browser profile — sign in to your sites once more in this project; usage statistics off";
 const RAILWAY_NOW = { type: "http", url: "https://mcp.railway.com" };
 
 describe("A — 기록 있는 설치본(v26.162+)을 update", () => {
@@ -192,7 +193,7 @@ describe("A — 기록 있는 설치본(v26.162+)을 update", () => {
     expect(mcpJson().github).toBeUndefined();
     expect(opencodeMcp().github).toBeUndefined();
     expect(codexToml()).not.toContain("[mcp_servers.github]");
-    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
+    expect(mcpJson()["chrome-devtools"]).toEqual(chromeNow());
     expect(mcpJson()["railway-mcp-server"]).toEqual(RAILWAY_NOW);
     expect(opencodeMcp()["railway-mcp-server"]).toEqual({
       type: "remote",
@@ -232,10 +233,10 @@ describe("A — 기록 있는 설치본(v26.162+)을 update", () => {
   it("B3 — tooling: 기록으로 남은 chrome-devtools 는 남기고 갈아 끼우며 '이 트랙의 기본이 아니다 · 빼는 명령' 을 말한다", () => {
     oldInstall(["tooling"]);
     const { screen } = update();
-    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
+    expect(mcpJson()["chrome-devtools"]).toEqual(chromeNow());
     expect(opencodeMcp()["chrome-devtools"]).toEqual({
       type: "local",
-      command: ["npx", ...CHROME_NOW.args],
+      command: ["npx", ...chromeArgs("{env:HOME}")],
     });
     expect(screen).toContain(
       `chrome-devtools (${PROFILE_NOTE}; not a default on tooling — kept because your install record has it; drop it: agent-harness install … --without chrome-devtools)`,
@@ -294,7 +295,7 @@ describe("C — 옛 로그(몫 기록 전)는 같은 디스크에서 A 와 같�
     update();
     const withRecord = mcpJson();
     rmSync(projectDir, { recursive: true, force: true });
-    projectDir = mkdtempSync(join(tmpdir(), "ah-167-"));
+    mkdirSync(projectDir); // 같은 이름 — 브라우저 프로필이 프로젝트 이름을 따른다
 
     oldInstall(["tooling"], ["claude"]);
     toLegacyLog();
@@ -303,7 +304,7 @@ describe("C — 옛 로그(몫 기록 전)는 같은 디스크에서 A 와 같�
 
     expect(mcpJson()).toEqual(withRecord);
     expect(mcpJson().github).toBeUndefined();
-    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
+    expect(mcpJson()["chrome-devtools"]).toEqual(chromeNow());
     expect(screen).toContain("retired: github — the old @modelcontextprotocol/server-github");
     expect(screen).toContain(`chrome-devtools (${PROFILE_NOTE}; not a default on tooling`);
     expect(screen).not.toContain("kept yours");
@@ -497,7 +498,7 @@ describe("새 설치 — 기본 MCP (트랙마다 무엇이 기본인가는 wiza
       projectDir,
       spec: spec(["csr-supabase"], ["claude"]),
     });
-    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
+    expect(mcpJson()["chrome-devtools"]).toEqual(chromeNow());
     expect(mcpJson()["railway-mcp-server"]).toEqual(RAILWAY_NOW);
     for (const id of ["github", "github-mcp", "vercel"]) expect(mcpJson()[id]).toBeUndefined();
 
@@ -595,190 +596,90 @@ describe("#766 — supabase 는 공식 원격 서버로", () => {
   });
 });
 
-/** #1133 — 모든 프로젝트가 홈의 프로필 하나를 함께 써서 두 곳에서 동시에 열면 나중 것이 멈췄다. */
-describe("chrome-devtools 의 프로필은 프로젝트마다 따로 두고 로그인 정보는 git 에 올라가지 않는다", () => {
-  const IGNORE = ".browser-profile/.gitignore";
-  const OLD_ARGS = ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"];
-  const now = (): void => {
+/** #1133 (ADR-128) — 모든 프로젝트가 프로필 하나를 함께 써서 두 곳에서 동시에 열면 나중 것이 멈췄다. */
+describe("chrome-devtools 의 프로필은 프로젝트마다 따로 두고, 저장소 안에는 두지 않는다", () => {
+  /** v26.199.0 의 값으로 깐 설치본. */
+  const install199 = (): void => {
+    const root = oldHarnessRoot(
+      `chrome-devtools\tcsr-*|ssr-*|full\tnpx\t${JSON.stringify(CHROME_199)}`,
+    );
+    writeFileSync(join(root, "templates/mcp.json"), JSON.stringify({ mcpServers: {} }));
+    oldInstall(["csr-fastapi"], ALL, {}, root);
+    expect(mcpJson()["chrome-devtools"]?.args, "전제").toEqual(CHROME_199);
+  };
+
+  it("26.199 설치본을 update 하면 홈의 프로젝트별 폴더로 옮기고, 다시 로그인해야 한다고 말한다", () => {
+    install199();
+    const { screen } = update();
+    expect(mcpJson()["chrome-devtools"]).toEqual(chromeNow());
+    expect(opencodeMcp()["chrome-devtools"]?.command).toEqual(["npx", ...chromeArgs("{env:HOME}")]);
+    // Codex 는 인자의 변수를 풀지 않는다 — 셸이 실제로 무엇을 넘기는지 본다
+    const script = /command = "sh"\nargs = (\[.*\])/.exec(codexToml())?.[1];
+    const [flag, line] = JSON.parse(script ?? "[]") as string[];
+    expect(flag).toBe("-c");
+    const passed = execFileSync("sh", ["-c", (line ?? "").replace("exec ", "printf '%s\\n' ")], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: "/home/a b" },
+    });
+    expect(passed.trimEnd().split("\n")).toEqual(["npx", ...chromeArgs("/home/a b")]);
+    expect(screen).toContain(PROFILE_NOTE);
+    expect(update().screen).not.toContain(PROFILE_NOTE);
+  });
+
+  it("폴더 이름이 다른 클론 · 워크트리에서 update 해도 프로필이 바뀌지 않는다 — 바뀌면 로그인을 잃는다", () => {
+    install199();
+    update();
+    const configs = () => [
+      read(".mcp.json"),
+      opencodeMcp()["chrome-devtools"],
+      codexToml().match(/chrome-devtools-mcp\/[^"\\]+/g),
+    ];
+    const before = configs();
+    const clone = mkdtempSync(join(tmpdir(), "ah-1133-worktree-"));
+    cpSync(projectDir, clone, { recursive: true });
+    rmSync(projectDir, { recursive: true });
+    projectDir = clone;
+    update();
+    expect(configs()).toEqual(before);
+  });
+
+  it("설치자가 고친 서버 설정은 update 가 그대로 둔다", () => {
+    install199();
+    const mine = [...CHROME_199, "--userDataDir=/my/own/profile"];
+    const servers = JSON.parse(read(".mcp.json"));
+    servers.mcpServers["chrome-devtools"].args = mine;
+    writeFileSync(join(projectDir, ".mcp.json"), JSON.stringify(servers, null, 2));
+    update();
+    expect(mcpJson()["chrome-devtools"]?.args).toEqual(mine);
+  });
+
+  it("`.mcp.json` 에 적힌 이름이 Codex 의 셸 명령으로 실행되지 않는다", () => {
+    install199();
+    const servers = JSON.parse(read(".mcp.json"));
+    servers.mcpServers["chrome-devtools"].args = [
+      '--userDataDir=/.cache/chrome-devtools-mcp/a$(id)`id`"b',
+    ];
+    writeFileSync(join(projectDir, ".mcp.json"), JSON.stringify(servers));
+    update();
+    expect(codexToml()).toContain("/.cache/chrome-devtools-mcp/a-id-id-b");
+  });
+
+  it.each([
+    ["my app (v2)", "my-app-v2"],
+    ["내 프로젝트", "내-프로젝트"],
+    ["..", "project"],
+    ["$& `x`", "x"],
+  ])("폴더 이름 %s 은 경로 한 칸으로 다듬는다", (folder, name) => {
+    const parent = projectDir;
+    projectDir = folder === ".." ? join(parent, "---") : join(parent, folder);
+    mkdirSync(projectDir);
     runInstall({
       runExternal: null,
       harnessRoot: REPO_ROOT,
       projectDir,
       spec: spec(["csr-fastapi"]),
     });
-  };
-  /** 지금 판으로 깐 뒤 서버 값과 기록을 v26.199.0 의 것으로 되돌린다. */
-  const installed199 = (): void => {
-    const root = oldHarnessRoot(
-      `chrome-devtools\tcsr-*|ssr-*|full\tnpx\t${JSON.stringify(OLD_ARGS)}`,
-    );
-    writeFileSync(join(root, "templates/mcp.json"), JSON.stringify({ mcpServers: {} }));
-    oldInstall(["csr-fastapi"], ALL, {}, root);
-    rmSync(join(projectDir, ".browser-profile"), { recursive: true });
-    expect(mcpJson()["chrome-devtools"]?.args, "전제").toEqual(OLD_ARGS);
-  };
-  const gitIn = (dir: string, ...a: string[]): string =>
-    execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", ...a], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-  const git = (...a: string[]): string => gitIn(projectDir, ...a);
-  /** 브라우저가 로그인 정보를 쓴 것처럼 프로필을 둔다. */
-  const login = (at = "", root = projectDir): void => {
-    const dir = join(root, at, ".browser-profile/devtools/Default");
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "Cookies"), "login");
-  };
-  /** `git add -A` 가 올리는 것 가운데 프로필 폴더의 것 — 커밋되는 한 파일 말고는 없어야 한다. */
-  const staged = (dir = projectDir): string[] => {
-    if (!existsSync(join(dir, ".git"))) gitIn(dir, "init", "-q", "-b", "main");
-    gitIn(dir, "add", "-A");
-    return gitIn(dir, "diff", "--cached", "--name-only")
-      .split("\n")
-      .filter((f) => f.includes(".browser-profile"));
-  };
-  /** 옛 판을 커밋해 둔 저장소에서 새 브랜치로 옮긴다. */
-  const committed199 = (): void => {
-    installed199();
-    git("init", "-q", "-b", "main");
-    git("add", "-A");
-    git("commit", "-qm", "before");
-    git("switch", "-qc", "chore");
-  };
-
-  it("26.199 설치본을 update 하면 세 CLI 의 설정이 함께 바뀌고, 다시 로그인해야 한다고 말한다", () => {
-    installed199();
-    const { screen } = update();
-
-    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
-    expect(opencodeMcp()["chrome-devtools"]?.command).toEqual(["npx", ...CHROME_NOW.args]);
-    expect(codexToml()).toContain("--userDataDir=.browser-profile/devtools");
-    expect(screen).toContain(PROFILE_NOTE);
-    expect(existsSync(join(projectDir, IGNORE))).toBe(true);
-  });
-
-  it("설치자가 고친 서버 설정은 update 가 그대로 둔다", () => {
-    installed199();
-    const mine = [...OLD_ARGS, "--userDataDir=/my/own/profile"];
-    writeFileSync(
-      join(projectDir, ".mcp.json"),
-      read(".mcp.json").replace(
-        '"--no-usage-statistics"',
-        '"--no-usage-statistics", "--userDataDir=/my/own/profile"',
-      ),
-    );
-    update();
-    expect(mcpJson()["chrome-devtools"]?.args).toEqual(mine);
-  });
-
-  it.each<[string, () => void]>([
-    ["새 설치 · 루트 .gitignore 없음", () => now()],
-    [
-      "26.199 에서 update",
-      () => {
-        installed199();
-        update();
-      },
-    ],
-    [
-      "기존 Claude Code 설치에 Antigravity 를 더함",
-      () => {
-        installed199();
-        runInstall({
-          runExternal: null,
-          harnessRoot: REPO_ROOT,
-          projectDir,
-          spec: spec(["csr-fastapi"], ["antigravity"]),
-        });
-      },
-    ],
-  ])("커밋되는 것은 가리는 파일 하나뿐이다 — %s", (_name, setup) => {
-    setup();
-    login();
-    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
-    expect(staged()).toEqual([IGNORE]);
-  });
-
-  it.each<[string, string[], boolean]>([
-    ["update 전 브랜치로 돌아간다", ["switch", "-q", "main"], true],
-    ["커밋 전에 stash -u", ["stash", "-q", "-u"], false],
-    ["커밋 전에 clean -fd", ["clean", "-q", "-fd"], false],
-  ])("git 이 가리는 파일을 치워도 로그인 정보는 커밋되지 않는다 — %s", (_name, act, commit) => {
-    committed199();
-    update();
-    if (commit) {
-      git("add", "-A");
-      git("commit", "-qm", "update");
-    }
-    login();
-    git(...act);
-    expect(existsSync(join(projectDir, IGNORE)), "전제 — git 이 치웠다").toBe(false);
-    expect(read(".browser-profile/devtools/Default/Cookies")).toBe("login");
-    expect(staged()).toEqual([]);
-  });
-
-  it("`git commit -am` 으로 새 파일을 빼고 커밋해도 클론한 팀원의 로그인 정보는 커밋되지 않는다", () => {
-    writeFileSync(join(projectDir, ".gitignore"), "node_modules/\n");
-    committed199();
-    update();
-    git("commit", "-qam", "update");
-    const clone = mkdtempSync(join(tmpdir(), "ah-1133-clone-"));
-    roots.push(clone);
-    execFileSync("git", ["clone", "-q", projectDir, clone]);
-    expect(existsSync(join(clone, IGNORE)), "전제 — 새 파일이 빠졌다").toBe(false);
-    login("", clone);
-    expect(staged(clone)).toEqual([]);
-  });
-
-  it("제거한 뒤에도 로그인 정보는 남고 커밋되지 않는다 — 하위 폴더에서 시작해 생긴 것까지", () => {
-    const mine = "node_modules/\n";
-    writeFileSync(join(projectDir, ".gitignore"), mine);
-    now();
-    login();
-    login("apps/web");
-    const out: string[] = [];
-    const remove = (): void => {
-      uninstallAction(
-        { projectDir, yes: true },
-        {
-          log: (l: string) => out.push(l),
-          err: (l: string) => out.push(l),
-          exit: () => undefined as never,
-          resolveHarnessRoot: () => REPO_ROOT,
-        },
-      );
-    };
-    remove();
-    expect(read("apps/web/.browser-profile/devtools/Default/Cookies")).toBe("login");
-    expect(staged()).toEqual([IGNORE]);
-    expect(strip(out.join("\n"))).toContain(
-      "keeps the browser logins in apps/web/.browser-profile out of git",
-    );
-
-    // 하위 폴더에 프로필이 없으면 하네스 줄을 남길 까닭이 없다 — 설치자의 .gitignore 가 바이트 그대로 돌아온다
-    rmSync(join(projectDir, "apps"), { recursive: true });
-    writeFileSync(join(projectDir, ".gitignore"), mine);
-    now();
-    remove();
-    expect(read(".gitignore")).toBe(mine);
-  });
-
-  it("이미 둔 파일은 덮지 않고, 폴더가 프로젝트 밖으로 가는 링크면 쓰지 않는다", () => {
-    mkdirSync(join(projectDir, ".browser-profile"));
-    writeFileSync(join(projectDir, IGNORE), "mine\n");
-    now();
-    expect(read(IGNORE)).toBe("mine\n");
-
-    const outside = mkdtempSync(join(tmpdir(), "ah-1133-out-"));
-    roots.push(outside);
-    rmSync(join(projectDir, ".browser-profile"), { recursive: true });
-    symlinkSync(outside, join(projectDir, ".browser-profile"), "dir");
-    update();
-    expect(readdirSync(outside)).toEqual([]);
-  });
-
-  it("서버를 깔지 않으면 폴더도 만들지 않는다", () => {
-    runInstall({ runExternal: null, harnessRoot: REPO_ROOT, projectDir, spec: spec(["tooling"]) });
-    expect(existsSync(join(projectDir, ".browser-profile"))).toBe(false);
+    expect(mcpJson()["chrome-devtools"]?.args).toEqual(chromeArgs(CLAUDE_HOME, name));
+    projectDir = parent;
   });
 });

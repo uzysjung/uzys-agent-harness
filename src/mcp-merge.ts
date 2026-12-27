@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { keyId } from "./adapters/index.js";
 import { jsonSha } from "./adapters/json-keys.js";
 import { EXTERNAL_ASSETS, isAssetSelected } from "./external-assets.js";
@@ -28,6 +28,65 @@ export interface TrackMcpRow {
   /** 기본 트랙 패턴. `-` 는 어떤 트랙과도 맞지 않는다 — 같은 이름의 카탈로그 `internal` 자산으로만 고른다. */
   pattern: string;
   server: McpServerConfig;
+}
+
+const HOME_SLOT = "{HOME}";
+const PROJECT_SLOT = "{PROJECT}";
+
+/**
+ * #1133 (ADR-128) — 인자의 홈 폴더 자리를 CLI 가 실행 때 푸는 표기(`home`)로 바꾼다. 설정 파일은 팀이 함께 쓰므로 이 컴퓨터의 경로를
+ * 적지 않는다.
+ */
+export function withHome(args: ReadonlyArray<string>, home: string): string[] {
+  return args.map((a) => a.replaceAll(HOME_SLOT, () => home));
+}
+
+/** 인자의 변수를 풀지 않는 CLI(Codex 0.180.0 에서 확인)는 셸을 거쳐 띄운다. 홈 자리가 없는 서버는 그대로다. */
+export function homeThroughShell(
+  command: string,
+  args: ReadonlyArray<string>,
+): { command: string; args: string[] } {
+  if (!args.some((a) => a.includes(HOME_SLOT))) return { command, args: [...args] };
+  const words = [command, ...withHome(args, "$HOME")].map((w) => `"${w}"`);
+  return { command: "sh", args: ["-c", `exec ${words.join(" ")}`] };
+}
+
+/** 하네스가 쓴 브라우저 프로필 자리의 마지막 칸 = 프로젝트 이름. */
+const BROWSER_PROFILE = /\/\.cache\/chrome-devtools-mcp\/([^/]+)$/;
+
+/**
+ * #1133 (ADR-128) — 브라우저 프로필을 가르는 프로젝트 이름. `.mcp.json` 에 이미 있으면 그대로 쓴다: 그 파일은 커밋되므로 폴더 이름이 다른
+ * 클론 · 워크트리에서 `update` 해도 이름이 바뀌지 않고, 바뀌면 로그인을 잃는다. 없으면 폴더 이름에서 짓는다.
+ */
+function browserProfileName(projectDir: string): string {
+  const server = readMcpServers(join(projectDir, ".mcp.json"))?.["chrome-devtools"];
+  const args = (server as { args?: unknown } | undefined)?.args;
+  const written = (Array.isArray(args) ? args : []).flatMap((a) =>
+    typeof a === "string" ? (BROWSER_PROFILE.exec(a)?.[1] ?? []) : [],
+  )[0];
+  // 경로 한 칸이자 셸 문자열(Codex)에 들어간다 — 파일에서 읽은 이름도 글자 · 숫자 · `._-` 만 남긴다
+  const name = (written ?? basename(resolve(projectDir)))
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}._-]+/gu, "-")
+    .replace(/^[-.]+|[-.]+$/g, "");
+  return name === "" ? "project" : name;
+}
+
+/** 렌더한 서버의 `{PROJECT}` 자리를 채운다. 프로젝트를 모르는 렌더(키 목록만 보는 자리)는 그대로 둔다. */
+export function fillProject(mcp: McpJson, projectDir: string | undefined): McpJson {
+  if (projectDir === undefined) return mcp;
+  const name = browserProfileName(projectDir);
+  return {
+    ...mcp,
+    mcpServers: Object.fromEntries(
+      Object.entries(mcp.mcpServers).map(([id, cfg]) => [
+        id,
+        cfg.type === "http"
+          ? cfg
+          : { ...cfg, args: cfg.args.map((a) => a.replaceAll(PROJECT_SLOT, () => name)) },
+      ]),
+    ),
+  };
 }
 
 /** 환경변수 이름 — 파일에 쓰는 것은 이 이름뿐이라 셸이 그대로 읽는 모양만 받는다. */
@@ -104,7 +163,8 @@ export function toClaudeServer(cfg: McpServerConfig): Record<string, unknown> {
   const out: Record<string, unknown> = {
     type: cfg.type ?? "stdio",
     command: cfg.command,
-    args: cfg.args,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: 파일에 쓰는 리터럴 — Claude Code 가 실행 때 펼친다
+    args: withHome(cfg.args, "${HOME}"),
   };
   if (cfg.env && Object.keys(cfg.env).length > 0) out.env = { ...cfg.env };
   return out;

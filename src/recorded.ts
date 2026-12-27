@@ -43,12 +43,7 @@ export type { Recorded } from "./judge.js";
 
 const CLAUDE_DIR = ".claude/";
 /** 넘겨준 파일의 자리 — 스캐폴드(결정 5·7 · ADR-037)와 `npx skills` 가 만드는 잠금 파일(설계 §2 행 29). */
-const ADVISORY_PATHS = [
-  ".env.example",
-  ".github/workflows/",
-  "skills-lock.json",
-  ".browser-profile/", // #1133 — 가리는 파일 둘과 프로필
-];
+const ADVISORY_PATHS = [".env.example", ".github/workflows/", "skills-lock.json"];
 const SKILLS_DIR = ".claude/skills/";
 
 /**

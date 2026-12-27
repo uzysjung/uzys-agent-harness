@@ -526,10 +526,8 @@ describe("#543 uninstall --track — 검증 보고 §6 장면", () => {
     install(["tooling", "csr-fastapi", "data"], ["claude"]);
     uninstall({ track: "csr-fastapi" });
     uninstall({ track: "data" });
-    // `.mcp.json` 기본 행(D1)과 설치 때 한 번 쓰는 설치자 파일(CI 스캐폴드 · 브라우저 프로필을 git 에서 빼는 파일 — 전량 uninstall 도
-    // 남긴다)은 남는다
-    const comparable = (p: string): boolean =>
-      p !== ".mcp.json" && !p.startsWith(".github/") && !p.startsWith(".browser-profile/");
+    // `.mcp.json` 기본 행(D1)과 CI 스캐폴드(`.github/` — 설치 때 한 번 쓰는 설치자 파일, 전량 uninstall 도 남긴다)는 남는다
+    const comparable = (p: string): boolean => p !== ".mcp.json" && !p.startsWith(".github/");
     const sequential = files().filter(comparable);
     const tracks = log().spec.tracks;
 

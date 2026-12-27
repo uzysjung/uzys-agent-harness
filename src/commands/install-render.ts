@@ -34,7 +34,6 @@ import {
   unifiedSection,
 } from "../design.js";
 import type { DisplacedOutcome } from "../displaced.js";
-import { BROWSER_PROFILE_IGNORE } from "../env-files.js";
 import {
   assetCliSupport,
   assetReachesCli,
@@ -1140,7 +1139,6 @@ function renderPhase1Rows(
     for (const path of baseline.updateMode.installedNew) {
       log(assetRow("success", path, "added by this release"));
     }
-    if (baseline.updateMode.browserProfileIgnored === true) log(BROWSER_PROFILE_ROW);
     // #585 후속 — 릴리즈가 더한 것이 아니다: 기록에 있는 트랙이 다른 CLI 로만 깔려 있었고 update 가 이 CLI 에도 깔았다
     for (const f of baseline.updateMode.installedForTracks ?? []) {
       log(
@@ -1696,9 +1694,6 @@ function renderPhase1Rows(
   if (baseline.envFiles.envExampleCreated) {
     log(assetRow("success", ".env.example", "Supabase token guide"));
   }
-  if (baseline.envFiles.browserProfileIgnores?.includes(BROWSER_PROFILE_IGNORE) === true) {
-    log(BROWSER_PROFILE_ROW);
-  }
   if (shared === undefined && baseline.envFiles.gitignoreEnvAdded) {
     log(assetRow("success", ".gitignore", "+ .env"));
   }
@@ -1891,14 +1886,6 @@ export function remoteMcpNextLines(
   }
   return lines;
 }
-
-/** #1133 — install 과 update 가 같은 말을 한다. 커밋하지 않으면 `.gitignore` 가 없는 프로젝트의 팀원은 가려지지 않는다. */
-const BROWSER_PROFILE_ROW = assetRow(
-  "success",
-  BROWSER_PROFILE_IGNORE,
-  "keeps browser logins out of git — commit it",
-  28,
-);
 
 /** ADR-100 — 옛 판이 `.gitignore` 에 더하던, 설치 기록 폴더를 통째로 무시하는 줄. */
 const GITIGNORE_RECORD_DIR_LINE = ".uzys-agent-harness/";

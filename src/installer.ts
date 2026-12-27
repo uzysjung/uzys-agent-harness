@@ -23,7 +23,7 @@ import {
 import type { CodexOptInReport } from "./codex/opt-in.js";
 import type { CodexTransformReport } from "./codex/transform.js";
 import { type DisplacedOutcome, restoreDisplaced, withoutRestored } from "./displaced.js";
-import { browserProfileRecords, writeBrowserProfileIgnores, writeEnvExample } from "./env-files.js";
+import { writeEnvExample } from "./env-files.js";
 import { type ExcludedStillThere, excludedStillThere } from "./excluded-still-there.js";
 import { EXTERNAL_ASSETS, isAssetSelected } from "./external-assets.js";
 import {
@@ -223,8 +223,6 @@ export interface BaselineReport {
      * 필드명은 v0.8.0 당시 범위(npx skills)를 그대로 쓴다 — 개명은 표면 3곳을 함께 건드린다.
      */
     gitignoreNpxSkillsAdded: string[];
-    /** #1133 — 이번에 만든, 브라우저 로그인 정보를 git 에서 빼는 파일. */
-    browserProfileIgnores?: string[];
   };
   /**
    * v26.108.0 (ADR-037) — CI 스캐폴드 결과. opt-in 미선택 시 null. `.github/workflows/`
@@ -426,8 +424,6 @@ export interface InstallReport {
      * 필드명은 v0.8.0 당시 범위(npx skills)를 그대로 쓴다 — 개명은 표면 3곳을 함께 건드린다.
      */
     gitignoreNpxSkillsAdded: string[];
-    /** #1133 — 이번에 만든, 브라우저 로그인 정보를 git 에서 빼는 파일. */
-    browserProfileIgnores?: string[];
   };
 }
 
@@ -529,7 +525,6 @@ export function runInstall(ctx: InstallContext): InstallReport {
   const stage: InstallStage = {
     ciScaffold: null,
     envExampleCreated: false,
-    browserProfileIgnores: [],
     envFiles: null,
     rootImportWritten: false,
   };
@@ -557,8 +552,6 @@ interface InstallStage {
   ciScaffold: CiScaffoldReport | null;
   /** `.env.example` 을 이번에 만들었나 — `.gitignore` 쓰기보다 먼저라 따로 잡는다. */
   envExampleCreated: boolean;
-  /** #1133 — `.mcp.json` 보다 먼저 만든다. */
-  browserProfileIgnores: string[];
   envFiles: BaselineReport["envFiles"] | null;
   /** 루트 `CLAUDE.md` 에 import 줄을 이번에 써넣었나 — 마커로 걷히므로 기록은 필요 없고 화면만 말한다. */
   rootImportWritten: boolean;
@@ -606,8 +599,6 @@ function runInstallStages(
   // #709 — 트랙 기본 행 ∪ 이번 선택 · 기록된 선택 행. **한 번 렌더해** `.mcp.json` 과 Codex · OpenCode 가 같은 값을 받는다.
   // #722 (ADR-106) — 옛 로그면 하네스가 만든 `.mcp.json` 에서 하네스 값 그대로인 고를 수 있는 서버를 선택으로 본다(`projectDir`)
   const harnessMcp = renderHarnessMcp(harnessRoot, { spec, excluded, previousLog, projectDir });
-  // #1133 — 프로필 자리를 옮기기 전에 가린다. `.mcp.json` 은 고른 CLI 와 무관하게 쓰므로 여기도 CLI 를 묻지 않는다
-  stage.browserProfileIgnores = writeBrowserProfileIgnores(projectDir, harnessMcp);
   const mcp = writeMcpPortion(writer, harnessMcp, previousLog, {
     tracks: spec.tracks,
     names: trackDefaultMcpNames(harnessRoot, spec.tracks),
@@ -736,7 +727,6 @@ function runInstallStages(
 
   stage.envExampleCreated = writeEnvExample(projectDir, spec.tracks);
   const envFiles = writeEnvironmentFiles(writer, stage.envExampleCreated, previousLog);
-  envFiles.browserProfileIgnores = stage.browserProfileIgnores;
   stage.envFiles = envFiles;
   const writerLedger = writer.ledger();
   // 두 쓰기 경로(PR-3 writer · CLI 변환)의 몫은 파일이 겹치지 않는다 — 경로 단위로 합쳐 한 기록으로 쓴다.
@@ -1545,7 +1535,6 @@ function recordInterruptedInstall(
   );
   const envFiles = stage.envFiles ?? {
     envExampleCreated: stage.envExampleCreated,
-    browserProfileIgnores: stage.browserProfileIgnores,
     gitignoreEnvAdded: false,
     gitignoreNpxSkillsAdded: [],
   };
@@ -1709,7 +1698,6 @@ function collectRootFiles(
   if (envFiles.envExampleCreated) {
     files.push({ path: ".env.example", change: "created", notes: ["Supabase 토큰 가이드"] });
   }
-  files.push(...browserProfileRecords(envFiles.browserProfileIgnores ?? []));
   const gitignoreAdded = [
     ...(envFiles.gitignoreEnvAdded ? [".env"] : []),
     ...envFiles.gitignoreNpxSkillsAdded,
