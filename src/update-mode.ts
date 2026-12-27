@@ -1480,6 +1480,7 @@ function updateHarnessFiles(args: {
   );
   recordHarnessWrites(projectDir, ledger, {
     claims,
+    movedAside: skillPrune.movedAside,
     prunedPolicy,
     prunedSkill: new Set(skillPrune.pruned),
     restored,
@@ -1549,6 +1550,7 @@ const NOT_RECORDED_REMOVED =
  * #477 — 갱신한 번들 스킬 폴더에서 번들 목록 밖 파일을 지운다. 번들 스킬 디렉터리의 파일 목록이 "최신본이 가져야 할 파일" 이다 —
  * 결과는 "디렉터리를 지우고 다시 까는 것" 과 같고, 기록 sha 와 다르거나 기록이 없는 파일은 덮어쓸 때와 같은 잣대로 먼저 백업한다.
  * 우리가 남긴 `*.backup-*` 은 지우지 않는다(지우면 매 update 가 직전 백업을 먹는다). 남의 자리(링크 · FIFO)도 건드리지 않는다.
+ * 기록에 없던 파일은 비켜 둔 자리를 `displaced` 로 적는다 — uninstall 이 원래 이름으로 되돌린다(#1130).
  * 옛 스캔(v26.126–153)이 sha 로 적은 설치자 파일은 `recorded()` 가 "기록 없음" 으로 읽어 백업한다(PR-D 리뷰 BLOCKER-1).
  */
 function pruneSkillExtras(
@@ -1559,10 +1561,17 @@ function pruneSkillExtras(
   recordOf: (path: string) => Recorded,
   now: Date,
   judged: JudgedWrite[],
-): { pruned: string[]; backedUp: string[]; failed: string[] } {
+): {
+  pruned: string[];
+  backedUp: string[];
+  failed: string[];
+  /** #1130 — 기록에 없던 파일(설치자 것)을 비켜 둔 자리 — uninstall 이 이 기록으로 제자리에 되돌린다. */
+  movedAside: InstallLogRootFile[];
+} {
   const pruned: string[] = [];
   const backedUp: string[] = [];
   const failed: string[] = [];
+  const movedAside: InstallLogRootFile[] = [];
   for (const id of ids) {
     const targetSkill = join(projectDir, ".claude/skills", id);
     const bundled = new Set(listFilesRecursive(join(templatesDir, "skills", id)));
@@ -1603,9 +1612,17 @@ function pruneSkillExtras(
         continue;
       }
       if (backupAbs !== null) backedUp.push(`${id}/${rel}`);
-      judged.push(
-        removedRow(projectDir, path, "not in bundle", { line, recorded: rec.state }, backupAbs),
+      const row = removedRow(
+        projectDir,
+        path,
+        "not in bundle",
+        { line, recorded: rec.state },
+        backupAbs,
       );
+      judged.push(row);
+      // 기록에 있던 파일(은퇴한 하네스 파일 — 고쳤어도)은 적지 않는다. 되돌릴 설치자 원본이 아니다
+      if (rec.state === "none" && row.backup !== undefined)
+        movedAside.push({ path, change: "displaced", notes: [row.backup] });
       pruned.push(`${id}/${rel}`);
       // 비게 된 중간 디렉터리(예: references/)도 걷는다 — 빈 디렉터리는 "파일이 있었다" 는 흔적만 남긴다
       for (
@@ -1616,7 +1633,7 @@ function pruneSkillExtras(
         rmdirSync(d);
     }
   }
-  return { pruned, backedUp, failed };
+  return { pruned, backedUp, failed, movedAside };
 }
 
 /**
@@ -1630,6 +1647,8 @@ function recordHarnessWrites(
   ledger: WriteLedger,
   x: {
     claims: ReadonlyArray<InstallLogSkillFile>;
+    /** #1130 — 번들 스킬 폴더에서 비켜 둔 설치자 파일(`displaced`) */
+    movedAside: ReadonlyArray<InstallLogRootFile>;
     /** `.claude/` 상대 */
     prunedPolicy: ReadonlySet<string>;
     /** `.claude/skills/` 상대 */
@@ -1659,7 +1678,10 @@ function recordHarnessWrites(
     ),
     externalFiles: mergeExternalFiles(log.externalFiles, ledger.externalFiles),
     rootFiles: withoutRestored(
-      mergeRootFiles(log.rootFiles, withoutLostBackups(log.rootFiles, ledger.rootFiles)),
+      mergeRootFiles(log.rootFiles, [
+        ...withoutLostBackups(log.rootFiles, ledger.rootFiles),
+        ...x.movedAside,
+      ]),
       x.restored,
     ),
   };

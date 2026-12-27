@@ -554,3 +554,54 @@ describe("링크 — install 이 따라 쓰지 않는 자리는 따라가지 않
     }
   });
 });
+
+/**
+ * #1130 — 하네스 스킬 폴더 안에 둔 설치자 메모는 `update` 가 백업 이름으로 비켜 둔다(#477). uninstall 이 원래 이름으로 되돌리지 않으면
+ * 설치자가 백업 이름을 보고 손으로 되돌려야 한다.
+ */
+describe("#1130 — update 가 비켜 둔 스킬 폴더 안 설치자 파일을 uninstall 이 원래 이름으로 되돌린다", () => {
+  const NOTE = ".claude/skills/north-star/notes/mine.md";
+
+  it.each([
+    ["전량", {}],
+    ["--cli claude", { cli: "claude" }],
+  ] as const)("%s", (_name, options) => {
+    install(["claude", "codex"]);
+    put(NOTE, "first\n");
+    install(["claude", "codex"], "update");
+    expect(existsSync(abs(NOTE)), "전제 — update 가 비켜 두었다").toBe(false);
+    // 같은 이름으로 다시 쓰고 또 update — 마지막에 쓰던 것이 돌아오고 앞의 것은 백업으로 남는다
+    put(NOTE, "second\n");
+    install(["claude", "codex"], "update");
+
+    const preview = uninstall({ ...options, dryRun: true }).text;
+    expect(preview).toContain(NOTE);
+    expect(existsSync(abs(NOTE)), "미리보기는 옮기지 않는다").toBe(false);
+
+    uninstall({ ...options, yes: true });
+
+    expect(read(NOTE)).toBe("second\n");
+    const kept = backupsUnder(".claude/skills/north-star");
+    expect(kept).toHaveLength(1);
+    expect(read(kept[0] ?? "")).toBe("first\n");
+  });
+
+  it("고친 은퇴 하네스 파일은 되돌리지 않는다 — 백업으로만 남는다", () => {
+    install(["claude"]);
+    const old = ".claude/skills/north-star/references/retired.md";
+    put(old, "edited by me\n");
+    const l = log();
+    writeInstallLog(projectDir, {
+      ...l,
+      skillFiles: [
+        ...(l.skillFiles ?? []),
+        { path: "north-star/references/retired.md", sha256: "0".repeat(64) },
+      ],
+    });
+    install(["claude"], "update");
+    uninstall({ yes: true });
+
+    expect(existsSync(abs(old))).toBe(false);
+    expect(backupsUnder(".claude/skills/north-star")).toHaveLength(1);
+  });
+});
