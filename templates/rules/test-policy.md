@@ -22,7 +22,7 @@ belongs to the Delivery rule.
 - High-risk includes at least authentication, authorization, payments and settlement, personal
   data, data integrity, concurrency, state transitions, and migrations.
 - Full regression, full E2E, full mutation, and periodic security scanning belong to the CI/CD
-  schedule and the release step. For an ordinary change, ask before running them.
+  schedule and the release step. For an ordinary change, run them only if quick.
 - For a high-risk change, cover normal, boundary, failure, misuse, and recovery paths,
   omitting one only when failure on it is not plausible.
 - Use production-compatible dependencies when a substitute's behavioral differences could affect

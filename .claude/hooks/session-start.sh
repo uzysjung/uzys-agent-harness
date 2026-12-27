@@ -83,7 +83,7 @@ fi
 
 ORPHAN_TOTAL=$((${ORPHANS:-0} + ${CWD_ORPHANS:-0}))
 if [ "$ORPHAN_TOTAL" -gt 0 ]; then
-  ORPHAN_NOTE=" WARNING: ${ORPHAN_TOTAL} orphaned process(es) from a previous session still belong to this project (parent died, reparented to init); ${CWD_ORPHANS} of them are only visible by working directory, which is how subagents look. Inspect with: ps -eo pid,ppid,etime,command | grep \$(pwd) | grep -v grep — and for the rest, resolve each candidate's cwd. Then stop what you recognise. Leaving them costs memory and can hold ports or file locks."
+  ORPHAN_NOTE=" WARNING: ${ORPHAN_TOTAL} orphaned process(es) in this project, possibly left by a previous session (parent died, reparented to init); ${CWD_ORPHANS} of them are only visible by working directory, which is how subagents look. Inspect with: ps -eo pid,ppid,etime,command | grep \$(pwd) | grep -v grep — and for the rest, resolve each candidate's cwd. Do not stop any on your own: list them for the user and ask, since one may be a server they started or belong to a session still running. Leftovers cost memory and can hold ports or file locks."
 fi
 
 # 3. 세션 컨텍스트 출력
