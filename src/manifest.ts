@@ -467,7 +467,7 @@ export function buildManifest(spec: AssetSpec): AssetEntry[] {
   // #409 — 스킬은 **전부 디렉터리 단위**로 등록한다. 파일 단위 예외가 하나 있었고 사고를 냈다:
   // 스킬 경로를 다루는 코드가 "항상 디렉터리"를 가정해 뒤에 `/SKILL.md` 를 붙여 없는 경로를 만들고,
   // 상주 계측이 **조용히 0으로 셌다**(ADR-083). 파일 단위는 `references/` 를 나중에 붙여도 배포에서
-  // 조용히 빠진다. 게이트가 이 통일을 강제한다: tests/skill-registration-uniform.test.ts
+  // 조용히 빠진다. 새 스킬도 디렉터리 단위로 더한다.
   for (const sd of COMMON_SKILL_DIRS) {
     m.push({
       source: `skills/${sd}`,
