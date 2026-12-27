@@ -14,9 +14,10 @@
 | **CHANGE** | 현재 상태를 바꾸는 **유한한** 작업 | Finish Line 을 통과하면 끝 | Product Initiative · Enabler Initiative · Finish Line |
 | **RUN** | 완성된 서비스를 유지하는 영역 | 운영하는 동안 계속 | SLO · Guardrail · Operational Health · Operational Work |
 
-세 단어를 혼동하지 않는다:
+네 단어를 혼동하지 않는다:
 
-> **North Star** = 계속 향하는 방향. 도착해서 끝나지 않는다.
+> **North Star** = 계속 향하는 방향. 한 번 닿았다고 끝나지 않는다.
+> **도달 기준** = 대상 사용자에게 그 목적이 이뤄지고 있는지 알아보는 눈금. 북극성 문서에 한두 줄로 적는다. 작업을 끝내는 조건(Finish Line)도, 지표(NSM)도 아니다.
 > **Finish Line** = 이 Initiative 를 언제 종료할지 정하는 완료 조건. 통과하면 종료된다.
 > **Guardrail** = 운영하는 동안 계속 지켜야 하는 조건. 달성이 아니라 유지다.
 
