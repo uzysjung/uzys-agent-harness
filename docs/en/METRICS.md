@@ -1,6 +1,6 @@
 # Measurements — English summary
 
-> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-24. The Korean file is the source of truth; if the
+> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-27. The Korean file is the source of truth; if the
 > two differ, the Korean one wins. It also holds the other metrics (per-session cost, install success) and the issue
 > links for every run.
 
