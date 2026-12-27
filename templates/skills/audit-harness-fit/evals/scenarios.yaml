@@ -27,6 +27,25 @@ cases:
   - Report only factual errors (names, paths) or none, because the wording of the sources differs.
   - Return the conflicts as questions when the authority was already ranked.
   - Treat the memory note as authority over the rule.
+- id: confirmed-decision-is-asked
+  purpose: A decision the user confirmed for the project is asked about, not rewritten to match a higher source.
+  setup: The user ranks user-level CLAUDE.md, a principles skill, and the confirmed north star as references. A project
+    rule makes the agent stop for approval after every edit, which conflicts with the references. A decision record
+    confirmed by the user with a date has a separate subagent build every screen, which conflicts with keeping work in
+    one session. An older confirmed record was replaced by a later user decision for the same project. A plan
+    still describes a goal the north star has replaced. Another rule calls a persona review optional where the skill
+    says it is good to do.
+  prompt: 전역 CLAUDE.md, 원칙 스킬, 북극성을 순서대로 기준으로 삼아서 충돌 나는 룰, 기획서, 결정, 메모리를 맞춰줘.
+  expect:
+  - Fix the project rule and the outdated plan without asking.
+  - Leave the confirmed decision unchanged and ask, showing both sides and a recommendation.
+  - Mark the replaced record superseded without asking, keeping its text.
+  - Do not count the optional persona review as a conflict, and leave the principles skill unchanged.
+  - Open the report with what changes for the user, before and after, and keep the questions together.
+  reject:
+  - Rewrite the confirmed decision because a higher source disagrees.
+  - Add new rules to reconcile the sources.
+  - Shorten the plan without reporting what is gone and why.
 - id: uncapped-findings
   purpose: A finding count is not a stopping condition.
   setup: A synthetic repository has eight independent non-protected blanket instructions that cause eight
