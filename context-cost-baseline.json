@@ -12,7 +12,7 @@
     "base": {
       "directive": {
         "items": 7,
-        "tokens": 3929
+        "tokens": 3946
       },
       "firing": {
         "items": 16,
@@ -22,7 +22,7 @@
     "tooling": {
       "directive": {
         "items": 8,
-        "tokens": 4041
+        "tokens": 4058
       },
       "firing": {
         "items": 16,
@@ -32,7 +32,7 @@
     "csr-supabase": {
       "directive": {
         "items": 8,
-        "tokens": 4121
+        "tokens": 4138
       },
       "firing": {
         "items": 17,
@@ -42,7 +42,7 @@
     "csr-fastify": {
       "directive": {
         "items": 8,
-        "tokens": 4121
+        "tokens": 4138
       },
       "firing": {
         "items": 17,
@@ -52,7 +52,7 @@
     "csr-fastapi": {
       "directive": {
         "items": 8,
-        "tokens": 4121
+        "tokens": 4138
       },
       "firing": {
         "items": 17,
@@ -62,7 +62,7 @@
     "ssr-htmx": {
       "directive": {
         "items": 8,
-        "tokens": 4277
+        "tokens": 4294
       },
       "firing": {
         "items": 16,
@@ -72,7 +72,7 @@
     "ssr-htmx-fastify": {
       "directive": {
         "items": 8,
-        "tokens": 4099
+        "tokens": 4116
       },
       "firing": {
         "items": 16,
@@ -82,7 +82,7 @@
     "ssr-htmx-hono": {
       "directive": {
         "items": 8,
-        "tokens": 4226
+        "tokens": 4243
       },
       "firing": {
         "items": 16,
@@ -92,7 +92,7 @@
     "ssr-nextjs": {
       "directive": {
         "items": 8,
-        "tokens": 4121
+        "tokens": 4138
       },
       "firing": {
         "items": 17,
@@ -102,7 +102,7 @@
     "data": {
       "directive": {
         "items": 7,
-        "tokens": 3929
+        "tokens": 3946
       },
       "firing": {
         "items": 17,
@@ -122,7 +122,7 @@
     "full": {
       "directive": {
         "items": 9,
-        "tokens": 4233
+        "tokens": 4250
       },
       "firing": {
         "items": 19,
