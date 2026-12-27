@@ -1,12 +1,13 @@
 # Measurements — English summary
 
-> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-24. The Korean file is the source of truth; if the
+> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-27. The Korean file is the source of truth; if the
 > two differ, the Korean one wins. It also holds the other metrics (per-session cost, install success) and the issue
 > links for every run.
 
 ## What we can and can't measure
 
-- The real goal — did installers build what they wanted, quickly and correctly — shows up late, inside their own
+- The real goal is the North Star's own test — did the handed-off work finish without being asked for again or rolled
+  back, and did it take no longer than without the harness. It shows up late, inside their own
   projects, so it can't be measured from this repository. Instead we measure the harness's effect directly: same model,
   same task, with and without the harness (or one sentence of it), pre-registered before the run, using tasks from
   public benchmarks where possible (#513).
