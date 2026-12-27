@@ -51,7 +51,7 @@ npx -y @uzysjung/agent-harness
 하려는 일은 하나입니다. AI 에이전트와 일하는 사람이 목표와 기준을 정하고 일관되게 진행해 목표를 이루도록, 꼭 필요한 만큼의 틀만 깔아 주는 것입니다. 지금은 서비스를 만드는 일을 가장 우선합니다. 그래서 사용자가 얻는 것은 이렇습니다.
 
 - **자리를 비워도 됩니다.** 하네스가 단계별 절차 대신 방향과 완료 기준, 경계를 잡아 주기 때문에 에이전트가 일상적인 판단은 스스로 내립니다. 범위 · 큰 변경 · 배포만 사람에게 묻습니다.
-- **가볍게 유지됩니다.** 에이전트가 매 세션 읽는 지침은 `tooling` 트랙 기준 약 6,000토큰입니다. 새 지침은 실패나 비용을 줄인다는 점이 확인된 뒤에만 넣고, 모델이 좋아져 필요 없어진 지침은 다시 측정해 뺍니다. 뺀 지침은 `update`가 프로젝트에서도 지워 줍니다.
+- **가볍게 유지됩니다.** 에이전트가 매 세션 읽는 지침은 `tooling` 트랙 기준 약 6,000토큰입니다. 새 지침은 실패나 비용을 줄이는지 재서 넣는 것을 원칙으로 하고, 재지 않고 넣은 것은 기록에 그렇다고 적습니다. 모델이 좋아져 필요 없어진 지침은 다시 측정해 뺍니다. 뺀 지침은 `update`가 프로젝트에서도 지워 줍니다.
 - **사고는 막고 흐름은 끊지 않습니다.** 시크릿 파일 편집이나 main 브랜치 강제 푸시 같은 작업은 막을 수 있습니다([무엇을 어느 도구에서 막는지](#들어-있는-것)). 되돌릴 수 있는 일은 경고에 그치므로, 1분이면 고칠 일 때문에 에이전트가 멈추지 않습니다.
 - **세션마다 처음부터 설명하지 않아도 됩니다.** 결정과 진행 상황이 문서에 남아, 다음 세션이 그 문서를 읽고 이어서 일합니다.
 
@@ -79,6 +79,12 @@ npx -y @uzysjung/agent-harness
 Use the audit-harness-fit skill to read the code and fill in the project sections.
 ```
 
+새로 시작하는 일이면 한 번 더 보내세요. 무엇을 위한 일이고 무엇이 되면 끝인지 묻고 적어 둡니다.
+
+```text
+Use the north-star skill to ask me what this project is for and how we will know we got there, then write it down.
+```
+
 터미널이 없는 CI나 컨테이너 환경에서는 `npx -y @uzysjung/agent-harness install --track <track> --cli <cli>`로 설치합니다([자세히](docs/USAGE.md#non-interactive-install)).
 
 ## 들어 있는 것
@@ -97,7 +103,7 @@ Use the audit-harness-fit skill to read the code and fill in the project section
 
 **느려지나요?**
 
-한 가지 경우에만 일부러 느려집니다. `reviewer` 서브에이전트가 붙으면 세션이 길어지는데, 우리가 잰 중간 규모 과제에서는 세션 시간이 2.5–3.8배였습니다. 시간 외에 드는 비용은 에이전트가 매 세션 읽는 지침입니다. `tooling` 트랙(Bash와 Markdown 프로젝트용) 기준 약 6,000토큰이고, 설치를 확정하기 전에 내가 고른 구성의 수치를 먼저 보여 줍니다.
+지금은 느려집니다. GLM-5.4로 잰 작은 과제에서 세션 시간이 1.7–2.5배, 중간 규모 과제에서 2.5–3.8배였습니다([측정 기록](docs/METRICS.md)). `reviewer` 서브에이전트가 붙으면 가장 길어지고, 붙지 않아도 길어집니다. 작은 일의 시간은 줄이는 중입니다. 시간 외에 드는 비용은 에이전트가 매 세션 읽는 지침입니다. `tooling` 트랙(Bash와 Markdown 프로젝트용) 기준 약 6,000토큰이고, 설치를 확정하기 전에 내가 고른 구성의 수치를 먼저 보여 줍니다.
 
 **Claude나 GPT를 쓰는데 저한테도 맞나요?**
 
@@ -128,7 +134,8 @@ Claude Code, Codex, OpenCode, Antigravity가 같은 원칙과 규칙, 스킬을 
 | Python 데이터 작업 (DuckDB, PySide6) | `data` |
 | Bash와 Markdown 도구 | `tooling` |
 | 위 개발 트랙 전부 | `full` |
-| 제안서와 발표 자료 · PM 업무 · 그로스 마케팅 | `executive` · `project-management` · `growth-marketing` |
+| 제안서와 발표 자료 | `executive` |
+| PM 업무 · 마케팅 (아직 전용 구성 없이 공통 구성만 설치) | `project-management` · `growth-marketing` |
 
 어느 트랙을 골라도 작업 원칙과 핵심 스킬은 같습니다. 트랙은 맞는 스택 스킬, MCP 서버, 플러그인을 미리 체크해 둘 뿐입니다. 무엇이든 바꿀 수 있고(`--with`, `--without`), 트랙을 여러 개 골라도 됩니다. 자세한 내용은 [docs/TRACKS.md](docs/TRACKS.md)를 참고하세요.
 

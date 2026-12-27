@@ -143,18 +143,18 @@ describe("external-assets EXTERNAL_ASSETS catalog", () => {
   // WHY core-on-dev-tracks: official tier (not experimental) + has-dev-track → installs by
   //   default on any dev track, but forceExclude (wizard uncheck / --without) must drop it.
   it("dev-method skills install by default on dev tracks, droppable via forceExclude", () => {
-    const handoff = EXTERNAL_ASSETS.find((a) => a.id === "compaction-handoff");
-    if (!handoff) throw new Error("compaction-handoff missing");
+    const skill = EXTERNAL_ASSETS.find((a) => a.id === "recurrence-prevention");
+    if (!skill) throw new Error("recurrence-prevention missing");
     // tooling = dev track → default install.
-    expect(shouldInstallAsset(handoff, { tracks: ["tooling"], options: NO_OPTIONS })).toBe(true);
+    expect(shouldInstallAsset(skill, { tracks: ["tooling"], options: NO_OPTIONS })).toBe(true);
     // executive (non-dev) → not installed.
-    expect(shouldInstallAsset(handoff, { tracks: ["executive"], options: NO_OPTIONS })).toBe(false);
+    expect(shouldInstallAsset(skill, { tracks: ["executive"], options: NO_OPTIONS })).toBe(false);
     // dev track but user unchecks in wizard / --without → dropped.
     expect(
-      shouldInstallAsset(handoff, {
+      shouldInstallAsset(skill, {
         tracks: ["tooling"],
         options: NO_OPTIONS,
-        userOverride: { forceInclude: [], forceExclude: ["compaction-handoff"] },
+        userOverride: { forceInclude: [], forceExclude: ["recurrence-prevention"] },
       }),
     ).toBe(false);
   });

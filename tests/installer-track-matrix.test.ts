@@ -96,13 +96,18 @@ describe("Track matrix — v0.5.0 신규 Track", () => {
   // ADR-109 (#729) — multi-model-debate 는 dev 트랙 기본, 브라우저 위임 3종은 opt-in 번들 스킬로 들어왔다.
   //   opt-in 번들 스킬이 다시 생겼으니 "트랙만으로는 안 깔리고 --with 로만 깔린다"를 여기서 다시 문다.
   it("번들 스킬은 선언된 도달 범위대로 깔린다 — 전 트랙 · dev 트랙 · opt-in", () => {
-    const allTrack = ["north-star", "gh-issue-workflow", "objective-brief", "audit-harness-fit"];
+    const allTrack = [
+      "north-star",
+      "gh-issue-workflow",
+      "objective-brief",
+      "audit-harness-fit",
+      "compaction-handoff",
+      "multi-persona-review",
+    ];
     const devOnly = [
       "user-centered-explanation",
       "audit-service-gaps",
-      "multi-persona-review",
       "recurrence-prevention",
-      "compaction-handoff",
       "model-orchestration",
       "external-model-consult",
       "natural-korean",

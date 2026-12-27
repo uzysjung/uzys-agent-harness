@@ -22,8 +22,8 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 | `tooling` | Bash + Markdown projects with no app stack (a CLI, a docs repo, this harness itself) |
 | `full` | Every dev track at once |
 | `executive` | Proposals, due diligence, decks, financial models |
-| `project-management` | PM workflow and reviews |
-| `growth-marketing` | Growth and content marketing |
+| `project-management` | PM work. Installs the common rules and skills only; nothing PM-specific yet |
+| `growth-marketing` | Marketing work. Installs the common rules and skills only; add `marketingskills` if you want it |
 
 "Dev tracks" below means the first eleven. The last three are business tracks: they get the common rules and the all-track skills, and no development tooling.
 
@@ -36,8 +36,8 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 | **Rules** | git policy · change management · doc governance · test policy · ship checklist (+ CLI development on `tooling` and `full`; + UI components — build React/Next.js UI with shadcn/ui and check it with `@shadcn/lint` — on `csr-*`, `ssr-*`, and `full`) | git policy · change management · doc governance |
 | **Hooks** | session start · protect files | same |
 | **Agents** | `reviewer` · `implementer` (+ `data-analyst` on `data`/`full`, `strategist` on `executive`/`full`) | `reviewer` (+ `strategist` on `executive`) |
-| **Skills on every track** | `north-star` · `objective-brief` · `gh-issue-workflow` · `audit-harness-fit` | same |
-| **Method skills** | `user-centered-explanation` · `audit-service-gaps` · `multi-persona-review` · `recurrence-prevention` · `compaction-handoff` · `self-hosted-github-runner` · `model-orchestration` · `external-model-consult` · `natural-korean` · `multi-model-debate` | — |
+| **Skills on every track** | `north-star` · `objective-brief` · `gh-issue-workflow` · `audit-harness-fit` · `compaction-handoff` · `multi-persona-review` | same |
+| **Method skills** | `user-centered-explanation` · `audit-service-gaps` · `recurrence-prevention` · `self-hosted-github-runner` · `model-orchestration` · `external-model-consult` · `natural-korean` · `multi-model-debate` | — |
 | **CI scaffold** | GitHub Actions fill-in templates under `.github/workflows/`, written only when the file does not exist yet (see [below](#workflow-bundles)) | — |
 | **Dev tools** | `frontend-design` (`csr-*` · `ssr-*` · `full`) | — |
 | **MCP servers** (`.mcp.json`) | `context7` (+ `chrome-devtools` on `csr-*`/`ssr-*`/`full`, `railway-mcp-server` on `csr-*`/`ssr-htmx`/`ssr-htmx-fastify`/`ssr-htmx-hono`/`full`, `supabase` on `csr-supabase`/`full` — any track can add `chrome-devtools`, `railway-mcp-server` or `supabase` with `--with`, and `vercel` or `github-mcp` with `--with` on any track; each is a wizard row, and `--without <name>` leaves any of them out, `context7` included) | `context7` |
@@ -54,7 +54,7 @@ The method skills are built into this repo — written and maintained here, bund
 | `audit-service-gaps` | Lists gaps against the north-star baseline through three lenses, then checks how a reference service closed each before proposing a fix |
 | `multi-persona-review` | Reviews one artifact through independent personas in parallel and returns deduplicated, severity-ranked findings |
 | `recurrence-prevention` | When the same defect comes back: confirm it really recurred, decide whether it was a simple slip or a harness problem, then repair or replace the countermeasure — a note, a rule, or a structural gate — based on evidence |
-| `compaction-handoff` | Before the agent's context is compacted (its working memory trimmed): save durable state, a git snapshot, and one resume point |
+| `compaction-handoff` | Before the agent's context is compacted (its working memory trimmed) or the work moves to a new session: save durable state, a git snapshot, and one resume point |
 | `self-hosted-github-runner` | When hosted runners stop (billing, quota, outage): run the repo's existing workflow files on a Docker self-hosted runner instead of copying CI steps into a script |
 | `model-orchestration` | Which model, how much reasoning effort, and when to delegate — reuse context first, add workers or independent review only when their contribution justifies the cost |
 | `external-model-consult` | Ask a non-Claude model (Gemini via `agy`, or Codex) for natural Korean phrasing, a second opinion, concise restructuring, or image generation. Installing it always succeeds; at run time it needs that provider's CLI and login, and tells you so when they are missing |

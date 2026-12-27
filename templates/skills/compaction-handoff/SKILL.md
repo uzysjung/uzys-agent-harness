@@ -3,9 +3,9 @@ name: compaction-handoff
 description: >-
   Creates a reconstructible checkpoint before manual or automatic context
   compaction or a session handoff. Use for "컴팩션 준비해줘", "핸드오프 준비해줘",
-  or prepare-for-compaction requests. Preserves durable facts and decisions,
+  "새 대화로 넘겨줘", or prepare-for-compaction requests. Preserves durable facts and decisions,
   verifies Git/PR state, and overwrites one bounded resume anchor with one
-  concrete next action and a short /compact pointer. Repeated runs are idempotent.
+  next action and a line to paste into /compact or a new session. Repeatable.
 ---
 
 # Compaction Handoff Protocol
@@ -19,7 +19,16 @@ This protocol is **snapshot-based, not append-based**:
 - `docs/decisions/`: durable, load-bearing decisions only.
 - `.handoff/CURRENT.md`: current resumable state; overwrite on every handoff.
 - Git and PR state: authoritative implementation snapshot.
-- `/compact` line: short pointer to the anchor, not another summary.
+- The line to paste (`/compact` or a new session): short pointer to the anchor, not another summary.
+
+`MEMORY.md` here means the memory your client loads on its own. In Claude Code that is
+`~/.claude/projects/<project>/memory/MEMORY.md`, whose exact path your session instructions name — not a
+`MEMORY.md` in the project root, which nothing loads. If one is there from an earlier handoff, move what is
+still true out of it once, then leave the file for the user to delete.
+
+If your client has no memory you may write yourself (Codex generates its own), keep durable facts in the
+project's instruction file (`AGENTS.md` or equivalent), outside any section a tool manages, and hold them to
+the same three questions as memory below.
 
 > Claude Code compacts on its own when the context fills up. This skill defines **how** to
 > checkpoint before that happens — or before you compact by hand.
@@ -139,7 +148,8 @@ When uncertain, preserve a concise reference rather than duplicated content.
 ### 1. Inspect existing state
 
 ```bash
-test -f MEMORY.md && sed -n '1,240p' MEMORY.md
+MEMORY="<path of the MEMORY.md your client loads>"
+test -f "$MEMORY" && sed -n '1,240p' "$MEMORY"
 test -f .handoff/CURRENT.md && sed -n '1,180p' .handoff/CURRENT.md
 find docs/decisions -maxdepth 1 -type f 2>/dev/null | sort
 ```
@@ -238,7 +248,8 @@ mv .handoff/CURRENT.md.tmp .handoff/CURRENT.md
 ### 6. Validate
 
 ```bash
-wc -l -c MEMORY.md .handoff/CURRENT.md 2>/dev/null
+MEMORY="<path of the MEMORY.md your client loads>"
+wc -l -c "$MEMORY" .handoff/CURRENT.md
 git status --short
 git diff --check
 ```
@@ -255,7 +266,7 @@ Confirm:
 
 If size limits are exceeded, prune. Do not create another summary file to hide the problem.
 
-### 7. Report and suggest `/compact`
+### 7. Report and give the line to paste
 
 ```markdown
 | Check | Result | Status |
@@ -267,15 +278,22 @@ If size limits are exceeded, prune. Do not create another summary file to hide t
 | Resume anchor | overwritten and validated | ✓ / ⚠ |
 ```
 
-Then give the four resume fields in concise form and one short pointer:
+Then give the four resume fields in concise form and one short pointer. Use the first line when the same
+conversation goes on, the second when the work moves to a new session — `/compact` does not reach one:
 
 ```text
 /compact Resume from .handoff/CURRENT.md; next: <single action>; <branch>@<sha>; <PR or dirty-state warning if material>
 ```
 
+```text
+Read .handoff/CURRENT.md in <project path> and continue. Next: <single action>
+```
+
+Write the second line in the user's language.
+
 ## Resume protocol
 
-After compaction, load only:
+After compaction, or in a new session given the anchor, load only:
 
 1. repository instructions (`CLAUDE.md` or equivalent);
 2. `MEMORY.md`;

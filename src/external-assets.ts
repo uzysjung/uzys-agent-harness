@@ -265,10 +265,11 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     id: "compaction-handoff",
     tier: "official", // uzys 본 하네스 자체 템플릿
     description:
-      "Compaction handoff — persist durable state + git snapshot + resume anchor before a context /compact so nothing is lost",
+      "Compaction handoff — persist durable state + git snapshot + resume anchor before a context /compact or a move to a new session",
     category: "workflow",
     source: "uzys",
-    condition: { kind: "has-dev-track" },
+    // #1125 — 이어가기와 초안 검토는 일의 종류를 가리지 않는다. 비개발 트랙에도 깐다.
+    condition: { kind: "any-track", tracks: [...TRACKS] },
     method: { kind: "internal", key: "compaction-handoff" },
   },
 
@@ -295,7 +296,7 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     id: "north-star",
     tier: "official", // uzys 자사 스킬 리포
     description:
-      "North Star — write and update a short product direction (one sentence, users, priorities, current strategy, non-goals) and check work in progress against it, including the basics similar services offer",
+      "North Star — write and update a short product direction (one sentence, how you know you got there, users, priorities, current strategy, non-goals) and check work in progress against it, including the basics similar services offer",
     category: "workflow",
     source: "uzys",
     // 전 트랙 상주 보존 — 이관 전에는 manifest COMMON_SKILL_DIRS(조건 없는 전 트랙 설치)였다.
@@ -320,7 +321,8 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
       "Multi-persona review — review one artifact through independent stakeholder and failure lenses, then synthesize evidence-backed, severity-ranked findings without discarding minority views",
     category: "dev-tools",
     source: "uzys",
-    condition: { kind: "has-dev-track" },
+    // #1125 — 이어가기와 초안 검토는 일의 종류를 가리지 않는다. 비개발 트랙에도 깐다.
+    condition: { kind: "any-track", tracks: [...TRACKS] },
     method: { kind: "internal", key: "multi-persona-review" },
   },
   {
@@ -1159,10 +1161,8 @@ export const REMOVED_CATALOG_ASSETS: Readonly<Record<string, { replacedBy?: stri
  * `INTERNAL_BUNDLED_SKILL_IDS` + 각 condition) — 문서 수치·테스트가 쓰는 분류다.
  */
 export const DEV_METHOD_SKILL_IDS: ReadonlyArray<string> = [
-  "compaction-handoff",
   "user-centered-explanation",
   "audit-service-gaps",
-  "multi-persona-review",
   "recurrence-prevention",
 ];
 
@@ -1183,6 +1183,8 @@ export const INTERNAL_BUNDLED_SKILL_IDS: ReadonlyArray<string> = [
   // .agents/skills(비-Claude 자리)에도 깔린다 — manifest 의 UI_SKILL_DIRS 배선은 .claude/ 만
   // 알아 TRACKS.md 와 어긋났다. 조건은 buildAssetSpec 이 UI 트랙으로 건다.
   "ui-visual-review",
+  "compaction-handoff",
+  "multi-persona-review",
   "north-star",
   "gh-issue-workflow",
   "objective-brief",
