@@ -139,9 +139,9 @@ short form below.
 
 When the worker is meant to decide what to do or what the answer is — direction, product
 planning, scoping, design options, research — the brief gives direction, not a procedure. Hand
-such work to the strongest model available only where the answer is open (screens, layout,
-information architecture) or the technical design is very complex; otherwise the session that holds
-the context does it. Either way the form follows what is open, not which model runs it. A fixed scope is not a fixed answer. Planning is the design of the service:
+such work to the strongest model available: the north star, planning, design, and other work whose
+answer is open (screens, layout, information architecture), and very complex technical design.
+Either way the form follows what is open, not which model runs it. A fixed scope is not a fixed answer. Planning is the design of the service:
 deciding the screens, UX, information architecture or visual design of what users see is open
 work. Leave out what the worker does anyway — searching, researching, comparing services — and
 common knowledge it already has; give only what it cannot find by itself. Keep four things:

@@ -17,9 +17,9 @@ Project context refines these principles; agreed outcomes, protection boundaries
 - Keep working until the requested outcome is done.
 - Don't pause to confirm a routine plan, to ask what you can answer from the project, or after one part of a multi-part task.
 - Stop to ask only when you can't continue without the user, before a risky step, or for a consequential choice the agreed intent and authority do not settle.
-- Keep the context: the same session and model plans, designs, builds, and checks the work whenever possible.
-- Hand only simple side work to a subagent (small implementations, test cases, same-shape APIs, searches), and judge what comes back yourself.
-- Use the strongest reasoning model only where there is no single right answer, such as layout and information structure, or for very complex technical design.
+- One session understands the whole context and keeps the work on its goal from start to finish.
+- As long as that holds, other agents may take any part of the work; give each one the context it needs, and judge what comes back yourself.
+- Use the strongest reasoning model for the north star, planning, design, other work with no single right answer, and very complex technical design.
 - Split multi-part work into outcome units that can each be started and verified on its own, ordered by dependencies and priorities.
 - Where authorized, record material decisions and acceptance evidence in existing project records.
 

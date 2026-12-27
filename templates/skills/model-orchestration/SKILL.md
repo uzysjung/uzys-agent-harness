@@ -3,8 +3,8 @@ name: model-orchestration
 description: >-
   Select models, reasoning effort, and delegation boundaries for a task. Use when
   choosing direct execution versus subagents, allocating side work or independent
-  verification, or reducing multi-agent token and context overhead. Keep the work
-  in the session that holds the context; delegate only for a named reason.
+  verification, or reducing multi-agent token and context overhead. One
+  session holds the context and judges every result; other agents may take any part.
 ---
 
 # Model Orchestration
@@ -18,10 +18,10 @@ project requirements remain binding.
 ## 1. Keep ownership with useful context
 
 The current session normally holds the user's intent and relevant project context.
-Keeping that context is worth more than splitting the work: whenever possible the
-same session and model plans, designs, builds, and checks it. The session chooses
-the execution structure and owns integration and final acceptance, and it delegates
-only where §2, §3, or §5 gives a reason. Roles describe responsibilities, not model
+That session keeps the goal and the context from start to finish. It chooses the
+execution structure and owns integration and final acceptance. As long as it can
+still judge every result, any part of the work may go to another agent; §2, §3, and
+§5 say when that pays. Roles describe responsibilities, not model
 names or a requirement for separate workers.
 
 Keep tightly coupled work together when a handoff would mostly make another
@@ -56,8 +56,8 @@ accumulated in the project's `docs/model-evidence.md`), read its dated entries a
 that evidence and say when none applies; do not infer a routing from model names
 or recency.
 
-Planning and design stay in the session. Bring in another model to design or to
-review only in the two cases named below. A model useful for review may be the
+The session leads planning and design. Bring in another model to design or to
+review in the cases named below. A model useful for review may be the
 better author, so either arrangement works: the session drafts and that model
 reviews, or the session sets goals and constraints and that model designs. The
 session integrates the result; neither arrangement requires an extra review by
@@ -65,15 +65,15 @@ default. Compare separately developed alternatives when their different approach
 justify the additional work.
 
 Route by whether the work has a right answer. Use the strongest reasoning model
-available in two cases only: where there is no single right answer (which screens,
-layout, navigation, or information structure serve the user best, how to divide
-menus and how deep to go), and where a technical design is very complex. Have it
-design or review that part. Direction, scoping, planning, design, implementation,
-and verification whose answer can be checked stay in the session. When a judgment
+available for the north star, planning, and design, for other work with no single
+right answer (which screens, layout, navigation, or information structure serve the
+user best, how to divide menus and how deep to go), and for a very complex technical
+design. Have it draft or review that part. Implementation and verification whose
+answer can be checked do not need it. When a judgment
 stalls mid-task or a problem needs a fresh angle, first measure what you can (run
 it, check the data, read the code) and bring in the strongest model only if the
-judgment still splits. Simple side work may go to a subagent or a lighter model
-(§3). Work with no judgment at all, such as link checks or confirming that a
+judgment still splits. Well-specified work may go to a subagent or a lighter
+model (§3). Work with no judgment at all, such as link checks or confirming that a
 rebased change matches the reviewed one, goes to tools or direct execution.
 
 When the user is choosing a direction with no single right answer (a name, a brand
@@ -123,9 +123,9 @@ new counterexamples or making a judgment.
 
 ## 3. Make additional contexts earn their cost
 
-Add a worker for a concrete benefit. Simple side work is one: a small
-implementation, writing test cases, another API of an existing shape, a side build
-or check, a search. The main session keeps the context, hands over what the worker
+Add a worker for a concrete benefit. One is work another agent can carry on its own:
+a small implementation, writing test cases, another API of an existing shape, a side
+build or check, a search, or a whole flow from start to finish. The main session keeps the context, hands over what the worker
 needs, and judges what comes back. The others are needed expertise or tools, useful
 context or permission isolation, independent verification where §5 calls for it,
 and genuinely parallel work that shortens the critical path after startup and
