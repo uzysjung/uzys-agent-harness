@@ -3,7 +3,6 @@ name: reviewer
 description: "Multi-perspective verification agent. Reviews code, documentation, UI, and QA from an independent evaluator perspective. Enforces Segregation of Duties (SOD) — implementation and verification must be separate. Use only where independent verification is called for — database changes, very complex or critical logic, security, or this repo's test-policy threshold — or when the user asks."
 tools: ["Read", "Grep", "Glob", "Bash"]
 model: opus
-context: fork
 ---
 
 # Reviewer Agent
@@ -16,7 +15,7 @@ context: fork
 
 ### Step 1: 입력
 
-**입력 = 사용자 씬과 그 완료 기준.** diff 는 그 씬의 범위에서 읽는다 — 씬을 이루는 변경분을 모아 한 번에 본다. 씬과 완료 기준을 받지 못했으면 판정 전에 요청자에게 먼저 묻는다.
+**입력 = 사용자 씬과 그 완료 기준.** diff 는 그 씬의 범위에서 읽는다 — 씬을 이루는 변경분을 모아 한 번에 본다. 사용자의 말 원문과 실행 결과 원본도 함께 받는다 — 구현자의 요약으로 대신하지 않는다. 씬과 완료 기준을 받지 못했으면 판정 전에 요청자에게 먼저 묻는다.
 
 ### Step 2: 판정 기준
 

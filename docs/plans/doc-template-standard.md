@@ -414,7 +414,7 @@ FILL 지시문 4개는 그 자체로 의무 ≈20건이고, 채워진 뒤에는 
 | `docs/REFERENCE.md:138` §Templates | 손 서술, 동기화 장치 0 | **G-F6ⓑ** — 템플릿 파일의 `^## ` 헤딩 집합에서 derive 한 값과 대조. 장기적으로 `npm run docs:template-index` 로 **생성** |
 | `templates/rules/change-management.md` 인라인 ADR 골격 | 손 사본 | **G-F6ⓐ** — 템플릿 파일 본문과 byte 대조 |
 | `.claude/evals/session-2026-04-20.md:46` · `docs/requirements-trace.md:170` · `CHANGELOG.md:3534` | 과거 AC/이력 기록 | **면제** — `<!-- doc-format:frozen 과거 기록 -->` 표식(기본값 = 검사) |
-| `docs/plans/harness-direction-2026-07-27-todo.md:141,144` | F9 규약을 `status: active \| shipped(<태그>) \| superseded` 로 적는다 | §3-3 이 `shipped(<태그>)` 를 없애므로 **착수 순간 거짓**. 실행 단계에 **본문 정정**을 명시(드리프트 헌터 MEDIUM-14). 구조적으로는 규약 SSOT 를 템플릿 파일로 옮기고 계획서는 링크만 |
+| `docs/archive/plans/harness-direction-2026-07-27-todo.md:141,144` | F9 규약을 `status: active \| shipped(<태그>) \| superseded` 로 적는다 | §3-3 이 `shipped(<태그>)` 를 없애므로 **착수 순간 거짓**. 실행 단계에 **본문 정정**을 명시(드리프트 헌터 MEDIUM-14). 구조적으로는 규약 SSOT 를 템플릿 파일로 옮기고 계획서는 링크만 |
 | `.claude/skills/architecture-decision-record/checklists/*` | ADR 규약 4번째 사본(옛 필드 지시) | **SKILL.md 에 "이 리포의 ADR 규약 SSOT = `docs/templates/ADR.template.md`" 한 줄** + 체크리스트의 필드 열거 삭제. 배포 안 되고 발화 시에만 로드되므로 우선순위 낮음 |
 | `.claude/rules/*` ↔ `templates/rules/*` | **byte 게이트가 2건뿐**(`doc-governance` @ `tests/doc-governance-baseline-rule.test.ts:93` · `benchmark-parity` @ `tests/evidence-templates.test.ts:199`). **`change-management` 에는 없다** | 설계의 "byte-identity 테스트 존재" 문구는 **change-management 에 대해 거짓** → 삭제. 대신 **교집합 전수 byte 게이트** 신설: `readdirSync` 교집합을 돌며 비교, 의도적 분기 5쌍(`no-false-ship` 155 · `git-policy` 58 · `ship-checklist` 40 · `test-policy` 23 · `cli-development` 5)은 `<!-- rule-copy:diverged <사유 10자+> -->` 로 면제. 음성 대조 = **5쌍 잡히고 7쌍 통과**(0건이면 고장) |
 
@@ -454,7 +454,7 @@ FILL 지시문 4개는 그 자체로 의무 ≈20건이고, 채워진 뒤에는 
 | **5** | **N3** `Superseded-by:`/`Amended-by:` 스크립트 · **N7** ADR-054 정정 1줄 | 스크립트 재실행 결과 == 커밋본 |
 | **6** | **N5·N6 사용자 판정** — ADR-010/013 전면·부분, ADR-020 Proposed | 판정 후 G-F2·G-F4 green |
 | **7** | **[사용자 결정 — 2026-07-29 승인 완료]** 옛 `docs/SPEC.md`(DO NOT CHANGE 보존 앵커)를 `docs/archive/` 로 옮기고 같은 경로에 신규 SPEC 작성(§3-2). **경로가 유지되므로 훅·에이전트 참조는 변경 0곳** | **`bash .claude/hooks/spec-drift-check.sh ship` 이 신규 SPEC 의 미완 AC 를 실제로 센다**(체크박스 형식 검증 — 이 단계가 없으면 게이트가 조용히 죽는다). **주의**: 이 단계가 착지하면 미완 AC 때문에 `ship` 이 **사이클 내내 exit 2** 가 된다 — 그것이 의도지만, ship-checklist 전항 통과를 요구하는 **단계 12 와 충돌**하므로 출하 시점에 AC 를 닫거나 `ship-gate:ignore` 표식을 쓴다 |
-| **8** | plans frontmatter — **활성 2건 먼저**. **[검토정정 H6] + `docs/plans/harness-direction-2026-07-27-todo.md:144` 의 `shipped(<태그>)` 를 `shipped` 로 본문 정정** — §3-3 이 `shipped(<태그>)` 를 없애므로 안 고치면 착수 순간 거짓이 된다. §8 이 요구한 바로 그 작업인데 §11 원장은 "채택 — §10 단계 8"이라 적고 단계 8 본문엔 없었다 | G-F1 경고 감소. `npm run ci` |
+| **8** | plans frontmatter — **활성 2건 먼저**. **[검토정정 H6] + `docs/archive/plans/harness-direction-2026-07-27-todo.md:144` 의 `shipped(<태그>)` 를 `shipped` 로 본문 정정** — §3-3 이 `shipped(<태그>)` 를 없애므로 안 고치면 착수 순간 거짓이 된다. §8 이 요구한 바로 그 작업인데 §11 원장은 "채택 — §10 단계 8"이라 적고 단계 8 본문엔 없었다 | G-F1 경고 감소. `npm run ci` |
 | **9** | 앵커 절 구성·순서 + `harness-fill.md` 개정(§6-2) + codex/antigravity 템플릿 정정 | `project-claude-merge.test.ts` · `agents-md-scaffold-parity` · `context-cost-ratchet` + **Docker 시나리오로 4-CLI 산출물 절 순서 확인**(배포물) |
 | **10** | **행동 관측 1회** — 개정 앵커/룰로 같은 과제를 돌려 행동이 달라지는지 | 벤더 처방(A5). **이 단계 없이 11 로 가지 않는다** |
 | **11** | **R2 삭제 테스트**(`templates/CLAUDE.md` 59 → 목표 ≤30) — **사용자 판정** | 계수기 before/after + 10 의 관측 결과 |

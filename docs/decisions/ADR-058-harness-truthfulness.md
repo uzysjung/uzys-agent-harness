@@ -157,7 +157,7 @@ HITO(3개월·판정 1회) · JAR(8일·0회) · §4.3 "분기 1회 재평가"(�
 6. **마찰 축은 이 커밋에서 0 이다** — 독립 검증 레인 판정: exit 2 차단 7곳 무변경 ·
    `permissions.deny`/`ask` 0건 무변경 · 룰 12개 729줄 무변경. 오히려 루트 앵커가 38 → 85줄로
    늘었다. **D4 는 선언 즉시 자기 위반 상태**다(되돌릴 수 있는 것 6곳이 여전히 exit 2). 후속을
-   `docs/plans/harness-direction-2026-07-27-todo.md` 에 등재했다 — 등재하지 않으면 다음 세션이
+   `docs/archive/plans/harness-direction-2026-07-27-todo.md` 에 등재했다 — 등재하지 않으면 다음 세션이
    "선언했으니 됐다"로 읽는다(HITO·JAR·분기 1회 재평가가 그렇게 죽었다).
 4. **차단 로그(D5)가 없으면 D6 의 sunset 증거가 만들어지지 않는다.** 순서상 로그가 먼저다.
 5. **`Resident Justification Rate` 는 표에서 내려갔다.** sunset 3필드가 같은 일을 더 구체적으로

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-03
+- Amended by: ADR-122 (앵커 문장을 줄여 쓴다)
 - PR: #945
 - Amends: ADR-091 결정 1(앵커는 사용자 문안) — 사용자가 조사 결과의 문장 단위 제안 중 이 한 건을 채택했다(2026-11-03).
 - Context: 사용자가 Working Principles 가 "정말 좋은가 · 필요한가"를 조사하라고 했다(근거 = `docs/research/working-principles-2026-11.md`).

@@ -1,7 +1,7 @@
 # Plan: karpathy-coder hook auto-wire (v0.6.0)
 
 > **Linked SPEC**: `docs/specs/karpathy-hook-autowire.md` (Accepted, 2026-04-26)
-> **Linked Todo**: `docs/plans/karpathy-hook-autowire-todo.md`
+> **Linked Todo**: `docs/archive/plans/karpathy-hook-autowire-todo.md`
 > **Linked Research**: `docs/research/karpathy-hook-autowire-2026-04-26.md`
 > **Created**: 2026-04-26
 > **Status**: Plan

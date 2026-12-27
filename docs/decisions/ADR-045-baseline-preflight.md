@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-07-19
+- Superseded in effect by: ADR-067 (담던 절이 배포 룰에서 빠졌다)
 - PR: #233 (v26.119.0)
 - Context:
 

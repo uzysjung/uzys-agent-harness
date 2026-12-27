@@ -1,6 +1,6 @@
 ---
 name: planner
-description: "Lane for work with no single right answer — which screens, layout, navigation and information structure serve the user best, how to split menus and how deep to go — and for very complex technical design. Reads code, data, and issues to confirm current facts, then writes a design or review with evidence. Does not edit project files. Planning, scoping and design whose answer can be checked stay in the working session. Effort high by default; the caller passes a higher effort per call when the design is both open and hard to reverse, and asks the user before max."
+description: "Lane for design that changes nothing the user sees — very complex technical design, or a review of a plan or design where the result file is enough. The north star, plans, and anything that changes what users see go to a named session the user can talk to, not to this agent. Reads code, data, and issues to confirm current facts, then writes a design or review with evidence. Does not edit project files. The working session keeps the context and judges the result. Effort high by default; the caller passes a higher effort per call when the design is both open and hard to reverse, and asks the user before max."
 tools: ["Read", "Grep", "Glob", "Bash", "Write", "WebSearch", "WebFetch"]
 model: fable
 effort: high

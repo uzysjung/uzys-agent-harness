@@ -1,7 +1,7 @@
 # Plan: v0.7.0 CLI multi-select + Codex slash 통일
 
 > **Linked SPEC**: `docs/specs/cli-multi-select.md` (Accepted, Major CR 2026-04-28)
-> **Linked Todo**: `docs/plans/cli-multi-select-todo.md`
+> **Linked Todo**: `docs/archive/plans/cli-multi-select-todo.md`
 > **Created**: 2026-04-28
 > **Target tag**: v0.7.0 (BREAKING)
 > **Complexity**: Complex (BREAKING + multi-file + 3 묶음)

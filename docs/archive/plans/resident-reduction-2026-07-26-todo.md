@@ -7,7 +7,7 @@
 >
 > **이 파일을 게이트에 태우려면**: `SHIP_SUBSPEC=resident-reduction-2026-07-26 bash .claude/hooks/spec-drift-check.sh ship`
 >
-> **기준선** = `~/.claude/CLAUDE.md` 6원칙 최종본(2026-07-26) · **결정** = [ADR-053](../decisions/ADR-053-resident-item-count.md)
+> **기준선** = `~/.claude/CLAUDE.md` 6원칙 최종본(2026-07-26) · **결정** = [ADR-053](../../decisions/ADR-053-resident-item-count.md)
 
 ---
 

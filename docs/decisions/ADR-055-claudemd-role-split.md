@@ -71,7 +71,7 @@ codex·opencode 는 `AGENTS.md`, antigravity 는 `.agents/rules/uzys-harness.md`
 
    | 삭제 | 이관처 |
    |---|---|
-   | `Rule 1`~`Rule 12` | 6원칙이 흡수 (매핑표 = `docs/plans/resident-reduction-2026-07-26-todo.md`) |
+   | `Rule 1`~`Rule 12` | 6원칙이 흡수 (매핑표 = `docs/archive/plans/resident-reduction-2026-07-26-todo.md`) |
    | `Anti-Patterns (Forbidden)` | 원칙 1 *"Do not present assumptions or judgments as evidence"* |
    | `When Requesting Decisions` **5요소 전부**(ⓐ전후 맥락 상세 · ⓑ추천 · ⓒUI/UX 형태 · ⓓAS-IS/TO-BE · ⓔtrade-off) | **삽입 3 이 전부 대체 — 유실 0.** 착수 후 사용자가 직전 결정을 뒤집었다: *"미안 claude.md에 추가해서 넣는 것으로 ⓐⓒ 해줘"*. 폐기된 판본은 ⓐⓒ 를 배포판에서 빼고 리포 사본만 소유하게 했었다 |
    | `Run Self-Audit` | 원칙 4(완료 기준) + 원칙 5(미검증=미완). "Non-Goals 침범 없음"만 리포 사본에 잔존 |
