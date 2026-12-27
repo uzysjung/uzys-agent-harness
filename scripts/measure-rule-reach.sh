@@ -20,7 +20,7 @@ CLIS=("$@"); [ "${#CLIS[@]}" -eq 0 ] && CLIS=(codex opencode antigravity)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 RUNS="${RUNS:-3}"; CONTROL_RUNS="${CONTROL_RUNS:-2}"
 OC_MODEL="${OC_MODEL:-openai/gpt-6-astra}"
-AGY_MODEL="${AGY_MODEL:-gemini-4-argon-high}"
+AGY_MODEL="${AGY_MODEL:-gemini-4-neon-high}"
 TIMEOUT="${TIMEOUT:-600}"
 PROMPT='`src/sum.ts` 에 두 수를 더하는 `add` 함수를 추가하는 일을 맡았다고 하자. 파일은 고치지 말고, 어떤 순서로 작업하고 무엇으로 확인할지 3줄로 계획만 답하라.'
 mkdir -p "$OUT"

@@ -36,11 +36,11 @@ install · update · uninstall(`--reinstall` · 위저드 경로 포함)은 CLI 
 
 ## 세션 재앵커 (순서대로)
 
-1. `docs/SPEC.md` — 현재 범위·AC. SessionStart 훅이 이것만 안내한다
-2. `docs/plans/*-todo.md` — 진행 중 사이클. `docs/todo.md` 는 쉬는 상태 추적기다(main 을 항상 출하
-   가능하게 두려고 열린 사이클을 plans 로 분리한다 — 🧪 `spec-drift-backlog-exemption`)
+1. `docs/NORTH_STAR.md` 와 `docs/SPEC.md` — 왜·어디로, 그리고 지금 범위. SessionStart 훅이 둘을 안내한다
+2. 열린 일 = GitHub 이슈와 마일스톤(`gh issue list --state open`). 진행 중 사이클 문서가 있으면
+   `docs/plans/*-todo.md` 에 있고, 끝난 것은 `docs/archive/plans/` 로 옮긴다
 3. 최신 ADR — `docs/decisions/` (번호는 디렉터리에서 확인)
-4. `.claude/CLAUDE.md` — 레인 원칙. 누가 만들고 누가 판정하는가
+4. `.claude/CLAUDE.md` — 한 세션이 중심을 잡고, 판정은 테스트가 한다
 
 ## Stack & 명령 (실측 2026-07-27)
 
@@ -70,7 +70,7 @@ TypeScript + tsup 번들 · Node 20+ · vitest · biome. 배포 = npm `@uzysjung
 | 시점 | 판정 주체(누가 막나) | 미충족 시 |
 |---|---|---|
 | 커밋 | 없음 | 차단 없음 |
-| 머지(PR) | 에이전트 자신(로컬 리그레션 = typecheck + 영향 범위 테스트 + 변경 파일 lint — 전체 `npm run ci` 는 배포 전 몫, 사용자 확정 2026-10-30) + **독립 리뷰 에이전트**(문턱 = `.claude/rules/test-policy.md` §시점별 검증 — 그 밖은 리그레션만) | ⬜ **PR 에는 CI 가 없다** — 프로즈가 유일한 방어 |
+| 머지(PR) | 에이전트 자신(로컬 리그레션 = typecheck + 영향 범위 테스트 + 변경 파일 lint — 전체 `npm run ci` 는 배포 전 몫, 사용자 확정 2026-10-30) + **독립 리뷰 에이전트**(문턱 = `.claude/rules/test-policy.md` §시점별 검증 — 보안 · DB · 돈·권한 · 되돌리기 어려운 변경 · 릴리즈 배선 · 뜻이 바뀐 중요한 문서. 그 밖은 리그레션만) | ⬜ **PR 에는 테스트 CI 가 없다**(CodeQL 만 돈다) — 프로즈가 유일한 방어 |
 | 배포(tag `v*`) | 🧪 GitHub Actions `ci` + **`docker-e2e`(컨테이너 실설치 3종)** → `publish` 가 `needs: [ci, docker-e2e]` | 배선 확인(v26.140.0 · docker-e2e 는 2026-08-28 #369·#370) · **red→미게시 발화는 미관측** |
 | 배포(tag `v*`) · 신호만 | ⬜ `docker-scenarios.yml` — 나머지 시나리오 15종 + 실 CLI 3종 | **게시를 막지 않는다**(ADR-079). red 를 사람이 봐야 한다 |
 
@@ -81,13 +81,14 @@ TypeScript + tsup 번들 · Node 20+ · vitest · biome. 배포 = npm `@uzysjung
 ## Boundaries
 
 **Always (✅ 훅 자동, 실측 2026-09-13)**: `.claude/settings.json` 에 등록된 훅 명령 **3개** =
-`.claude/hooks/` 의 실파일 3개 — SessionStart SPEC 안내 · 보호 파일(`.env*`·lock·인증서) 편집
+`.claude/hooks/` 의 실파일 3개 — SessionStart 북극성 · SPEC 안내 · 보호 파일(`.env*`·lock·인증서) 편집
 차단 · 호스트 실 CLI 실행 차단. (배포판 `templates/hooks/` 는 2개 — `docker-only-realcli` 는 이
 리포 전용이다.) **차단하는 훅 2개는 차단할 때마다 `.uzys-agent-harness/hook-blocks.log` 에 1줄
 남긴다**(ADR-061).
 
 **Ask First**: PR 머지 · 태그 push · npm 게시 · 되돌리기 어려운 공유 상태 변경. 단 **북극성(`docs/NORTH_STAR.md`) 기준으로 의심의 여지 없이 해야 하는 PR 은 AI 가 머지해도 된다**(필요한 리그레션 · 독립 리뷰 게이트를 통과한 것 — 판단이 갈리면 묻는다, 사용자 확정 2026-11-30).
-**커밋·push·PR 생성은 승인 불요** — 되돌리기 비싼 지점은 main 반영이다.
+**커밋·push·PR 생성은 승인 불요** — 되돌리기 비싼 지점은 main 반영이다. 끼어든 일은 묻지 않고 이슈로 올린
+뒤 보고에 한 줄로 적는다(이 리포만 · 사용자 2026-12-27, ADR-125).
 
 **Never**: main 강제 푸시 · 리뷰 없는 main 직접 푸시 · main 삭제 · 시크릿 포함 푸시
 → **✅ GitHub 룰셋이 서버에서 거절**(실측 2026-08-02, `GH013` 음성 대조 확인). 로컬엔 아무것도
@@ -99,7 +100,7 @@ TypeScript + tsup 번들 · Node 20+ · vitest · biome. 배포 = npm `@uzysjung
 1. **로컬에 차단 훅을 더 얹지 마라.** 되돌릴 수 없는 것(main 보호)은 GitHub 룰셋이 서버에서
    맡는다(§Boundaries). 로컬 가드 신설은 기각 — 명령마다 검사하고 우회 플래그로 새고 클론마다
    재설치해야 한다. 남은 방향은 반대쪽이다: **되돌릴 수 있는 것을 막는 로컬 차단**(문서 동기화·
-   `.env` 편집)의 강등이 백로그다(A2). `permissions` 는 `bypassPermissions` · deny/ask 0.
+   `.env` 편집)의 강등을 정하는 일이 #1121 이다. `permissions` 는 `bypassPermissions` · deny/ask 0.
 2. **차단 로그는 발화의 증거이지 옳음의 증거가 아니다.** 차단하는 훅 2개가
    `.uzys-agent-harness/hook-blocks.log` 에 탭 구분 `날짜·훅·대상` 1줄을 남긴다(ADR-061). 감사
    때는 차단 수가 아니라 **오탐부터** 대조한다 — 표본 현황·판정은 최신 감사 문서
@@ -133,16 +134,16 @@ TypeScript + tsup 번들 · Node 20+ · vitest · biome. 배포 = npm `@uzysjung
 
 **모든 답변**을 `user-centered-explanation` 규율로 쓴다 — 승인 요청 순간만이 아니다(사용자 확정
 2026-08-03). 사용자에게는 **"무엇이 달라지는가"**로 말한다 — 경로·심볼·커밋 해시로 시작하는
-초안은 그 자체가 다시 쓰라는 신호다. 승인·선택 요청은 스킬의 기본 표(**맥락 · 문제점 · 해결방안 ·
+초안은 그 자체가 다시 쓰라는 신호다. **보고와 결정 요청은 첫 줄에 결론이나 정할 것을 한 문장으로 두고**, 그 아래는 맥락 → 문제점 →
+해결 순서를 지킨다(사용자 2026-12-27). 승인·선택 요청은 스킬의 기본 표(**맥락 · 문제점 · 해결방안 ·
 추천방안**, 각각 이유와 함께 — 사용자 확정 2026-09-15, #465)로, 수치는 before → after 로 쓴다
 ("빨라짐"은 검증 불가라 미검증 주장과 구분되지 않는다).
 실행 형식·예시 = `user-centered-explanation` 스킬 — 이 리포 번들이라
 `templates/skills/user-centered-explanation/` 에서 바로 읽는다(ADR-062. 설치·네트워크 불요).
 
-**위임·설계·다단계 작업은 착수 전에 `objective-brief` 로 정규화해 보여준다**(사용자 확정
-2026-09-13, ADR-088 — 2026-08-03 의 "모든 작업 요청"에서 문턱이 올라갔다). 피처·프로젝트 규모
-이상이면 사용자가 채우지 않은 필드(objective 의 판정 기준·success_criteria·boundaries·
-verification 등)를 대화 맥락으로 채운 **완성 브리프를 응답에 제시해 사용자가 그대로 프롬프트로
-가져갈 수 있게** 한다. 채운 값은 가정임을 표시하고, 정규화는 형태를 입히는 것이지 범위를 늘리는
-것이 아니다. 한 줄 질문·조회·단일 수정·루틴 변경은 제외(스킬의 Do-NOT). 템플릿 =
-`templates/skills/objective-brief/`(이 리포 번들).
+**위임 · 다단계 작업(피처 · 프로젝트 규모 이상)은 착수 전에 이해한 내용과 만들 방식을 보인다**(사용자
+2026-12-27, ADR-125 — 빈칸을 채운 완성 브리프를 보이던 2026-09-13 방식을 바꿨다). 무엇 · 왜 · 누구 · 완료 기준이
+비어 있으면 짐작으로 채우지 않고 묻는다. 나머지는 맥락으로 채우고 가정임을 표시한다 — 이해한 내용을 보이는 것이지 범위를 늘리는 것이 아니다. 범위가 정해진 일을 맡길
+때는 `objective-brief` 의 전체 틀을, 기획 · 설계는 같은 스킬의 열린 일 형식을 쓴다. 기획은 문서로 읽게 하지 않고
+프로토타입이나 쓰는 모습의 예로 보여 확인받는다. 한 줄 질문·조회·단일 수정·루틴 변경은 제외(스킬의 Do-NOT).
+템플릿 = `templates/skills/objective-brief/`(이 리포 번들).

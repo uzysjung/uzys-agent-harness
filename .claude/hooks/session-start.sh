@@ -98,10 +98,13 @@ fi
 # `content` 가 채워진 것은 1건뿐이었고, 그 1건조차 당시 `git pull` 출력이 앞에 붙어 JSON 이 **깨진**
 # 덕분이었다(그 `git pull` 은 이후 무승인 실행이라는 별도 사유로 제거됐다 — ADR-058). 고아 프로세스
 # 경고도 SPEC 앵커도 의도대로 도달한 적이 없다.
+# 북극성은 왜·어디로, SPEC 은 지금 범위라 서로를 대신하지 않는다(배포판과 같은 판정).
+NORTH_STAR_NOTE=""
+[ -f "docs/NORTH_STAR.md" ] && NORTH_STAR_NOTE=" North star exists — read docs/NORTH_STAR.md too (product direction)."
 if [ "$SPEC_EXISTS" = "true" ]; then
-  MSG="Session started. Branch: ${BRANCH:-detached}. SPEC exists — read docs/SPEC.md first (Persistent Anchor). Check Change Log and current Phase before starting work.${ORPHAN_NOTE}"
+  MSG="Session started. Branch: ${BRANCH:-detached}. SPEC exists — read docs/SPEC.md first (current scope).${NORTH_STAR_NOTE}${ORPHAN_NOTE}"
 else
-  MSG="Session started. Branch: ${BRANCH:-detached}. No SPEC found.${ORPHAN_NOTE}"
+  MSG="Session started. Branch: ${BRANCH:-detached}. No SPEC found.${NORTH_STAR_NOTE}${ORPHAN_NOTE}"
 fi
 
 # JSON 문자열 이스케이프 — 백슬래시 먼저, 그 다음 따옴표(순서를 바꾸면 이중 이스케이프된다).

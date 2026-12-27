@@ -12,7 +12,7 @@
 
 ## DO NOT CHANGE
 
-SPEC/PRD 의 DO NOT CHANGE 영역은 **수정 금지**다. 불가피하면 Major CR 을 쓰고 인간 결정을 기다린다. 안정적으로 보이는 영역도 손대기 전에 묻는다 — "이 부분도 수정 범위입니까?"
+SPEC/PRD 의 DO NOT CHANGE 영역은 **수정 금지**다. 불가피하면 Major CR 을 쓰고 인간 결정을 기다린다. 그 밖의 영역은 요청이나 합의한 계획으로 범위가 정해지지 않을 때만 묻는다.
 
 ## Decision Log (ADR)
 

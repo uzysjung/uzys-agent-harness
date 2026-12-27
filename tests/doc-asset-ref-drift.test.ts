@@ -598,9 +598,7 @@ describe("문서가 가리키는 자산이 실재하는가 (#338)", () => {
   });
 
   it("자산 안내 문서 누락 감지 — 목록 밖 문서가 자산 id 를 쓰고 있지 않다", () => {
-    // 신규 안내 문서가 목록 밖에서 낡은 이름을 들고 등장하는 경로를 막는다. `docs/todo.md` 는
-    // 진행 추적기(내부)라 면제 — 본문 재판정은 #337 이 소유한다.
-    const EXEMPT = new Set(["docs/todo.md"]);
+    // 신규 안내 문서가 목록 밖에서 낡은 이름을 들고 등장하는 경로를 막는다.
     const ls = (args: string[]): string[] =>
       execFileSync("git", ["ls-files", ...args, "*.md"], { cwd: REPO_ROOT, encoding: "utf-8" })
         .split("\n")
@@ -615,7 +613,6 @@ describe("문서가 가리키는 자산이 실재하는가 (#338)", () => {
 
     const ids = EXTERNAL_ASSETS.map((a) => a.id);
     const missed = candidates
-      .filter((f) => !EXEMPT.has(f))
       .map((f) => {
         const text = readFileSync(join(REPO_ROOT, f), "utf8");
         return { f, n: ids.filter((id) => text.includes(`\`${id}\``)).length };

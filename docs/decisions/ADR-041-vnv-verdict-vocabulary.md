@@ -1,7 +1,8 @@
 # ADR-041: V&V verdict 어휘 코드화 + verification-loop C2→C3 재분류
 
-- Status: Accepted
+- Status: Superseded
 - Date: 2026-07-18
+- Superseded by: ADR-090 (판정 어휘를 담던 `verification-loop` 이 은퇴했다) · ADR-122 (구현한 쪽의 판정 금지를 좁혔다)
 - PR: #227
 - Context: 라이프사이클 자산화 ⑤ (SSOT `docs/plans/lifecycle-codification-2026-07-18.md`).
   실무 증거 = dyld_vantage 의 fresh-opus verdict 의식(PRD 이력에서 V&V 가 실회귀를 반복

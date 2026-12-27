@@ -3,6 +3,7 @@
 - Status: Accepted
 - Amended-by: ADR-122 (2026-11-29, #1020 — 같은 세션 · 테스트 판정 · 독립 검증은 큰 사고 자리에만)
 - Date: 2026-07-26
+- Amended by: ADR-125 (큰 결정은 다면 리뷰로 근거를 모으고 사용자가 정한다)
 - PR: (머지 시 기재)
 - Supersedes: ADR-052 (사용자 결정 2026-07-26 — *"ADR-052도 잘못된 거야"*)
 - Superseded-by: — (해당 없음)

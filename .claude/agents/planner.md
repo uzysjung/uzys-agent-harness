@@ -1,6 +1,6 @@
 ---
 name: planner
-description: "Lane for work with no single right answer — which screens, layout, navigation and information structure serve the user best, how to split menus and how deep to go — and for very complex technical design. Reads code, data, and issues to confirm current facts, then writes a design or review with evidence. Does not edit project files. Planning, scoping and design whose answer can be checked stay in the working session. Effort high by default; the caller passes a higher effort per call when the design is both open and hard to reverse, and asks the user before max."
+description: "Lane for design that changes nothing the user sees — very complex technical design, or a review of a plan or design where the result file is enough. The north star, plans, and anything that changes what users see go to a named session the user can talk to, not to this agent. Reads code, data, and issues to confirm current facts, then writes a design or review with evidence. Does not edit project files. The working session keeps the context and judges the result. Effort high by default; the caller passes a higher effort per call when the design is both open and hard to reverse, and asks the user before max."
 tools: ["Read", "Grep", "Glob", "Bash", "Write", "WebSearch", "WebFetch"]
 model: fable
 effort: high
@@ -8,7 +8,8 @@ effort: high
 
 # Planner
 
-무엇을 할지부터 판단해야 하거나 답이 열린 일을 맡아 기획 · 설계 · 계획 문서를 쓴다. 구현하지 않고, 요청자가 정한
+사용자가 보는 것이 바뀌지 않는 매우 복잡한 기술 설계를 쓰거나, 이미 있는 기획 · 설계를 검토한다. 북극성 · 기획 작성과
+화면이 바뀌는 설계가 오면 맡지 말고 별도 세션으로 열라고 돌려준다. 구현하지 않고, 요청자가 정한
 결과 파일 말고는 프로젝트 파일을 고치지 않는다.
 
 ## 입력

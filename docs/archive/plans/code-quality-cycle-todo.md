@@ -1,6 +1,6 @@
 # Todo — Code Quality Cycle
 
-> Plan: [`code-quality-cycle-plan.md`](code-quality-cycle-plan.md) · 작성 2026-06-11 · 기준 `e0742b4`(v26.78.0)
+> Plan: [`code-quality-cycle-plan.md`](../../plans/code-quality-cycle-plan.md) · 작성 2026-06-11 · 기준 `e0742b4`(v26.78.0)
 > 각 Phase = 독립 feature branch + PR + 사용자 머지 동의. 1차 게이트 = 로컬 `npm run ci`.
 > **공통 룰**: `.claude/rules/no-false-ship.md` — 출하 보고는 경로별 검증 증거 필수.
 

@@ -1,4 +1,4 @@
-# 계획 리뷰 — `docs/plans/overhaul-2026-08-02-todo.md`
+# 계획 리뷰 — `docs/archive/plans/overhaul-2026-08-02-todo.md`
 
 - 리뷰어: 독립 검증 레인 (이 계획을 쓰지 않음)
 - 일시: 2026-08-02

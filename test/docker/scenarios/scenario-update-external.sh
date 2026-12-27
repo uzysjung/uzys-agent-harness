@@ -111,7 +111,7 @@ echo "✓ Update 요약에 external CLI 행 노출"
 # 같은 초에 update 를 두 번 돌리면 백업 경로가 충돌하고, `.claude/skills/<id>` 가 외부 설치기
 # (`npx skills add`)가 만든 심볼릭 링크일 때 cpSync 가 EINVAL 로 죽는다.
 # v26.133.0(게시본)에서도 동일 재현 — 이 릴리즈가 만든 문제가 아니므로 여기서 고치지 않는다.
-# 추적: docs/todo.md R-3m.
+# 추적: docs/archive/todo-2026-12-27.md R-3m.
 sleep 2
 agent-harness update >/dev/null 2>&1
 AFTER=$(find "${HOOK_DIR}" -name '*.backup-*' | wc -l)

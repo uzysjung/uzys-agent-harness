@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-12
+- Amended by: ADR-122 (같은 세션 · 테스트 판정)
 - PR: #757
 - Issue: #728
 - Amends: ADR-094 Decision 2 의 마지막 문장("배포판 Delivery 룰의 '배포 전 독립 검증' 문장은 설치자 프로젝트
