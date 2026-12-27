@@ -575,7 +575,10 @@ describe("#1130 — update 가 비켜 둔 스킬 폴더 안 설치자 파일을 
     install(["claude", "codex"], "update");
 
     const preview = uninstall({ ...options, dryRun: true }).text;
-    expect(preview).toContain(NOTE);
+    expect(preview).toMatch(/put back 1 file\(s\) of yours.*notes\/mine\.md/);
+    // 되돌릴 백업을 "확인 후 삭제" 목록에 올리면 그 말대로 지운 사람은 메모를 잃는다 — 앞의 것 하나만 남는 백업이다
+    if (preview.includes("[BACKUPS]"))
+      expect(preview).toContain("[BACKUPS] 하네스가 남긴 백업 1건");
     expect(existsSync(abs(NOTE)), "미리보기는 옮기지 않는다").toBe(false);
 
     uninstall({ ...options, yes: true });
@@ -586,13 +589,18 @@ describe("#1130 — update 가 비켜 둔 스킬 폴더 안 설치자 파일을 
     expect(read(kept[0] ?? "")).toBe("first\n");
   });
 
-  it("고친 은퇴 하네스 파일은 되돌리지 않는다 — 백업으로만 남는다", () => {
+  it.each([
+    ["지금 판의 기록", "writer"],
+    ["v26.161 이하로 설치하고 update 만 해 온 기록", undefined],
+  ] as const)("고친 은퇴 하네스 파일은 되돌리지 않는다 — 백업으로만 남는다 (%s)", (_name, records) => {
     install(["claude"]);
     const old = ".claude/skills/north-star/references/retired.md";
     put(old, "edited by me\n");
     const l = log();
+    const { records: _records, ...rest } = l;
     writeInstallLog(projectDir, {
-      ...l,
+      ...rest,
+      ...(records === undefined ? {} : { records }),
       skillFiles: [
         ...(l.skillFiles ?? []),
         { path: "north-star/references/retired.md", sha256: "0".repeat(64) },

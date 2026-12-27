@@ -1454,6 +1454,7 @@ function updateHarnessFiles(args: {
     targets.refreshedSkills,
     outside,
     recordOf,
+    new Set((log.skillFiles ?? []).map((f) => `.claude/skills/${f.path}`)),
     now,
     judged,
   );
@@ -1559,6 +1560,8 @@ function pruneSkillExtras(
   ids: ReadonlyArray<string>,
   outside: OutsideGuard,
   recordOf: (path: string) => Recorded,
+  /** 기록의 `skillFiles` 에 적힌 자리(프로젝트 상대) — 옛 스캔이 적어 `recorded()` 가 "기록 없음" 으로 읽는 것까지. */
+  listed: ReadonlySet<string>,
   now: Date,
   judged: JudgedWrite[],
 ): {
@@ -1620,8 +1623,9 @@ function pruneSkillExtras(
         backupAbs,
       );
       judged.push(row);
-      // 기록에 있던 파일(은퇴한 하네스 파일 — 고쳤어도)은 적지 않는다. 되돌릴 설치자 원본이 아니다
-      if (rec.state === "none" && row.backup !== undefined)
+      // 기록에 있던 파일(은퇴한 하네스 파일 — 고쳤어도)은 적지 않는다. 되돌릴 설치자 원본이 아니다. 옛 스캔(v26.126–161)의 기록은
+      // `recorded()` 가 "기록 없음" 으로 읽어도 하네스 파일일 수 있다 — 되살리지 않고 백업으로만 남긴다
+      if (rec.state === "none" && !listed.has(path) && row.backup !== undefined)
         movedAside.push({ path, change: "displaced", notes: [row.backup] });
       pruned.push(`${id}/${rel}`);
       // 비게 된 중간 디렉터리(예: references/)도 걷는다 — 빈 디렉터리는 "파일이 있었다" 는 흔적만 남긴다
