@@ -540,7 +540,11 @@ function unwritablePaths(ctx: {
     }
     for (const p of harnessCandidates(installLog)) parentOf(p);
     for (const p of legacyFileCandidates()) parentOf(p);
-    for (const f of installLog.rootFiles ?? []) if (f.change === "displaced") parentOf(f.path);
+    for (const f of installLog.rootFiles ?? []) {
+      if (f.change !== "displaced") continue;
+      parentOf(f.path);
+      if (f.notes[0] !== undefined) parentOf(f.notes[0]); // #1130 — 빈 자리면 백업이 든 폴더에서 옮긴다
+    }
     if (hasRootImport(projectDir)) need.add("CLAUDE.md");
   }
   return notWritable(projectDir, [...need]);
@@ -826,6 +830,7 @@ function dryRunLines(
       : "  ○ remove install record (.uzys-agent-harness/ — 설치 기록·차단 로그·update 백업 목록)",
   );
   lines.push(...noReverseLines(plan, assetsOnly));
+  let putBack: ReadonlyArray<DisplacedOutcome>;
   if (!assetsOnly) {
     // 실행과 같은 함수를 쓰지 않고 판정한다(write: false) — 미리보기가 말한 것과 실행 결과가 같다
     const preview = removeHarnessFiles(installLog, projectDir, FULL_SCOPE, {
@@ -834,6 +839,7 @@ function dryRunLines(
       harnessRoot,
       assetFilesGone: plannedAssetFiles(plan, installLog),
     });
+    putBack = preview.displaced;
     // 회수할 사본은 위 줄이 말했다 — "남는 설치자 파일" 로 다시 세지 않는다
     const copyFiles = copies.flatMap((r) => r.removed);
     lines.push(
@@ -846,12 +852,13 @@ function dryRunLines(
       willBeGone: new Set(plannedAssetFiles(plan, installLog)),
       write: false,
     });
+    putBack = preview;
     lines.push(
       ...displacedLines(preview, true),
       ...byHandLines([], preview, projectDir, installLog),
     );
   }
-  lines.push(...advisoryLines(plan, projectDir, rootFiles, globalTrust), "");
+  lines.push(...advisoryLines(plan, projectDir, rootFiles, globalTrust, putBack), "");
   return lines;
 }
 
@@ -861,6 +868,8 @@ function advisoryLines(
   projectDir: string,
   rootFiles: ReadonlyArray<InstallLogRootFile>,
   globalTrust?: InstallLog["codexTrust"],
+  /** 미리보기 전용 — 이번에 되돌릴 설치자 원본(실행 경로는 이미 되돌린 뒤라 디스크에 백업이 없다). */
+  putBack: ReadonlyArray<DisplacedOutcome> = [],
 ): string[] {
   const lines: string[] = [];
   if (globalTrust) {
@@ -888,7 +897,7 @@ function advisoryLines(
   lines.push(...rootFileAdvisoryLines(rootFiles, projectDir));
   // #570 — 하네스가 남긴 백업 산물(디렉터·파일) 공지. 색인(설치 기록 · update 백업 목록)은 이번에
   // 지워지므로, 남는 실물을 말하지 않으면 정체를 알 방법이 없다.
-  lines.push(...backupArtifactAdvisoryLines(projectDir));
+  lines.push(...backupArtifactAdvisoryLines(projectDir, putBack));
   return lines;
 }
 
@@ -905,8 +914,13 @@ function advisoryLines(
  * 않는다" 규칙의 백업 판. 대상: 루트의 `<dir>.backup-<ts>` 디렉터리(옛 판이 만든 것 — 설치자 것이다) + 루트 파일 백업 +
  * 하네스가 쓰는 디렉터리(update 와 같은 집합 `BACKUP_SCAN_DIRS` — `.claude/` · `.codex/` · `.agents/` …) 안의 파일 백업
  * (update 가 편집분을 보존하며 남긴 것 · 이번 uninstall 이 고친 파일을 지우기 전에 남긴 것 — #746).
+ * 미리보기에서 곧 되돌릴 백업(`putBack`)은 빼고 말한다 — "확인 후 삭제" 를 따라 지우면 되돌릴 원본이 사라진다(#1130).
  */
-function backupArtifactAdvisoryLines(projectDir: string): string[] {
+function backupArtifactAdvisoryLines(
+  projectDir: string,
+  putBack: ReadonlyArray<DisplacedOutcome>,
+): string[] {
+  const returning = new Set(putBack.filter((d) => d.verdict === "restore").map((d) => d.backup));
   const found: string[] = [];
   for (const e of withoutAppleDouble(readdirSync(projectDir, { withFileTypes: true }))) {
     if (CLI_FOLDERS.some((d) => e.name.startsWith(`${d}.backup-`))) {
@@ -923,12 +937,13 @@ function backupArtifactAdvisoryLines(projectDir: string): string[] {
       if (BACKUP_SUFFIX.test(rel)) found.push(`${dir}/${rel}`);
     }
   }
-  if (found.length === 0) return [];
+  const left = found.filter((f) => !returning.has(f));
+  if (left.length === 0) return [];
   return [
     c.yellow(
-      `[BACKUPS] 하네스가 남긴 백업 ${found.length}건 (자동으로 지우지 않는다 — 내용 확인 후 삭제):`,
+      `[BACKUPS] 하네스가 남긴 백업 ${left.length}건 (자동으로 지우지 않는다 — 내용 확인 후 삭제):`,
     ),
-    ...found.sort().map((f) => c.dim(`  ${screenText(f)}`)),
+    ...left.sort().map((f) => c.dim(`  ${screenText(f)}`)),
   ];
 }
 
