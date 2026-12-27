@@ -605,7 +605,7 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     id: "chrome-devtools",
     tier: "vetted", // ChromeDevTools/chrome-devtools-mcp 53k (REPO_OVERRIDE)
     description:
-      "Chrome DevTools MCP — browser automation, console, network and performance tools for the agent. Default on csr-* · ssr-* · full; check it to add it on any other track. Google's usage statistics are turned off (--no-usage-statistics)",
+      "Chrome DevTools MCP — browser automation, console, network and performance tools for the agent. Default on csr-* · ssr-* · full; check it to add it on any other track. Google's usage statistics are turned off (--no-usage-statistics), and each project has its own browser profile",
     category: "understanding",
     source: "ChromeDevTools",
     condition: { kind: "opt-in" },

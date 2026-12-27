@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readToml, TOP_REGION } from "../adapters/toml-region.js";
 import { hashContent } from "../install-log.js";
-import type { McpJson } from "../mcp-merge.js";
+import { homeThroughShell, type McpJson } from "../mcp-merge.js";
 import { tomlBasicString } from "./trust-entry.js";
 
 /** 표 구간 이름 — `toml-region` 은 `top` 만 파일 맨 앞에 두고 나머지 이름은 파일 끝에 둔다. */
@@ -164,8 +164,9 @@ function renderMcpServers(mcp: McpJson): string {
         lines.push(`bearer_token_env_var = ${jsonString(cfg.auth.bearerEnv)}`);
       return lines.join("\n");
     }
-    lines.push(`command = ${jsonString(cfg.command)}`);
-    lines.push(`args = ${JSON.stringify(cfg.args)}`);
+    const { command, args } = homeThroughShell(cfg.command, cfg.args);
+    lines.push(`command = ${jsonString(command)}`);
+    lines.push(`args = ${JSON.stringify(args)}`);
     if (cfg.env && Object.keys(cfg.env).length > 0) {
       const envBody = Object.entries(cfg.env)
         .map(([k, v]) => `${k} = ${jsonString(v)}`)
