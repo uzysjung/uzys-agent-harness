@@ -3,6 +3,7 @@
 - Status: Accepted (결정 1 「스킬 외부화」한정 Superseded by ADR-062 — 감사 판정으로 번복.
   결정 3 의 impeccable 제거 한 항목은 ADR-114 가 opt-in 으로 되돌렸다. 결정 2~5 의 나머지는 유효)
 - Date: 2026-08-02
+- Amended by: ADR-125 (`spec-drift-backlog-exemption` 테스트를 없앤다 — `docs/todo.md` 가 없어졌다)
 - PR: #267
 - Context: 사용자 지시 5항목(2026-08-02) + 이슈 #261(룰)·#262(스킬). 근거 문서 3편을 실측
   인용해 판단했다. ⓐ Opus 5 프롬프팅 가이드 — "explicit verification instructions … cause

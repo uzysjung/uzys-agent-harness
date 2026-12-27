@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-20
-- Amended by: ADR-110 · ADR-115 · ADR-120 · ADR-121 · ADR-122 · ADR-123 (모두 결정 1 의 앵커 문장)
+- Amended by: ADR-110 · ADR-115 · ADR-120 · ADR-121 · ADR-122 · ADR-123 (결정 1 의 앵커 문장 — ADR-122 는 결정 2 의 `model-orchestration` 도) · ADR-125 (결정 3 의 이 저장소 몫 — 보고 첫 줄)
 - PR: #474 (앵커 · 이 ADR) · #473 (model-orchestration) · #466 (clear-korean-communication)
 - Amends: ADR-085 (결정 1 "배포 앵커 = 전역 `~/.claude/CLAUDE.md` 바이트 동일"이 끝난다 — 앵커는
   사용자가 #463 에 첨부한 Working Principles 문안이다. 결정 2·3·4 는 그대로) ·
