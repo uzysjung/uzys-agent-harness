@@ -6,7 +6,7 @@ description: >-
   conflicting decisions, missing actionable context, and low-value procedures;
   adapt guidance to demonstrated model and tool capabilities. Also fill or
   refresh AGENTS.md / CLAUDE.md project context from repository evidence.
-  Use for harness review, cleanup, rule conflicts, bringing plans, decisions, or agent memory in line
+  Use for harness review, cleanup, rule conflicts, aligning plans or agent memory
   with updated principles ("메모리 정리"), or context scaffolding, not ordinary
   feature implementation.
 ---
