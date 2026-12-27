@@ -171,7 +171,7 @@ const chromeArgs = (home: string, name = basename(projectDir)): string[] => [
   `--userDataDir=${home}/.cache/chrome-devtools-mcp/${name}`,
 ];
 // biome-ignore lint/suspicious/noTemplateCurlyInString: 파일에 쓰는 리터럴 — Claude Code 가 실행 때 펼친다
-const CLAUDE_HOME = "${HOME}";
+const CLAUDE_HOME = "${HOME:-/tmp}";
 const chromeNow = () => ({
   type: "stdio",
   command: "npx",
@@ -626,13 +626,24 @@ describe("chrome-devtools 의 프로필은 프로젝트마다 따로 두고, 저
     expect(update().screen).not.toContain(PROFILE_NOTE);
   });
 
-  it("폴더 이름이 다른 클론 · 워크트리에서 update 해도 프로필이 바뀌지 않는다 — 바뀌면 로그인을 잃는다", () => {
+  it.each<[string, () => void]>([
+    ["하네스 설정 그대로", () => {}],
+    [
+      "설치자가 .mcp.json 의 서버를 고침",
+      () => {
+        const json = JSON.parse(read(".mcp.json"));
+        json.mcpServers["chrome-devtools"].args = [...CHROME_199, "--isolated"];
+        writeFileSync(join(projectDir, ".mcp.json"), JSON.stringify(json));
+      },
+    ],
+  ])("폴더 이름이 다른 클론 · 워크트리에서 update 해도 프로필이 바뀌지 않는다 — %s", (_name, edit) => {
     install199();
     update();
+    edit();
     const configs = () => [
       read(".mcp.json"),
-      opencodeMcp()["chrome-devtools"],
-      codexToml().match(/chrome-devtools-mcp\/[^"\\]+/g),
+      read("opencode.json"),
+      codexToml().match(/args = .*devtools.*/)?.[0],
     ];
     const before = configs();
     const clone = mkdtempSync(join(tmpdir(), "ah-1133-worktree-"));
@@ -661,7 +672,7 @@ describe("chrome-devtools 의 프로필은 프로젝트마다 따로 두고, 저
     ];
     writeFileSync(join(projectDir, ".mcp.json"), JSON.stringify(servers));
     update();
-    expect(codexToml()).toContain("/.cache/chrome-devtools-mcp/a-id-id-b");
+    expect(codexToml()).toContain(`/.cache/chrome-devtools-mcp/a\\"`);
   });
 
   it.each([

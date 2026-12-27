@@ -262,12 +262,14 @@ function trackRows(harnessRoot: string): TrackMcpRow[] {
 export function renderEverySelectableMcp(
   harnessRoot: string,
   tracks: ReadonlyArray<Track>,
+  projectDir: string,
 ): McpJson {
-  return composeMcpJson({
+  const mcp = composeMcpJson({
     ...mcpSources(harnessRoot),
     tracks,
     chosen: (rows) => [...selectableMcpServers(rows).keys()],
   });
+  return fillProject(mcp, projectDir);
 }
 
 /**

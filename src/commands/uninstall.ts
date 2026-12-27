@@ -1642,7 +1642,11 @@ function remnantFor(
       let servers: McpJson["mcpServers"];
       try {
         // #709 NOTE-1 — 몫 기록이 없어 무엇을 골랐는지 모른다: 고를 수 있었던 서버 전부와 값으로 대조한다(알리기만)
-        servers = renderEverySelectableMcp(harnessRoot, log.spec.tracks.filter(isTrack)).mcpServers;
+        servers = renderEverySelectableMcp(
+          harnessRoot,
+          log.spec.tracks.filter(isTrack),
+          projectDir,
+        ).mcpServers;
       } catch {
         return [];
       }
@@ -1668,7 +1672,8 @@ function remnantFor(
     let known: Map<string, Set<string>>;
     try {
       known = knownServerValues(
-        renderEverySelectableMcp(harnessRoot, log.spec.tracks.filter(isTrack)).mcpServers,
+        renderEverySelectableMcp(harnessRoot, log.spec.tracks.filter(isTrack), projectDir)
+          .mcpServers,
         (v) => [...renderOpencodeMcp({ mcpServers: { x: v } }).values()][0],
         "mcp.",
       );

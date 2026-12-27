@@ -52,19 +52,21 @@ export function homeThroughShell(
 }
 
 /** 하네스가 쓴 브라우저 프로필 자리의 마지막 칸 = 프로젝트 이름. */
-const BROWSER_PROFILE = /\/\.cache\/chrome-devtools-mcp\/([^/]+)$/;
+const BROWSER_PROFILE = /\/\.cache\/chrome-devtools-mcp\/([\p{L}\p{N}._-]+)/u;
 
 /**
- * #1133 (ADR-128) — 브라우저 프로필을 가르는 프로젝트 이름. `.mcp.json` 에 이미 있으면 그대로 쓴다: 그 파일은 커밋되므로 폴더 이름이 다른
- * 클론 · 워크트리에서 `update` 해도 이름이 바뀌지 않고, 바뀌면 로그인을 잃는다. 없으면 폴더 이름에서 짓는다.
+ * #1133 (ADR-128) — 브라우저 프로필을 가르는 프로젝트 이름. 세 설정 가운데 하나에 이미 적혀 있으면 그대로 쓴다: 그 파일들은
+ * 커밋되므로 폴더 이름이 다른 클론 · 워크트리에서 `update` 해도 이름이 바뀌지 않고, 바뀌면 로그인을 잃는다. 없으면 폴더 이름에서
+ * 짓는다. 경로 한 칸이자 셸 문자열(Codex)에 들어가므로 글자 · 숫자 · `._-` 만 남긴다.
  */
 function browserProfileName(projectDir: string): string {
-  const server = readMcpServers(join(projectDir, ".mcp.json"))?.["chrome-devtools"];
-  const args = (server as { args?: unknown } | undefined)?.args;
-  const written = (Array.isArray(args) ? args : []).flatMap((a) =>
-    typeof a === "string" ? (BROWSER_PROFILE.exec(a)?.[1] ?? []) : [],
-  )[0];
-  // 경로 한 칸이자 셸 문자열(Codex)에 들어간다 — 파일에서 읽은 이름도 글자 · 숫자 · `._-` 만 남긴다
+  const written = [".mcp.json", "opencode.json", ".codex/config.toml"].flatMap((rel) => {
+    try {
+      return BROWSER_PROFILE.exec(readFileSync(join(projectDir, rel), "utf8"))?.[1] ?? [];
+    } catch {
+      return []; // 없거나 못 읽는다 — 적힌 이름이 없는 것과 같다
+    }
+  })[0];
   const name = (written ?? basename(resolve(projectDir)))
     .normalize("NFC")
     .replace(/[^\p{L}\p{N}._-]+/gu, "-")
@@ -163,8 +165,9 @@ export function toClaudeServer(cfg: McpServerConfig): Record<string, unknown> {
   const out: Record<string, unknown> = {
     type: cfg.type ?? "stdio",
     command: cfg.command,
+    // HOME 이 없으면(PowerShell 로 연 Windows) Claude Code 는 `${HOME}` 글자를 그대로 써 저장소 안에 폴더를 만든다 — 밖을 기본값으로 둔다
     // biome-ignore lint/suspicious/noTemplateCurlyInString: 파일에 쓰는 리터럴 — Claude Code 가 실행 때 펼친다
-    args: withHome(cfg.args, "${HOME}"),
+    args: withHome(cfg.args, "${HOME:-/tmp}"),
   };
   if (cfg.env && Object.keys(cfg.env).length > 0) out.env = { ...cfg.env };
   return out;

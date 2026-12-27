@@ -99,7 +99,7 @@ describe("#568 — 패키지 산출물 기준에서 세 CLI 가 같은 MCP 서�
                 // 홈 폴더 표기만 다르다(#1133)
                 command: [
                   cfg.command,
-                  ...cfg.args.map((a) => a.replace(`${"$"}{HOME}`, "{env:HOME}")),
+                  ...cfg.args.map((a) => a.replace(`${"$"}{HOME:-/tmp}`, "{env:HOME}")),
                 ],
               },
         );
@@ -139,7 +139,7 @@ describe("#568 — 패키지 산출물 기준에서 세 CLI 가 같은 MCP 서�
         "-y",
         "chrome-devtools-mcp@latest",
         "--no-usage-statistics",
-        `--userDataDir=${"$"}{HOME}/.cache/chrome-devtools-mcp/${basename(projectDir)}`,
+        `--userDataDir=${"$"}{HOME:-/tmp}/.cache/chrome-devtools-mcp/${basename(projectDir)}`,
       ],
     });
     expect(claude.mcpServers.github).toBeUndefined();
