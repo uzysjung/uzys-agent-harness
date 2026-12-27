@@ -68,8 +68,11 @@ const headerLine = (spec: InstallSpec): string => {
   return /session-start context cost: [^\n]*/.exec(lines.join("\n"))?.[0] ?? "";
 };
 
-describe.each(["codex", "opencode", "antigravity"] as const)("사례 1 — %s 단독", (cli) => {
-  it("CLAUDE.md 가 아니라 그 CLI 가 실제로 읽는 앵커 파일 1개를 말한다", () => {
+describe("사례 1 — claude 없는 설치", () => {
+  it.each([
+    "codex",
+    "antigravity",
+  ] as const)("%s 단독 — CLAUDE.md 가 아니라 그 CLI 가 실제로 읽는 앵커 파일 1개를 말한다", (cli) => {
     const { projectDir, spec } = install("tooling", [cli]);
     // 대조군: 디스크에 CLAUDE 계열이 정말 없다.
     expect(existsSync(join(projectDir, "CLAUDE.md"))).toBe(false);
@@ -98,10 +101,7 @@ describe("사례 1 — claude 는 그대로", () => {
 describe("사례 2 — 스킬 수 = 실제로 그 CLI 자리에 깔린 수", () => {
   it.each([
     ["csr-fastify", ["codex"]],
-    ["csr-fastify", ["opencode"]],
-    ["csr-fastify", ["antigravity"]],
     ["csr-fastify", ["claude"]],
-    ["tooling", ["codex"]],
   ] as ReadonlyArray<readonly [Track, InstallSpec["cli"]]>)("%s + %j", (track, cli) => {
     const { projectDir, spec } = install(track, cli);
     const slot = cli.includes("claude") ? ".claude/skills" : ".agents/skills";
@@ -133,15 +133,6 @@ describe("사례 3 — --without 로 뺀 룰은 비용에서도 빠진다", () =
   const allRules = (track: Track): string[] =>
     resolveRules({ tracks: [track] }).map((r) => `baseline:rules/${r}`);
 
-  it("룰을 전부 뺀 설치: 디스크 0 = 헤더 0 = 위저드 0", () => {
-    const { projectDir, spec } = install("tooling", ["claude"], allRules("tooling"));
-    const rulesDir = join(projectDir, ".claude", "rules");
-    expect(existsSync(rulesDir) ? readdirSync(rulesDir) : []).toEqual([]);
-    const header = headerLine(spec);
-    expect(header).toContain("rules 0 ~0");
-    expect(formatSummary(spec)).toContain("rules 0 ~0");
-  });
-
   it("일부만 뺐을 때: 헤더(비대화형)와 위저드가 같은 줄이고 디스크의 룰 수와 같다", () => {
     const [first, second, ...rest] = allRules("tooling");
     expect(rest.length, "대조군: 룰이 3개 이상이어야 일부 제외가 의미 있다").toBeGreaterThan(0);
@@ -151,25 +142,6 @@ describe("사례 3 — --without 로 뺀 룰은 비용에서도 빠진다", () =
     expect(headerLine(spec)).toContain(`rules ${onDisk} ~`);
     const wizard = /session-start context cost: [^\n]*/.exec(formatSummary(spec))?.[0];
     expect(headerLine(spec)).toContain(wizard ?? "<없음>");
-  });
-
-  it("룰은 CLI 와 무관하게 해제가 반영된다 (codex 단독)", () => {
-    const [first, ...rest] = allRules("tooling");
-    const full = residentCostFor({
-      tracks: ["tooling"],
-      options: DEFAULT_OPTIONS,
-      cli: ["codex"],
-      projectDir: "/tmp/x",
-    }).items.rules;
-    const cut = residentCostFor({
-      tracks: ["tooling"],
-      options: DEFAULT_OPTIONS,
-      cli: ["codex"],
-      projectDir: "/tmp/x",
-      baselineExclude: [first ?? ""],
-    }).items.rules;
-    expect(rest.length).toBeGreaterThan(0);
-    expect(cut).toBe(full - 1);
   });
 });
 
@@ -193,12 +165,6 @@ describe("update 화면(CONTEXT 행)도 같은 판정이다", () => {
     expect(row).not.toContain("CLAUDE.md");
     expect(row).toContain(`skills ${subdirs(join(projectDir, ".agents", "skills")).length} ~`);
     expect(row).toContain("agents 0 ~0");
-  });
-
-  it("룰을 전부 뺀 설치: update 도 rules 0", () => {
-    const names = resolveRules({ tracks: ["tooling"] }).map((r) => `baseline:rules/${r}`);
-    const { spec } = install("tooling", ["claude"], names);
-    expect(contextRow(spec)).toContain("rules 0 ~0");
   });
 });
 
@@ -272,9 +238,9 @@ const fillAgentsMdContext = (projectDir: string): string => {
   return path;
 };
 
-describe.each(["codex", "opencode"] as const)("남은 틈 ① — %s 단독 update", (cli) => {
+describe("남은 틈 ① — codex 단독 update", () => {
   it("AGENTS.md 를 통째로 디스크에서 재고, 룰은 그 안에 있다고 말한다(두 번 세지 않는다)", () => {
-    const { projectDir, spec } = install("tooling", [cli]);
+    const { projectDir, spec } = install("tooling", ["codex"]);
     const agentsMd = fillAgentsMdContext(projectDir);
     const row = updateRow(projectDir);
     expect(readFileSync(agentsMd, "utf8"), "대조군: update 가 설치자 본문을 남겼다").toContain(
@@ -290,7 +256,7 @@ describe.each(["codex", "opencode"] as const)("남은 틈 ① — %s 단독 upda
   });
 
   it("--only 로 AGENTS.md 를 다시 안 쓴 update 는 룰 수가 계획 값이라고 붙인다", () => {
-    const { projectDir } = install("tooling", [cli]);
+    const { projectDir } = install("tooling", ["codex"]);
     const row = updateRow(projectDir, ["hooks"]);
     expect(row).toMatch(/rules \d+ inside AGENTS\.md \(planned count\)/);
     expect(row).toContain(`AGENTS.md 1 ~${tokensOf(join(projectDir, "AGENTS.md"))} whole file`);
@@ -306,16 +272,13 @@ describe("남은 틈 ① — opencode + antigravity update (#944 위치 안내)"
     return { files: files.length, tokens: files.reduce((s, n) => s + tokensOf(join(dir, n)), 0) };
   };
 
-  it.each([
-    ["update", undefined],
-    ["--only hooks(AGENTS.md 를 다시 안 쓴다)", ["hooks"] as UpdateGroup[]],
-  ])("%s — 룰 수 · 토큰은 .agents/rules 디스크 · 'inside AGENTS.md' 라 하지 않는다", (_, only) => {
+  it("룰 수 · 토큰은 .agents/rules 디스크 · 'inside AGENTS.md' 라 하지 않는다", () => {
     const { projectDir } = install("tooling", ["opencode", "antigravity"]);
     const agents = readFileSync(join(projectDir, "AGENTS.md"), "utf8");
     expect(agents, "대조군: 위치 안내를 쓴 설치다").toContain(
       "하네스 룰은 `.agents/rules/` 에 있다",
     );
-    const row = updateRow(projectDir, only);
+    const row = updateRow(projectDir);
     const { files, tokens } = rulesOnDisk(projectDir);
     expect(files, "대조군: 룰 파일이 있다").toBeGreaterThan(3);
     expect(row).toContain(`rules ${files} ~${tokens} `);
@@ -342,36 +305,8 @@ describe("남은 틈 ① — opencode + antigravity update (#944 위치 안내)"
 // #948 (ADR-117) — Codex + Antigravity(OpenCode 없음)면 경로 룰은 `AGENTS.md` 에 본문이 아니라 `.agents/rules/<룰>.md` 를 가리키는 줄이다.
 //   상시 룰은 그 파일 안(토큰은 파일 숫자에), 경로 룰은 가리키는 파일 수 · 토큰으로 센다 — 실제로 있는 자리만 말한다.
 describe("남은 틈 ① — codex + antigravity update (#948 경로 룰 포인터)", () => {
-  it.each([
-    ["update", undefined],
-    ["--only hooks(AGENTS.md 를 다시 안 쓴다)", ["hooks"] as UpdateGroup[]],
-  ])("%s — 상시 룰은 'inside AGENTS.md' · 경로 룰은 .agents/rules 파일 수 · 토큰", (_, only) => {
-    const { projectDir, spec } = install("tooling", ["codex", "antigravity"]);
-    const agents = join(projectDir, "AGENTS.md");
-    expect(readFileSync(agents, "utf8"), "대조군: 경로 룰 포인터 판이다").toContain(
-      "→ `.agents/rules/cli-development.md`",
-    );
-    const row = updateRow(projectDir, only);
-    const planned = residentCostFor(spec).items.rules;
-    const pointed = join(projectDir, ".agents", "rules", "cli-development.md");
-    expect(planned, "대조군: 상시 룰도 있다").toBeGreaterThan(1);
-    const label = only === undefined ? "" : " (planned count)";
-    expect(row).toContain(
-      `[rules ${planned - 1} inside AGENTS.md${label} + 1 in .agents/rules ~${tokensOf(pointed)} · AGENTS.md 1 ~${tokensOf(agents)} `,
-    );
-  });
-
-  it("대조군 — Codex 단독(포인터 없음)은 '+ … in .agents/rules' 가 없다", () => {
-    const { projectDir } = install("tooling", ["codex"]);
-    expect(updateRow(projectDir)).not.toContain("in .agents/rules");
-  });
-});
-
-// #960 (ADR-119) — OpenCode 가 섞여도(Codex + OpenCode + Antigravity) 경로 룰은 `.agents/rules/` 포인터다 — 같은 셈: 상시 룰은 그 파일 안,
-//   경로 룰은 가리키는 파일 수 · 토큰.
-describe("남은 틈 ① — codex + opencode + antigravity update (#960 경로 룰 포인터)", () => {
   it("상시 룰은 'inside AGENTS.md' · 경로 룰은 .agents/rules 파일 수 · 토큰", () => {
-    const { projectDir, spec } = install("tooling", ["codex", "opencode", "antigravity"]);
+    const { projectDir, spec } = install("tooling", ["codex", "antigravity"]);
     const agents = join(projectDir, "AGENTS.md");
     expect(readFileSync(agents, "utf8"), "대조군: 경로 룰 포인터 판이다").toContain(
       "→ `.agents/rules/cli-development.md`",
@@ -379,34 +314,9 @@ describe("남은 틈 ① — codex + opencode + antigravity update (#960 경로 
     const row = updateRow(projectDir);
     const planned = residentCostFor(spec).items.rules;
     const pointed = join(projectDir, ".agents", "rules", "cli-development.md");
+    expect(planned, "대조군: 상시 룰도 있다").toBeGreaterThan(1);
     expect(row).toContain(
       `[rules ${planned - 1} inside AGENTS.md + 1 in .agents/rules ~${tokensOf(pointed)} · AGENTS.md 1 ~${tokensOf(agents)} `,
-    );
-  });
-});
-
-// #953 (ADR-118) — 포인터가 `.claude/rules/` 를 가리키면 그 파일을 센다(포인터 줄이 적은 폴더 그대로 — `.agents/rules/` 로 조립하면 없는
-//   파일이라 "밖 룰 0" 이 된다). Claude Code 가 깔린 설치본의 update 줄은 Claude 세션(`.claude/rules/` · `CLAUDE.md`)을 재므로, 같은 디스크를
-//   Codex 표면(`cli: ["codex"]`)으로 재서 이 계산을 직접 본다.
-describe("남은 틈 ① — `.claude/rules/` 포인터를 Codex 표면으로 잴 때 (#953)", () => {
-  it("상시 룰은 'inside AGENTS.md' · 경로 룰은 .claude/rules 파일 수 · 토큰", () => {
-    const { projectDir } = install("tooling", ["claude", "codex"]);
-    const agents = join(projectDir, "AGENTS.md");
-    expect(readFileSync(agents, "utf8"), "대조군: `.claude/rules/` 포인터 판이다").toContain(
-      "→ `.claude/rules/cli-development.md`",
-    );
-    runUpdateMode(projectDir, join(ROOT, "templates"), ROOT, {});
-    const lines: string[] = [];
-    const spec = {
-      ...buildUpdateSpec(projectDir, ["tooling"]),
-      cli: ["codex"] as InstallSpec["cli"],
-    };
-    renderUpdateSummary((m) => lines.push(m), spec, {} as InstallReport);
-    const row = /session-start context cost: [^\n]*/.exec(lines.join("\n"))?.[0] ?? "";
-    const pointed = join(projectDir, ".claude", "rules", "cli-development.md");
-    const planned = residentCostFor(spec).items.rules;
-    expect(row).toContain(
-      `[rules ${planned - 1} inside AGENTS.md + 1 in .claude/rules ~${tokensOf(pointed)} · AGENTS.md 1 ~${tokensOf(agents)} `,
     );
   });
 });

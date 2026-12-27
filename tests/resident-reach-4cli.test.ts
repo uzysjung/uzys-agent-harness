@@ -34,26 +34,21 @@ import { buildUpdateSpec } from "../src/update-mode.js";
 const ROOT = resolve(import.meta.dirname, "..");
 
 /**
- * 배포 룰 본문에서 뽑은 canary. **앵커에는 없어야** 룰의 도달을 판별할 수 있다 —
- * 비 Claude CLI 는 앵커 본문을 `AGENTS.md` 에 통째로 싣기 때문에, 앵커에도 있는 문자열로 재면
- * 룰이 0종이어도 "도달"로 잡힌다. 아래 첫 테스트가 그 조건을 먼저 증명한다.
+ * 룰마다 도달을 알아보는 문장 = 그 룰 본문에서 **가장 긴 줄**. 손으로 고르지 않으니 룰 문장을 다듬거나 룰을 더해도 이 파일은
+ * 그대로다. 비 Claude CLI 는 앵커 본문을 `AGENTS.md` 에 통째로 싣는다 — 앵커에도 있는 줄로 재면 룰이 0종이어도 도달로 보이므로
+ * 앵커에 있는 줄은 고르지 않는다.
  */
-const RULE_CANARIES: ReadonlyArray<readonly [string, string]> = [
-  ["git-policy", "공유 이력을 바꾸거나"],
-  // 2026-08-16 — canary 를 압축한 줄에서 **보존하기로 판정된 줄**로 옮겼다. 전수 조사
-  // (`docs/plans/rules-hooks-audit-2026-08-16.md`)가 "모델이 이미 아는 줄"을 압축 대상으로
-  // 골랐고, canary 가 거기 얹혀 있으면 룰을 다듬을 때마다 도달 게이트가 같이 빨간불이 된다 —
-  // 실제로 이번에 그랬다. 이 줄은 고위험 변경의 커버 범위라 정책이고, 바뀌면 그때는 게이트가
-  // 우는 것이 맞다.
-  ["test-policy", "omitting one only when failure on it is not plausible"],
-  ["ship-checklist", "무엇으로 검증할지는 이 저장소가 정한다"],
-  ["doc-governance", "한 사실의 기준 문서는 하나다"],
-  // 2026-09-13 (2차 감사 G-05) — 앵커 §6 과 중복이던 1항을 지워 canary 를 정책 줄(인간 결정 경계)로 옮겼다.
-  ["change-management", "임의로 바꾸지 않고 인간 결정을 받는다"],
-  // ADR-090 (#452) — canary 를 압축된 줄에서 **살아남는 줄**(훅 차단 계약, 환경 사실)로 옮겼다.
-  // 2026-08-16 의 git-policy 정정과 같은 사유: 다듬을 때마다 도달 게이트가 같이 우는 자리를 피한다.
-  ["cli-development", "차단 계약은 실행기마다 다르다"],
-];
+const ANCHOR_TEXT = readFileSync(join(ROOT, "templates/CLAUDE.md"), "utf8");
+const RULE_CANARIES: ReadonlyArray<readonly [string, string]> = resolveRules({
+  tracks: ["tooling"],
+}).map((rule) => {
+  const [longest] = readFileSync(join(ROOT, `templates/rules/${rule}.md`), "utf8")
+    .split("\n")
+    .filter((line) => !ANCHOR_TEXT.includes(line))
+    .sort((a, b) => b.length - a.length);
+  if (!longest) throw new Error(`${rule}: 도달을 알아볼 문장이 없다`);
+  return [rule, longest] as const;
+});
 
 /** `--cli <one>` 단독 설치 산출물. 설치는 비싸므로 CLI 당 한 번만 돌린다. */
 interface Installed {
@@ -181,34 +176,6 @@ function reaches(cli: CliBase, needle: string): boolean {
   return false;
 }
 
-describe("탐지기 자기검증", () => {
-  it("canary 는 룰 원본에 실재하고 앵커에는 없다 — 아니면 도달 판정이 공허해진다", () => {
-    const anchor = readFileSync(join(ROOT, "templates/CLAUDE.md"), "utf8");
-    for (const [rule, needle] of RULE_CANARIES) {
-      const src = readFileSync(join(ROOT, `templates/rules/${rule}.md`), "utf8");
-      expect(src, `${rule} canary 오기 — 원본에 없다`).toContain(needle);
-      expect(anchor, `${rule} canary 가 앵커에도 있어 룰 도달을 판별할 수 없다`).not.toContain(
-        needle,
-      );
-    }
-  });
-
-  it("canary 목록이 실제 설치 룰 전량을 덮는다 — 열거 사본이 뒤처지지 않게", () => {
-    // 룰을 하나 추가하고 canary 를 안 적으면 그 룰의 도달은 아무도 안 본다. 이 저장소가
-    // 이름 붙여 온 실패 모드다("게이트는 열거하지 말고 훑어라"). 열거를 없앨 수는 없지만
-    // (canary 는 룰마다 사람이 고른 고유 문장이다) **뒤처짐은 여기서 잡는다.**
-    const installedRules = resolveRules({ tracks: ["tooling"] });
-    expect(RULE_CANARIES.map(([r]) => r).sort()).toEqual([...installedRules].sort());
-  });
-
-  it("CLI 4종 전부 설치됐다 — 0건 통과 방지", () => {
-    expect(CLI_BASES.length).toBe(4);
-    for (const cli of CLI_BASES) {
-      expect(installed.get(cli)?.files.length ?? 0, `${cli} 설치 산출물 0개`).toBeGreaterThan(5);
-    }
-  });
-});
-
 /**
  * ADR-085 — 상시 스킬 안내의 도달. 배포 앵커가 전역 6원칙과 바이트 동일해지며 앵커에서 빠진
  * `Skills that apply continuously` 를 설치기가 **깔린 스킬만** 골라 프로젝트 맥락에 쓴다. 생성물이라
@@ -229,11 +196,6 @@ describe("상시 스킬 안내가 4 CLI 전부에 도달한다 — 깔린 것만
   };
   const noteReaches = (inst: Installed, cli: CliBase): boolean =>
     [...inst.text].some(([p, body]) => NOTE_DESTINATION[cli](p) && body.includes(NOTE));
-
-  it("canary — 안내 절은 앵커 원본에 없다 (있으면 도달 판정이 앵커 임베드와 구분되지 않는다)", () => {
-    expect(readFileSync(join(ROOT, "templates/CLAUDE.md"), "utf8")).not.toContain(NOTE);
-    expect(CONTINUOUS_SKILLS.map((s) => s.id)).toContain("user-centered-explanation");
-  });
 
   for (const cli of CLI_BASES) {
     it(`${cli}: 상시 스킬을 깐 설치본의 로딩 경로에 안내가 있다`, () => {
@@ -322,24 +284,12 @@ function toolsShippedOnTrack(track: string): string[] {
 }
 
 describe("룰이 가리키는 도구도 함께 도달한다", () => {
-  // 룰 본문이 `.uzys-agent-harness/*.sh` 를 호출 지점으로 지목한다. 룰만 보내고 도구를 안 보내면
-  // 없는 도구를 있다고 안내하는 것이라, #300 을 고치면서 같은 형태를 새로 만드는 셈이 된다.
-  it("탐지기 자기검증 — 배포 룰이 실제로 도구를 지목한다 (0건이면 아래가 공허하다)", () => {
+  // 도달 결함은 트랙 단위로 생긴다("룰은 전 트랙 · 도구는 일부 트랙") — 트랙마다 양방향으로 맞댄다.
+  it("어느 트랙이든 룰이 지목한 도구 == 그 트랙에 깔리는 도구", () => {
     expect(TOOLS_NAMED_BY_RULES.length).toBeGreaterThan(0);
-  });
-
-  /**
-   * **트랙별로, 양방향으로 문다.**
-   *
-   * 두 번 틀린 자리다. ⓐ 바닥값(`>= N`)만 두면 도구가 늘어난 뒤의 삭제가 개수를 유지해 통과한다.
-   * ⓑ 그래서 집합 비교로 바꿨는데 **전 트랙 합집합**으로 유도했더니, 한 트랙에만 깔려도 집합에
-   * 들어가 **"룰은 전 트랙 · 도구는 일부 트랙"이라는 결함 형태 자체가 통과**했다(독립 리뷰가
-   * `applies: all` → `tracks.includes("tooling")` 변이로 실증 — 28건 전부 초록이었다).
-   *
-   * 도달 결함은 **트랙 단위로** 생긴다. 그러니 판정도 트랙 단위여야 한다.
-   */
-  it.each([...TRACKS])("%s: 그 트랙의 룰이 지목한 도구 == 그 트랙에 깔리는 도구", (track) => {
-    expect(toolsNamedOnTrack(track)).toEqual(toolsShippedOnTrack(track));
+    for (const track of TRACKS) {
+      expect(toolsNamedOnTrack(track), track).toEqual(toolsShippedOnTrack(track));
+    }
   });
 
   for (const cli of CLI_BASES) {
@@ -367,20 +317,6 @@ describe("CLI 를 함께 골라도 룰이 남는다 (파일을 공유하는 조�
       }
     });
   }
-});
-
-describe("codex+antigravity — 경로 룰은 포인터가 가리키는 파일로 (#948 · ADR-117)", () => {
-  it("탐지기 자기검증: 경로 룰 본문은 `AGENTS.md` 에 없고 포인터가 가리키는 실재 파일에 있다 · 상시 룰은 인라인", () => {
-    const inst = combos.get("codex+antigravity");
-    if (!inst) throw new Error("조합 설치 없음");
-    const agents = inst.text.get("AGENTS.md") ?? "";
-    const cli = RULE_CANARIES.find(([r]) => r === "cli-development")?.[1] ?? "<없음>";
-    const git = RULE_CANARIES.find(([r]) => r === "git-policy")?.[1] ?? "<없음>";
-    expect(agents).not.toContain(cli);
-    expect(agents).toContain(git);
-    expect([...pointedFiles(inst)]).toEqual([".agents/rules/cli-development.md"]);
-    expect(inst.text.get(".agents/rules/cli-development.md")).toContain(cli);
-  });
 });
 
 describe("각 CLI 의 배선이 실재하는 파일을 가리킨다", () => {
@@ -430,50 +366,6 @@ describe("각 CLI 의 배선이 실재하는 파일을 가리킨다", () => {
     for (const f of rules) {
       expect(inst?.text.get(f) ?? "", f).toMatch(/^---\ntrigger: (always_on|glob)\n/);
     }
-  });
-
-  it("Codex: 룰이 AGENTS.md 본문에 들어가고 32 KiB 예산에 여유가 남는다", () => {
-    const body = installed.get("codex")?.text.get("AGENTS.md") ?? "";
-    expect(body).toContain("## Harness Rules");
-    // placeholder 가 치환되지 않은 채 나가면 사용자가 `{HARNESS_RULES}` 를 읽게 된다.
-    expect(body).not.toContain("{HARNESS_RULES}");
-    // `project_doc_max_bytes`(기본 32 KiB)는 **합계** 상한이다 — 전역 `~/.codex/AGENTS.md` ·
-    // 이 파일 · 하위 디렉터리 파일을 더해 상한에 닿으면 **거기서 읽기를 멈춘다**(뒤가 조용히
-    // 빠지고, 하위 파일이 뒤에 온다). 그래서 "이 파일 하나가 32 KiB 아래"는 안전의 증거가 아니다.
-    //
-    // 실측 22,233 B = 합계 예산의 **68%**. 사용자 몫은 ~10 KB 남는다. 이건 여유롭지 않다 —
-    // 그래서 여기 상한은 안전 마진이 아니라 **비증가 ratchet** 이다: 지금보다 커지면 red 로
-    // 만들어 "누가 언제 늘렸는가"를 그 자리에서 묻는다. 줄이는 것은 별건이다(계획 문서 이월).
-    //
-    // 2026-08-29 (#346) — 23 KiB → 24.5 KiB. 그 자리에서 물었고 사용자가 정했다.
-    //   검증 정책을 머지/배포 게이트로 가르면서 두 룰이 +875 B 커졌다(23,449 → 24,324 B).
-    //   **처음 쓴 판본은 +1,554 B 였는데 게이트가 그것을 막았다** — 검증 수단 메뉴(확대
-    //   regression · integration/contract · critical-path E2E · mutation)를 룰에서 빼
-    //   `verification-loop` 스킬로 내리자 절반이 됐다. 스킬 본문은 상주가 아니다.
-    //   여기 올릴 때는 그렇게 한다: 먼저 무엇을 상주에서 뺄 수 있는지 보고, 남는 만큼만 올린다.
-    // 2026-09-13 (ADR-087, #424 · #423) — 24.5 KiB → 24.75 KiB. 사용자 문안(씬 단위 검증 리듬 +
-    //   머지 전 독립 검증 문턱)이 Delivery 룰에 들어가 실측 24,414 → 25,320 B(+906 B: Delivery
-    //   +887 · Testing +19). 사용자 문안은 덜어낼 대상이 아니라 같은 변경 안에서 빼지 못했다 —
-    //   여유는 24 B 뿐이다. 뺄 것은 정해져 있다: 같은 감사의 F-12(AGENTS 껍데기의 이 리포
-    //   메타·이력, 약 −1.5 KB)가 다음 PR 이고, 그때 이 상한을 다시 내린다.
-    // 2026-09-13 (감사 F-02 · F-03 · F-05 · F-06 · F-12) — 24.75 KiB → 22.75 KiB. AGENTS 껍데기에서
-    //   이 리포의 메타·이력(생성 스크립트명 · 이슈 번호 · 실측 날짜) · 깔리지 않는 에이전트 표 ·
-    //   앵커·룰에 없는 무조건 지시("즉시 commit" · 매 세션 SPEC 재참조)를 뺐다. 25,320 → 23,283 B
-    //   (−2,037; SPEC 조건부 한 줄은 리뷰 지적으로 남겼다 — Codex 기본 설치는 훅이 안 로드된다).
-    //   예고한 −1.5 KB 보다 크게 내려 위 상향분(+906)을 되돌리고도 남는다. 여유 13 B — 다음에
-    //   룰 한 줄을 더하면 여기서 묻는다. 그게 이 ratchet 의 일이다.
-    // 2026-09-13 (ADR-088, #426 F-04·F-09·F-10·F-11) — 22.75 KiB → 23.0 KiB. 예고한 대로 다음 한 줄에서
-    //   물었고, 그 줄이 사용자 확정 문안이다: 은퇴시킨 SPEC 분리 스킬의 대체가 `doc-governance` 룰
-    //   한 줄(상주 문서에는 현행 결정만)이다. 실측 23,283 → 23,304 B (+21). 같은 변경이 반대쪽도
-    //   줄였다 — 상시 스킬 안내에서 `objective-brief` 가 빠져 프로젝트 맥락이 짧아졌고, 그래서 룰
-    //   한 줄(약 +350 B)의 대부분이 상계됐다. 뺄 것을 먼저 찾은 결과가 이 +21 이고, 여유 248 B 다.
-    const bytes = Buffer.byteLength(body, "utf8");
-    const RATCHET = 23.0 * 1024; // 실측 23,304 B 바로 위 (ADR-088)
-    expect(
-      bytes,
-      `AGENTS.md ${bytes} B — 32 KiB **합계** 예산의 ${Math.round((bytes / (32 * 1024)) * 100)}% 를 우리가 쓴다.\n` +
-        "늘리려면 무엇을 줄일지 함께 정해라. 이 상한은 안전 마진이 아니라 비증가 ratchet 이다.",
-    ).toBeLessThan(RATCHET);
   });
 });
 

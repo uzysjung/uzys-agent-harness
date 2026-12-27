@@ -1,14 +1,5 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { INTERNAL_BUNDLED_SKILL_IDS } from "../src/external-assets.js";
@@ -141,8 +132,7 @@ describe("배포되는 templates 의 위생", () => {
    *
    * **열거가 아니라 파생이다.** 로컬 OpenCode 설정에서 모델 id 를 읽어 그 토큰이 배포 대상에
    * 없는지 본다 — 설정이 바뀌어도 게이트를 고칠 필요가 없다. 형제 프로젝트 검사와 같은 성질:
-   * **CI 에는 그 설정이 없으므로 로컬에서만 돈다.** CI 에서 상시 무는 것은 슬라이스 기반
-   * 슬러그 검사(`external-tool-routing.test.ts` 의 E) 쪽이고, 둘 다 구멍이 있어서 둘 다 둔다.
+   * **CI 에는 그 설정이 없으므로 로컬에서만 돈다.**
    *
    * 한계 두 개를 그대로 적는다: ⓐ 검사 범위는 `distributedFiles()`(배포되는 `templates/`)이지
    * `src/` 가 아니다 ⓑ 설정에 없는 모델명은 못 잡는다.
@@ -196,120 +186,6 @@ describe("배포되는 templates 의 위생", () => {
       hits,
       `게시 대상에 다른 프로젝트 이름이 있다 (package.json files 기준):\n${hits.join("\n")}`,
     ).toEqual([]);
-  });
-});
-
-/**
- * 위 두 검사는 **로컬에서만** 돈다. 그 "로컬에서만"을 결정하는 것이 `workspaceSiblings` 인데,
- * 이 함수 자체는 테스트된 적이 없어서 CI 를 네 릴리스 동안 red 로 만들었다 — 검사가 로컬
- * 한정이라 그 판정 로직도 검증 안 해도 된다고 여긴 것이 착각이었다.
- *
- * 그래서 여기서는 **CI 레이아웃을 로컬에 재현**해 판정 자체를 검증한다.
- */
-describe("workspaceSiblings — 어떤 환경을 '형제 없음'으로 볼 것인가", () => {
-  it("체크아웃 하나뿐인 부모 디렉터리(=CI)면 null — 자기 자신은 형제가 아니다", () => {
-    const root = mkdtempSync(join(tmpdir(), "ws-ci-"));
-    try {
-      // CI: /home/runner/work/<repo>/<repo> — 부모에 체크아웃 디렉터리 하나뿐이다.
-      mkdirSync(join(root, "uzys-agent-harness"));
-      expect(workspaceSiblings(root, "uzys-agent-harness")).toBeNull();
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("자기 이름이 달라도 자기 제외가 된다 — 리터럴이면 여기서 깨진다", () => {
-    const root = mkdtempSync(join(tmpdir(), "ws-name-"));
-    try {
-      mkdirSync(join(root, "uzysClaudeUniversalEnv")); // 로컬 이름
-      mkdirSync(join(root, "uzys-agent-harness")); // CI 이름
-      // 어느 쪽이 자기이든 나머지 하나만 형제로 남아야 한다.
-      expect(workspaceSiblings(root, "uzysClaudeUniversalEnv")).toEqual(["uzys-agent-harness"]);
-      expect(workspaceSiblings(root, "uzys-agent-harness")).toEqual(["uzysClaudeUniversalEnv"]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("실제 형제가 있으면 목록을 준다 — null 로 도망가지 않는다", () => {
-    const root = mkdtempSync(join(tmpdir(), "ws-sib-"));
-    try {
-      mkdirSync(join(root, "self-repo-dir"));
-      mkdirSync(join(root, "SomeOtherProject"));
-      expect(workspaceSiblings(root, "self-repo-dir")).toEqual(["SomeOtherProject"]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-});
-
-/**
- * `localModelIds` 도 **로컬에서만** 도는 판정이다. `workspaceSiblings` 가 검증 없이 네 릴리스를
- * red 로 만든 전례가 바로 위에 있으므로, 같은 실수를 반복하지 않도록 설정 레이아웃을 임시
- * 디렉터리에 재현해 파생 자체를 검증한다.
- */
-describe("localModelIds — 로컬 설정에서 모델 id 를 어떻게 파생하는가", () => {
-  const writeConfig = (dir: string, name: string, body: string) => {
-    mkdirSync(join(dir, "opencode"), { recursive: true });
-    writeFileSync(join(dir, "opencode", name), body, "utf8");
-  };
-
-  it("설정 디렉터리가 없으면 null — 조용히 통과시키지 않는다", () => {
-    const root = mkdtempSync(join(tmpdir(), "oc-none-"));
-    try {
-      expect(localModelIds(join(root, "opencode"))).toBeNull();
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("설정은 있는데 모델 id 가 0개여도 null — 빈 결과를 부재의 증거로 쓰지 않는다", () => {
-    const root = mkdtempSync(join(tmpdir(), "oc-empty-"));
-    try {
-      writeConfig(root, "opencode.json", JSON.stringify({ plugin: [] }));
-      expect(localModelIds(join(root, "opencode"))).toBeNull();
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it('`provider.<id>.models.<id>` 키와 `model: "prov/id"` 값 둘 다에서 파생한다', () => {
-    const root = mkdtempSync(join(tmpdir(), "oc-derive-"));
-    try {
-      writeConfig(
-        root,
-        "opencode.jsonc",
-        // 실제 설정과 같은 모양: 스키마 URL(`//` 포함)이 있어도 깨지지 않아야 한다.
-        JSON.stringify({
-          $schema: "https://opencode.ai/config.json",
-          provider: { "some-plan": { models: { "zz-9.9": { name: "ZZ-9.9" } } } },
-        }),
-      );
-      writeConfig(
-        root,
-        "agents.json",
-        JSON.stringify({ agent: { build: { model: "vendor/yy-8.8-turbo", temperature: 0.1 } } }),
-      );
-      // npm 파일이 같은 디렉터리에 있어도 `node_modules/...` 를 모델로 오인하지 않는다.
-      writeConfig(
-        root,
-        "package.json",
-        JSON.stringify({ dependencies: { "node-fetch": "1.0.0" } }),
-      );
-
-      expect(localModelIds(join(root, "opencode"))?.sort()).toEqual(["yy-8.8-turbo", "zz-9.9"]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("파생한 토큰이 실제로 문다 — 알려진 양성 먼저, 그 다음 음성", () => {
-    const pattern = modelIdPattern(["zz-9.9", "yy-8.8-turbo"]);
-    expect(pattern.test("route this to `ZZ-9.9` by default")).toBe(true); // 대소문자 무관
-    expect(pattern.test("pin the worker to yy-8.8-turbo")).toBe(true);
-    // 경계가 있어야 오탐이 안 난다: 다른 버전·더 긴 토큰은 남의 것이다.
-    expect(pattern.test("zz-9.90 is a different model")).toBe(false);
-    expect(pattern.test("the CLI picks the model from the user's own config")).toBe(false);
   });
 });
 

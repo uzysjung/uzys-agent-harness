@@ -72,23 +72,7 @@ import {
   withoutAppleDouble,
 } from "./fs-ops.js";
 import { HARNESS_FILES, inHarnessSlot } from "./harness-slot.js";
-import { findStaleHookRefs, keepHookRef, removeRetiredHookRefs } from "./hook-ref.js";
-import {
-  createInstallWriter,
-  type JudgedWrite,
-  retiredClaims,
-  SETTINGS_TARGET,
-  type SharedWrite,
-  type WriteLedger,
-  withRecordedExclusions,
-  writeGitignoreShared,
-  writeMcpShared,
-  writeSettingsShared,
-} from "./install-writes.js";
-
-// 탐지기·판정은 hook-ref.ts 가 SSOT — 기존 import 경로(update-mode) 호환용 재수출.
-export { keepHookRef };
-
+import { findStaleHookRefs, removeRetiredHookRefs } from "./hook-ref.js";
 import {
   hashContent,
   type InstallLog,
@@ -104,6 +88,18 @@ import {
   readInstallLog,
   writeInstallLog,
 } from "./install-log.js";
+import {
+  createInstallWriter,
+  type JudgedWrite,
+  retiredClaims,
+  SETTINGS_TARGET,
+  type SharedWrite,
+  type WriteLedger,
+  withRecordedExclusions,
+  writeGitignoreShared,
+  writeMcpShared,
+  writeSettingsShared,
+} from "./install-writes.js";
 import { judge, LINES, type Recorded, withBackup } from "./judge.js";
 import { refreshLinkedSkillBodies } from "./linked-skill-bodies.js";
 import {

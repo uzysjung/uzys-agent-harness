@@ -1768,52 +1768,17 @@ describe("v26.49.0 — --with/--without validation (unknown asset id)", () => {
   });
 });
 
-describe("v26.48.0 — install helpers (coverage 복구)", () => {
-  it("formatCliPhaseTitle: claude only → 'CLI artifacts'", async () => {
-    const { formatCliPhaseTitle } = await import("../src/commands/install-render.js");
-    expect(formatCliPhaseTitle(["claude"])).toBe("CLI artifacts");
-  });
-
-  // v26.96.0 (review Finding #1) — FILL 콘솔 안내가 실제 써진 파일만 지칭해야 한다.
-  //   기본 설치는 cli=["claude"] → CLAUDE.md 만 쓰고 AGENTS.md 는 안 쓴다. 안내가 AGENTS.md 를
-  //   지칭하면 no-false-ship "광고 ≠ 실산출" 위반(기본 경로).
-  it("scaffoldFilesForCli: claude only → ['CLAUDE.md'] (no AGENTS.md)", async () => {
+describe("설치 화면이 실제로 깔린 CLI 와 파일만 말한다", () => {
+  // v26.96.0 — FILL 안내는 실제 써진 파일만 지칭한다. 기본 설치(claude)는 AGENTS.md 를 쓰지 않는다.
+  it("채워 넣을 파일 안내: claude 는 CLAUDE.md · 그 밖의 CLI 는 AGENTS.md", async () => {
     const { scaffoldFilesForCli } = await import("../src/commands/install-render.js");
     expect(scaffoldFilesForCli(["claude"])).toEqual(["CLAUDE.md"]);
-  });
-
-  it("scaffoldFilesForCli: codex only → ['AGENTS.md'] (no root CLAUDE.md)", async () => {
-    const { scaffoldFilesForCli } = await import("../src/commands/install-render.js");
     expect(scaffoldFilesForCli(["codex"])).toEqual(["AGENTS.md"]);
-  });
-
-  it("scaffoldFilesForCli: claude + codex → both files", async () => {
-    const { scaffoldFilesForCli } = await import("../src/commands/install-render.js");
     expect(scaffoldFilesForCli(["claude", "codex"])).toEqual(["CLAUDE.md", "AGENTS.md"]);
   });
 
-  it("formatCliPhaseTitle: codex only → 'Codex artifacts'", async () => {
-    const { formatCliPhaseTitle } = await import("../src/commands/install-render.js");
-    expect(formatCliPhaseTitle(["codex"])).toBe("Codex artifacts");
-  });
-
-  it("formatCliPhaseTitle: opencode only → 'OpenCode artifacts'", async () => {
-    const { formatCliPhaseTitle } = await import("../src/commands/install-render.js");
-    expect(formatCliPhaseTitle(["opencode"])).toBe("OpenCode artifacts");
-  });
-
-  it("formatCliPhaseTitle: codex + opencode → 'Codex + OpenCode artifacts'", async () => {
-    const { formatCliPhaseTitle } = await import("../src/commands/install-render.js");
-    expect(formatCliPhaseTitle(["codex", "opencode"])).toBe("Codex + OpenCode artifacts");
-  });
-
-  // v26.78.1 (R2) — antigravity 누락 시 "CLI artifacts" generic 으로만 떠 invisible 했음.
-  it("formatCliPhaseTitle: antigravity only → 'Antigravity artifacts'", async () => {
-    const { formatCliPhaseTitle } = await import("../src/commands/install-render.js");
-    expect(formatCliPhaseTitle(["antigravity"])).toBe("Antigravity artifacts");
-  });
-
-  it("formatCliPhaseTitle: codex + antigravity → 'Codex + Antigravity artifacts'", async () => {
+  // v26.78.1 (R2) — antigravity 를 골라도 "CLI artifacts" 로만 떠 깔렸는지 안 보였다.
+  it("산출물 단계 제목이 고른 CLI 를 이름으로 댄다", async () => {
     const { formatCliPhaseTitle } = await import("../src/commands/install-render.js");
     expect(formatCliPhaseTitle(["codex", "antigravity"])).toBe("Codex + Antigravity artifacts");
   });

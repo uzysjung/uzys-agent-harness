@@ -1,12 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  AGENTS_MD_TEMPLATE,
-  type AgentsMdCli,
-  renameSlashes,
-  renderAgentsMd,
-} from "../src/agents-md-render.js";
+import { AGENTS_MD_TEMPLATE, type AgentsMdCli, renderAgentsMd } from "../src/agents-md-render.js";
 
 /**
  * #642 — `AGENTS.md` 는 템플릿 하나를 **깔린 비-Claude CLI 집합**으로 렌더한다. 전에는 CLI 판 템플릿 둘 중 나중에 쓴 쪽이
@@ -15,7 +10,7 @@ import {
  * 렌더러는 실제 배포 템플릿으로 잰다 — 합성 템플릿으로 재면 템플릿과 렌더러가 갈려도 초록이다.
  */
 
-// rule-ref:frozen-file — 아래 SAMPLE_CLAUDE_MD 의 `Rule N` 은 임베드 렌더를 시험하는 **합성 fixture** 다.
+// 아래 SAMPLE_CLAUDE_MD 의 `Rule N` 은 임베드 렌더를 시험하는 합성 fixture 다.
 const SAMPLE_CLAUDE_MD = `# Project CLAUDE.md
 
 ## Rule 1 — Think
@@ -49,16 +44,6 @@ function sections(text: string): string[] {
     .flatMap((l) => /^## (.+)$/.exec(l)?.[1] ?? [])
     .filter((n) => TEMPLATE_SECTIONS.includes(n));
 }
-
-describe("renameSlashes", () => {
-  it("rewrites all /uzys: occurrences to /uzys-", () => {
-    expect(renameSlashes("/uzys:plan + /uzys:build")).toBe("/uzys-plan + /uzys-build");
-  });
-
-  it("does not touch unrelated text", () => {
-    expect(renameSlashes("hello :world")).toBe("hello :world");
-  });
-});
 
 describe("renderAgentsMd — 깔린 집합으로 렌더 (#642)", () => {
   it("제목이 집합의 CLI 이름을 정렬 순서로 댄다", () => {

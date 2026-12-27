@@ -104,7 +104,7 @@ interface SettingsJson {
 }
 
 /** `hook.command` 가 이 프로젝트 `.claude/` 의 스크립트를 부르는가 — 안 부르면 보존. */
-export function keepHookRef(hook: HookCommand, claudeDir: string, removed: string[]): boolean {
+function keepHookRef(hook: HookCommand, claudeDir: string, removed: string[]): boolean {
   const relPath = projectAnchoredRef(hook?.command ?? "", claudeDir);
   if (relPath === undefined) return true; // 이 프로젝트에 앵커된 hook script 참조 아님 — 보존
   const exists = existsSync(join(claudeDir, relPath));

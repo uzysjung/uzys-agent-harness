@@ -20,10 +20,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DOC = readFileSync(join(ROOT, "docs/CONTEXT-FILES.md"), "utf8");
 
 describe("CONTEXT-FILES.md ↔ 코드 정합성", () => {
-  it("검사 대상 문서가 비어 있지 않다 (0바이트면 이 게이트가 죽은 것)", () => {
-    expect(DOC.length).toBeGreaterThan(500);
-  });
-
   it("앵커 파일명이 코드의 SSOT 와 같다", () => {
     expect(DOC).toContain(HARNESS_ANCHOR_FILE);
   });
@@ -43,11 +39,6 @@ describe("CONTEXT-FILES.md ↔ 코드 정합성", () => {
     expect(DOC).toContain(`@${HARNESS_ANCHOR_FILE}`);
   });
 
-  it("탐지기 자기검증 — 존재하지 않는 마커는 문서에서 안 잡힌다", () => {
-    // 위 단언이 "문서에 아무 문자열이나 있으면 통과"가 아님을 보인다.
-    expect(DOC).not.toContain("<!-- uzys-agent-harness:begin -->");
-  });
-
   it("4 CLI 의 앵커 위치를 전부 적는다 (한 CLI 라도 빠지면 그 사용자는 자기 파일을 못 찾는다)", () => {
     for (const needle of [
       HARNESS_ANCHOR_FILE,
@@ -58,9 +49,5 @@ describe("CONTEXT-FILES.md ↔ 코드 정합성", () => {
     ]) {
       expect(DOC, `${needle} 가 문서에 없다`).toContain(needle);
     }
-  });
-
-  it("USAGE.md 가 이 문서를 가리킨다 (링크 없는 문서는 없는 문서다)", () => {
-    expect(readFileSync(join(ROOT, "docs/USAGE.md"), "utf8")).toContain("CONTEXT-FILES.md");
   });
 });

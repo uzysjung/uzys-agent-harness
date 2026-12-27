@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-07-27
 - PR: (머지 시 기입)
+- Superseded in part by: ADR-126 (1차 지표 셋을 내린다. 부수 축과 "차단은 비가역 손상에만"은 그대로)
 - Supersedes: 없음 — ADR-053 의 1차 축을 **부수 축으로 강등**하되 정의·집행 게이트는 승계한다
 - Amends: ADR-043(차별화 축) · ADR-053(개수 축) · ADR-054(입증 책임 방향)
 

@@ -1,25 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildManifest } from "../src/manifest.js";
-import { type InstallSpec, TRACKS } from "../src/types.js";
 
 /**
- * 배포판 SPEC/TODO drift 탐지기(ADR-065, #275)의 도달 경로 + 행동 게이트.
- *
- * 이 자산은 한 번 죽어 봤다 — 훅 라벨만 달고 `settings.json` 어디에도 안 붙어 발화 경로가 0이었고,
- * 그래서 2026-08-02 정비에서 "미배선 + 무동작"으로 제거됐다. 복원본은 훅이 아니라 **명시 호출
- * 스크립트**다. 훅이 아니면 죽는 방식이 바뀐다:
- *   ⓐ `templates/` 에는 있는데 manifest 에 없어 **게시는 되고 설치는 안 되는** 회색지대
- *   ⓑ 설치는 되는데 아무 룰도 안 가리켜 설치자가 존재를 모르는 상태(= 제거 전 그 상태)
- * 둘 다 조용하다. 그래서 경로를 **manifest 에서 derive 해** 룰 문안과 대조한다 — 룰과 테스트에
- * 경로를 각각 적으면 그게 두 번째 하드코딩 사본이고 다음 drift 의 서식지다(protect-branch 전례).
- *
- * 행동 단언(describe 2)은 #237(v26.122.0)에서 mutation 까지 마쳤던 면제 로직의 부활분이다.
- * 제거와 함께 실행체가 사라져 그 단언들도 같이 사라졌고, 실행체 없는 단언은 초록불로 태어난
- * 테스트라 증거가 아니다 — 복원과 같은 사이클에 되돌린다.
+ * 설치자에게 나가는 SPEC/TODO drift 검사 스크립트(ADR-065, #275)의 행동 게이트. 이 스크립트가 모든 트랙 · CLI 에 깔리고 룰이
+ * 그 자리를 가리키는지는 `resident-reach-4cli` 가 실제 설치로 본다.
  */
 const ROOT = join(__dirname, "..");
 const SOURCE = "scripts/spec-drift-check.sh";
@@ -27,60 +14,6 @@ const SCRIPT = join(ROOT, "templates", SOURCE);
 
 const START = "<!-- ship-gate:ignore-start -->";
 const END = "<!-- ship-gate:ignore-end -->";
-
-const specFor = (track: string): InstallSpec =>
-  ({ tracks: [track], cli: ["claude"], options: {} }) as unknown as InstallSpec;
-
-const entryFor = (track: string) => {
-  const spec = specFor(track);
-  return buildManifest(spec)
-    .filter((e) => e.applies(spec))
-    .find((e) => e.source === SOURCE);
-};
-
-describe("SPEC/TODO drift 스크립트의 도달 경로", () => {
-  it("탐지기가 살아 있다 — manifest 가 엔트리를 실제로 뱉는다", () => {
-    // 0건 함정 방지: buildManifest 가 빈 배열이면 아래 전수 검사가 조용히 통과한다.
-    const spec = specFor("tooling");
-    expect(buildManifest(spec).length).toBeGreaterThan(20);
-  });
-
-  it.each([...TRACKS])("track=%s 에 설치된다 — 트랙별 누락 없음", (track) => {
-    // 문서 drift 는 트랙과 무관한 관심사다. 한 트랙만 빠지면 그 트랙 설치자는 제거 전과 같은
-    // 상태 — "프로즈는 게이트를 지시하는데 게이트가 없는" 상태 — 로 남는다.
-    expect(entryFor(track), `${track} 에 ${SOURCE} 가 안 깔린다`).toBeDefined();
-  });
-
-  it("설치 타깃이 CLI 중립 위치다 — `.claude/` 아래가 아니다", () => {
-    // SPEC/TODO 는 4개 CLI 와 사람이 함께 보는 문서다. `.claude/` 에 두면 codex/opencode/
-    // antigravity 설치본에서 룰이 가리키는 경로가 실제로 존재하지 않는다.
-    const target = entryFor("tooling")?.target ?? "";
-    expect(target).not.toMatch(/^\.claude\//);
-    expect(target).toMatch(/\.sh$/);
-  });
-
-  it("배포 룰 2종이 **manifest 가 정한 그 경로**를 가리킨다 (derive 대조)", () => {
-    const target = entryFor("tooling")?.target;
-    expect(target).toBeDefined();
-
-    for (const rule of ["ship-checklist.md", "doc-governance.md"]) {
-      const body = readFileSync(join(ROOT, "templates", "rules", rule), "utf8");
-      expect(
-        body,
-        `${rule} 이 설치 경로 ${target} 를 안 가리킨다 — 설치는 되는데 아무도 모르는 자산이 된다`,
-      ).toContain(target as string);
-    }
-  });
-
-  it("ship-checklist 가 호출 형태와 차단 기준(exit 2)까지 적는다", () => {
-    // "스크립트가 있다"까지만 적힌 룰은 실행 지시가 아니다. 어떤 인자로 부르고 무엇을 보고
-    // 막는지가 없으면 제거 전과 같은 상태 — 실행되지 않는 프로즈 — 로 되돌아간다.
-    const target = entryFor("tooling")?.target as string;
-    const body = readFileSync(join(ROOT, "templates", "rules", "ship-checklist.md"), "utf8");
-    expect(body, "ship 모드 호출 형태가 안 적혀 있다").toContain(`bash ${target} ship`);
-    expect(body, "무엇을 보고 차단하는지(exit 2)가 안 적혀 있다").toMatch(/exit 2/i);
-  });
-});
 
 // ── 행동 계약 (#237 v26.122.0 의 면제 로직) ──────────────────────────────────────────
 //

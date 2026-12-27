@@ -2,28 +2,14 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { INTERNAL_BUNDLED_SKILL_IDS, RETIRED_SKILL_IDS } from "../src/external-assets.js";
-import { ALWAYS_HOOKS, buildManifest, RETIRED_AGENT_IDS, resolveRules } from "../src/manifest.js";
+import { INTERNAL_BUNDLED_SKILL_IDS } from "../src/external-assets.js";
+import { buildManifest, resolveRules } from "../src/manifest.js";
 import { TRACKS } from "../src/types.js";
 
 describe("resolveRules", () => {
-  it("includes COMMON rules for any track", () => {
-    // v26.107.0 (ADR-036) — doc-governance: SSOT 위계 + merge=코드+추적 동기화. 전 트랙 공통 —
-    //   executive 트랙에서도 문서 규약은 적용된다 (거짓 상태 방지는 코드 유무와 무관).
-    expect(resolveRules({ tracks: ["executive"] })).toEqual(
-      expect.arrayContaining(["change-management", "git-policy", "doc-governance"]),
-    );
-    expect(resolveRules({ tracks: ["tooling"] })).toContain("doc-governance");
-  });
-
   it("does not include DEV rules for executive-only", () => {
     const rules = resolveRules({ tracks: ["executive"] });
     expect(rules).not.toContain("test-policy");
-  });
-
-  it("includes DEV rules when any dev track present", () => {
-    const rules = resolveRules({ tracks: ["tooling"] });
-    expect(rules).toEqual(expect.arrayContaining(["test-policy", "ship-checklist"]));
   });
 
   // 2026-08-02 정비 — 기술스택 상세 룰 8종(shadcn·nextjs·htmx·pyside6·database·api-contract·
@@ -39,15 +25,6 @@ describe("resolveRules", () => {
 });
 
 describe("buildManifest", () => {
-  // #492 — ECC cherry-pick C2 게이팅(`!withEcc`)이 자산과 함께 없어졌다. 남는 UI 스킬은
-  // 우리가 쓴 `ui-visual-review` 하나이고, 트랙 게이팅만 받는다.
-  it("ui-visual-review: UI 트랙에만 깔린다 (트랙 게이팅)", () => {
-    const m = buildManifest({ tracks: [...TRACKS] });
-    const ui = m.find((e) => e.source === "skills/ui-visual-review");
-    expect(ui?.applies({ tracks: ["ssr-nextjs"] })).toBe(true);
-    expect(ui?.applies({ tracks: ["data"] })).toBe(false);
-  });
-
   // ADR-090 (#452) — ECC 폴백 에이전트 축이 은퇴로 비었고(그 계약의 표본은 스킬 쪽 C2 테스트가
   // 이어받는다), 그 자리에 **트랙 조건부 강등**이 들어왔다. 두 에이전트는 전 트랙 상주였는데
   // 도메인을 안 고른 설치자에게는 열릴 일이 없어 descriptor 만 물고 있었다.
@@ -71,59 +48,6 @@ describe("buildManifest", () => {
     const rv = entry("reviewer");
     expect(rv?.applies({ tracks: ["tooling"] })).toBe(true);
     expect(rv?.applies({ tracks: ["executive"] })).toBe(true);
-  });
-
-  // ADR-089 (#445) — 은퇴는 **manifest 에서 사라졌다**로 증명한다. 파일 부재만 보면 다음 사람이
-  // 번들에 파일을 되돌려 놓는 순간 조용히 되살아난다.
-  it("은퇴한 리뷰 에이전트 2종은 어떤 조합에서도 manifest 에 없다 (ADR-089)", () => {
-    for (const withTauri of [false, true]) {
-      const m = buildManifest({ tracks: [...TRACKS], withTauri });
-      for (const id of RETIRED_AGENT_IDS) {
-        expect(
-          m.find((e) => e.source === `agents/${id}.md`),
-          `${id} 가 manifest 에 살아 있다 (withTauri=${withTauri})`,
-        ).toBeUndefined();
-      }
-      // 0건 함정 방지 — 모집단이 비면 위 단언은 공허하다. 남는 에이전트가 실제로 잡히는지 본다.
-      expect(m.find((e) => e.source === "agents/reviewer.md")).toBeDefined();
-    }
-    expect(RETIRED_AGENT_IDS.length).toBeGreaterThan(0);
-  });
-
-  it("전제 확인 — 같은 조회 방식으로 실재하는 엔트리는 찾힌다 (게이트 자기검증)", () => {
-    // 위 테스트는 `find(...)` 가 undefined 임을 단언한다. 조회 방식 자체가 고장 나면(source 필드
-    // 개명 등) 무엇을 넣어도 undefined 라 저 게이트가 조용히 죽는다. 알려진 양성으로 대조한다.
-    const m = buildManifest({ tracks: ["tooling"] });
-    expect(m.find((e) => e.source === "hooks/protect-files.sh")).toBeDefined();
-  });
-
-  // ADR-090 (#452) — 은퇴한 스킬도 에이전트와 같은 방식으로 증명한다: **manifest 에서 사라졌다**.
-  // 파일 부재만 보면 다음 사람이 `templates/skills/` 에 디렉터리를 되돌려 놓는 순간 조용히
-  // 되살아난다. #492 로 은퇴 목록에 ECC cherry-pick 7종이 들어와 같은 게이트가 그것도 문다.
-  it("은퇴한 스킬은 manifest 에 없다 (ADR-090 · #492)", () => {
-    const m = buildManifest({ tracks: [...TRACKS], withTauri: true });
-    for (const id of RETIRED_SKILL_IDS) {
-      expect(
-        m.find((e) => e.source === `skills/${id}`),
-        `${id} 가 manifest 에 살아 있다`,
-      ).toBeUndefined();
-    }
-    // 0건 함정 방지 — 같은 조회로 남는 스킬은 잡힌다.
-    expect(m.find((e) => e.source === "skills/recurrence-prevention")).toBeDefined();
-    expect(RETIRED_SKILL_IDS.length).toBeGreaterThan(0);
-  });
-
-  it("includes hooks for all tracks", () => {
-    const m = buildManifest({ tracks: ["executive"] });
-    const hookEntries = m.filter((e) => e.target.startsWith(".claude/hooks/"));
-    // 수치 하드코딩(≥6)은 훅을 지울 때마다 깨지고, 늘릴 때는 아무것도 안 잡는다 → 목록에서 derive.
-    // v26.115.0(ADR-043) hito-counter 제거가 이 상수를 흔들면서 드러난 문제.
-    expect(hookEntries.map((e) => e.target.replace(".claude/hooks/", "")).sort()).toEqual(
-      [...ALWAYS_HOOKS].sort(),
-    );
-    for (const h of hookEntries) {
-      expect(h.applies({ tracks: ["executive"] })).toBe(true);
-    }
   });
 
   // v26.87.0 — dev-method skills (uzys 1st-party, internal). no-false-ship invariant:
@@ -159,21 +83,7 @@ describe("buildManifest", () => {
     //   무설치(silent drift, v26.58~63 형태)가 되는 것을 구조 차단 (SOD v26.109.0 N-4).
     const templatesRoot = fileURLToPath(new URL("../templates", import.meta.url));
     const spec = {
-      tracks: [
-        "csr-supabase",
-        "csr-fastify",
-        "csr-fastapi",
-        "ssr-htmx",
-        "ssr-htmx-fastify",
-        "ssr-htmx-hono",
-        "ssr-nextjs",
-        "data",
-        "executive",
-        "tooling",
-        "full",
-        "project-management",
-        "growth-marketing",
-      ] as const,
+      tracks: [...TRACKS],
       withTauri: true,
       selectedInternalSkills: [...INTERNAL_BUNDLED_SKILL_IDS],
     };

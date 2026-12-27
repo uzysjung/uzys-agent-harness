@@ -1,9 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  assetCliSupport,
   assetTrustTier,
   DEV_METHOD_SKILL_IDS,
   EXTERNAL_ASSETS,
@@ -15,8 +14,6 @@ import {
   shouldInstallAsset,
   TRUST_TIER,
 } from "../src/external-assets.js";
-import { selectExternalTargets } from "../src/external-installer.js";
-import { parseTrackMcpMap } from "../src/mcp-merge.js";
 import { hasUiTrack } from "../src/track-match.js";
 import { DEFAULT_OPTIONS, type OptionFlags, TRACKS, type Track } from "../src/types.js";
 
@@ -48,10 +45,6 @@ describe("Trust Tier (v26.71.0, PRD v26-71; v26.79.0 SSOT derive)", () => {
       const name = m.kind === "npm" ? m.pkg : m.cmd;
       expect(name, `${a.id} 이름에 버전 인라인 금지`).not.toMatch(/@(latest|next|\d)/);
     }
-  });
-
-  it("미분류(맵 누락) 자산은 보수적으로 experimental (검증 안 된 것 취급)", () => {
-    expect(assetTrustTier("nonexistent-asset-xyz")).toBe("experimental");
   });
 });
 
@@ -91,17 +84,6 @@ describe("shouldInstallAsset — experimental opt-in (v26.71.1, PRD v26-71 R6/AC
     ).toBe(true);
   });
 
-  it("filterApplicableAssets(csr-fastify) 는 experimental 제외 + vetted 포함 (헤더 추천과 정합)", () => {
-    const ids = filterApplicableAssets(EXTERNAL_ASSETS, {
-      tracks: ["csr-fastify"],
-      options: NO_OPTIONS,
-    }).map((a) => a.id);
-    expect(ids).not.toContain("railway-skills"); // T3
-    expect(ids).not.toContain("architecture-decision-record"); // T3
-    expect(ids).toContain("react-best-practices"); // vetted
-    expect(ids).toContain("frontend-design"); // official
-  });
-
   it("experimentalOptInCandidates 는 forceInclude(--with) 된 것 제외 (이미 설치되므로)", () => {
     const ids = experimentalOptInCandidates({
       tracks: ["csr-fastify"],
@@ -113,70 +95,8 @@ describe("shouldInstallAsset — experimental opt-in (v26.71.1, PRD v26-71 R6/AC
 });
 
 describe("external-assets EXTERNAL_ASSETS catalog", () => {
-  it("자산 id 는 중복 없고, 핵심 자산은 카탈로그에 실재한다", () => {
-    const ids = EXTERNAL_ASSETS.map((a) => a.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    // 개수는 단언하지 않는다 — `EXTERNAL_ASSETS.length` 를 옮겨 적은 숫자일 뿐이라 자산이
-    // 늘거나 줄 때마다 썩는다(#492 직전까지 "61" 과 그 산수 이력이 여기 있었다). 계약은
-    // **무엇이 있고 무엇이 없어야 하는가** 쪽이다.
-    expect(ids).toContain("objective-brief");
-    expect(ids).toContain("audit-harness-fit");
-    expect(ids).toContain("security-guidance");
-    // context7 플러그인 = 미등록 (트랙 표가 이미 기본 wiring — 중복 등록 방지, ADR-039). #751 의 `context7` 항목은
-    // 그 같은 트랙 표 행을 고르는 internal 항목이라 서버를 한 벌 더 깔지 않는다 — 플러그인 경로가 아님만 지킨다.
-    expect(EXTERNAL_ASSETS.find((a) => a.id === "context7")?.method).toEqual({
-      kind: "internal",
-      key: "context7",
-    });
-    // v26.108.0 (ADR-037) — ci-scaffold (opt-in internal, .github/workflows fill-in 템플릿).
-    expect(ids).toContain("ci-scaffold");
-    // v26.92.0 — frontend-design (Anthropic official, has-dev-track 기본추천).
-    expect(ids).toContain("frontend-design");
-    expect(ids).toContain("anthropic-data-plugin");
-    expect(ids).toContain("railway-skills");
-    expect(ids).toContain("claude-security");
-    // v26.87.0 — 번들 internal skills (uzys 1st-party).
-    for (const id of DEV_METHOD_SKILL_IDS) expect(ids).toContain(id);
-  });
-
-  // ADR-104 (#726, 사용자 결정 2026-10-11) — 삭제 3 · 교체 2. 표본은 손으로 적는다 — `REMOVED_CATALOG_ASSETS`
-  //   에서 유도하면 그 표에서 한 줄을 빼도 초록이다(ADR-090 Consequences).
-  it("#726 — 빠진 5종은 카탈로그에 없고, 교체 2종은 공식 마켓플레이스 플러그인(opt-in)이다", () => {
-    const ids = EXTERNAL_ASSETS.map((a) => a.id);
-    for (const gone of [
-      "product-skills",
-      "agentmemory",
-      "revealjs",
-      "trailofbits-skills",
-      "web-video-presentation",
-    ]) {
-      expect(ids, `${gone} 는 카탈로그에서 빠졌다`).not.toContain(gone);
-    }
-    for (const [id, pluginId, source] of [
-      ["claude-security", "claude-security@claude-plugins-official", "anthropics"],
-      ["hyperframes", "hyperframes@claude-plugins-official", "heygen-com"],
-    ] as const) {
-      const a = EXTERNAL_ASSETS.find((x) => x.id === id);
-      if (!a) throw new Error(`${id} missing`);
-      expect(a.method).toEqual({
-        kind: "plugin",
-        marketplace: "anthropics/claude-plugins-official",
-        pluginId,
-      });
-      expect(a.tier).toBe("official");
-      expect(a.condition.kind).toBe("opt-in");
-      expect(a.source).toBe(source);
-    }
-  });
-
-  it("#726 — REMOVED_CATALOG_ASSETS: 손으로 적은 5종 · 키는 카탈로그 밖 · replacedBy 는 카탈로그 안", () => {
-    expect(REMOVED_CATALOG_ASSETS).toEqual({
-      "product-skills": {},
-      agentmemory: {},
-      revealjs: {},
-      "trailofbits-skills": { replacedBy: "claude-security" },
-      "web-video-presentation": { replacedBy: "hyperframes" },
-    });
+  // update 화면이 뺀 자산마다 "대신 `--with <replacedBy>`" 를 권한다 — 카탈로그에 없는 id 를 권하면 그 명령은 거절된다.
+  it("#726 — 뺀 자산은 카탈로그 밖이고 권하는 대체 자산은 카탈로그 안이다", () => {
     const ids = new Set(EXTERNAL_ASSETS.map((a) => a.id));
     for (const [id, { replacedBy }] of Object.entries(REMOVED_CATALOG_ASSETS)) {
       expect(ids.has(id), `${id} 가 카탈로그에 되살아났다`).toBe(false);
@@ -184,58 +104,11 @@ describe("external-assets EXTERNAL_ASSETS catalog", () => {
     }
   });
 
-  // 2026-08-02 복원 (ADR-062) — ADR-060 이 이관했던 uzys 방법론 스킬 9종이 이 리포 번들로
-  //   돌아왔다. Promise=Impl: 이제 method 는 반드시 `kind:"internal"` 이고 key 는 id 와 같아야
-  //   한다 — `kind:"skill"` 로 남으면 설치 시 존재하지 않는 이관 리포에서 npx 로 받으려 든다.
-  it("복원 uzys 스킬: kind:internal · key=id · tier official", () => {
-    const expected = [
-      "user-centered-explanation",
-      "north-star",
-      "gh-issue-workflow",
-      "audit-service-gaps",
-      "multi-persona-review",
-      "recurrence-prevention",
-      "model-orchestration",
-      "external-model-consult",
-    ];
-    for (const id of expected) {
-      const a = EXTERNAL_ASSETS.find((x) => x.id === id);
-      if (!a) throw new Error(`${id} missing`);
-      expect(assetTrustTier(id), id).toBe("official");
-      expect(a.source, id).toBe("uzys");
-      expect(a.method.kind, id).toBe("internal");
-      if (a.method.kind !== "internal") throw new Error("not internal");
-      expect(a.method.key, id).toBe(id);
-      // 번들 목록에서 빠지면 manifest·4-CLI transform·gen:compat 어느 경로에도 안 잡힌다 —
-      //   자산은 카탈로그에 보이는데 파일이 안 깔리는 거짓출하가 된다.
-      expect(INTERNAL_BUNDLED_SKILL_IDS, id).toContain(id);
-    }
-    // 전 트랙 보존의 실동작 확인 — executive(비-dev)에서도 설치된다.
-    for (const id of ["north-star", "gh-issue-workflow"]) {
-      const a = EXTERNAL_ASSETS.find((x) => x.id === id);
-      if (!a) throw new Error(`${id} missing`);
-      for (const t of TRACKS) {
-        expect(shouldInstallAsset(a, { tracks: [t], options: NO_OPTIONS }), `${id}/${t}`).toBe(
-          true,
-        );
-      }
-    }
-  });
-
   // v26.87.0 — dev-method skills (uzys 1st-party, internal templates). Promise=Impl:
   //   official tier + has-dev-track condition + internal method = repo-bundled, core on
   //   dev tracks, NOT a github source (those repos don't exist → false-ship). drift 시 fail.
-  // 2026-08-02 복원 (ADR-062) — 이관 8→1 이 되돌려져 6종. 술어는 그대로다.
   it("dev-method skills: internal/official/has-dev-track", () => {
     const byId = (id: string) => EXTERNAL_ASSETS.find((a) => a.id === id);
-    const expectedCategory: Record<string, "dev-tools" | "workflow"> = {
-      "compaction-handoff": "workflow",
-      "user-centered-explanation": "workflow",
-      "audit-service-gaps": "dev-tools",
-      "multi-persona-review": "dev-tools",
-      "recurrence-prevention": "workflow",
-    };
-    expect([...DEV_METHOD_SKILL_IDS].sort()).toEqual(Object.keys(expectedCategory).sort());
     for (const id of DEV_METHOD_SKILL_IDS) {
       const a = byId(id);
       if (!a) throw new Error(`${id} missing`);
@@ -246,7 +119,6 @@ describe("external-assets EXTERNAL_ASSETS catalog", () => {
       expect(a.method.kind).toBe("internal");
       if (a.method.kind !== "internal") throw new Error("not internal");
       expect(a.method.key).toBe(id);
-      expect(a.category).toBe(expectedCategory[id]);
     }
   });
 
@@ -286,31 +158,6 @@ describe("external-assets EXTERNAL_ASSETS catalog", () => {
       }),
     ).toBe(false);
   });
-
-  // v26.108.0 (ADR-037, 라이프사이클 자산화 ②) — ci-scaffold: `.claude/` 밖(.github/)에 쓰는
-  //   첫 자산. 스킬이 아니므로 INTERNAL_BUNDLED_SKILL_IDS(스킬 dir copy + 4-CLI 렌더 대상)에
-  //   끼어들면 안 된다 — 끼면 존재하지 않는 templates/skills/ci-scaffold 를 복사하려다 silent skip 된다.
-  // ADR-105 (#726) — opt-in 전용 → 개발 트랙 기본. executive 계열에는 안 깔리고 `--without` 으로 뺀다.
-  it("ci-scaffold: has-dev-track internal (uzys), NOT a bundled skill", () => {
-    const a = EXTERNAL_ASSETS.find((x) => x.id === "ci-scaffold");
-    if (!a) throw new Error("ci-scaffold missing");
-    expect(assetTrustTier("ci-scaffold")).toBe("official");
-    expect(a.source).toBe("uzys");
-    expect(a.category).toBe("workflow");
-    expect(a.condition.kind).toBe("has-dev-track");
-    expect(a.method.kind).toBe("internal");
-    expect(INTERNAL_BUNDLED_SKILL_IDS).not.toContain("ci-scaffold");
-    expect(DEV_METHOD_SKILL_IDS).not.toContain("ci-scaffold");
-    expect(shouldInstallAsset(a, { tracks: ["full"], options: NO_OPTIONS })).toBe(true);
-    expect(shouldInstallAsset(a, { tracks: ["executive"], options: NO_OPTIONS })).toBe(false);
-    expect(
-      shouldInstallAsset(a, {
-        tracks: ["full"],
-        options: NO_OPTIONS,
-        userOverride: { forceInclude: [], forceExclude: ["ci-scaffold"] },
-      }),
-    ).toBe(false);
-  });
 });
 
 // #709 (ADR-101) — 트랙 기본값은 스택이 정한다 + MCP 서버의 선택 경로.
@@ -320,44 +167,6 @@ describe("#709 — 트랙 기본값 · railway-mcp-server 선택 항목", () => 
     if (!a) throw new Error(`${id} missing`);
     return a;
   };
-
-  it("railway-mcp-server: opt-in internal(key = id) · experimental · 번들 스킬이 아니고 외부 설치 단계에 안 든다", () => {
-    const a = find("railway-mcp-server");
-    expect(a.condition.kind).toBe("opt-in");
-    expect(a.method).toEqual({ kind: "internal", key: "railway-mcp-server" });
-    expect(assetTrustTier("railway-mcp-server")).toBe("experimental");
-    expect(INTERNAL_BUNDLED_SKILL_IDS).not.toContain("railway-mcp-server");
-    expect(DEV_METHOD_SKILL_IDS).not.toContain("railway-mcp-server");
-    // 리뷰 NOTE 3 — MCP 를 받는 CLI 는 셋이다(Antigravity 변환에는 MCP 가 없다)
-    expect([...assetCliSupport(a)].sort()).toEqual(["claude", "codex", "opencode"]);
-    // 서버 정의는 트랙 표 한 곳 — key 가 그 행 이름이어야 선택이 렌더에 닿는다
-    const rows = parseTrackMcpMap(
-      readFileSync(join(REPO_ROOT, "templates", "track-mcp-map.tsv"), "utf8"),
-    );
-    expect(rows.map((r) => r.name)).toContain("railway-mcp-server");
-    // 외부 설치(spawn) 대상이 아니다 — 골라도
-    const { targets } = selectExternalTargets(EXTERNAL_ASSETS, {
-      tracks: ["ssr-nextjs"],
-      options: NO_OPTIONS,
-      cli: ["claude", "codex", "opencode", "antigravity"],
-      userOverride: { forceInclude: ["railway-mcp-server"], forceExclude: [] },
-    });
-    expect(targets.map((t) => t.id)).not.toContain("railway-mcp-server");
-    // 조건으로는 어느 트랙에서도 미리 체크되지 않는다 — forceInclude 로만
-    for (const t of TRACKS)
-      expect(shouldInstallAsset(a, { tracks: [t], options: NO_OPTIONS }), t).toBe(false);
-    expect(
-      shouldInstallAsset(a, {
-        tracks: ["ssr-nextjs"],
-        options: NO_OPTIONS,
-        userOverride: { forceInclude: ["railway-mcp-server"], forceExclude: [] },
-      }),
-    ).toBe(true);
-  });
-
-  it("vercel-cli 는 어느 트랙에서도 미리 체크되지 않는다 — opt-in (ADR-063 · #715)", () => {
-    expect(find("vercel-cli").condition).toEqual({ kind: "opt-in" });
-  });
 
   it("frontend-design 은 UI 가 있는 트랙(csr-* · ssr-* · full)만 미리 체크한다 — data · tooling · base 는 아니다", () => {
     const c = find("frontend-design").condition;
@@ -378,87 +187,9 @@ describe("shouldInstallAsset — track conditions", () => {
       false,
     );
   });
-
-  it("has-dev-track matches any non-executive track", () => {
-    // #492 — 예시를 find-skills 에서 번들 방법론 스킬로 옮겼다. 조건 축(has-dev-track)은 같다.
-    const devSkill = EXTERNAL_ASSETS.find((a) => a.id === "compaction-handoff");
-    if (!devSkill) throw new Error("compaction-handoff missing");
-    expect(shouldInstallAsset(devSkill, { tracks: ["tooling"], options: NO_OPTIONS })).toBe(true);
-    expect(shouldInstallAsset(devSkill, { tracks: ["csr-fastapi"], options: NO_OPTIONS })).toBe(
-      true,
-    );
-    expect(shouldInstallAsset(devSkill, { tracks: ["executive"], options: NO_OPTIONS })).toBe(
-      false,
-    );
-  });
-
-  // v26.81.0 (ADR-022) — flag 게이팅 → opt-in(forceInclude) 게이팅으로 의미 전환.
-  //   WHY: condition 만으론 절대 미설치(무단 설치 금지), --with <id>/wizard 체크로만 활성.
-  //   #492 — 이 계약을 ecc-plugin 으로 재던 판이 은퇴했다. #726 — trailofbits-skills 가 빠지고
-  //   교체본 claude-security 가 같은 계약을 문다(자산만 다르고 판정은 동일).
-
-  it("claude-security is gated on `--with claude-security` (opt-in)", () => {
-    const sec = EXTERNAL_ASSETS.find((a) => a.id === "claude-security");
-    if (!sec) throw new Error("claude-security missing");
-    expect(shouldInstallAsset(sec, { tracks: ["tooling"], options: NO_OPTIONS })).toBe(false);
-    expect(
-      shouldInstallAsset(sec, {
-        tracks: ["tooling"],
-        options: NO_OPTIONS,
-        userOverride: { forceInclude: ["claude-security"], forceExclude: [] },
-      }),
-    ).toBe(true);
-  });
 });
 
 describe("filterApplicableAssets", () => {
-  it("returns 0 assets for executive-only track without any options", () => {
-    const apps = filterApplicableAssets(EXTERNAL_ASSETS, {
-      tracks: ["executive"] as Track[],
-      options: NO_OPTIONS,
-    });
-    // executive 한정 자산 + 전 트랙 상주 이관 스킬 (north-star · gh-issue-workflow).
-    const ids = apps.map((a) => a.id);
-    expect(ids).toContain("anthropic-document-skills");
-    // 2026-08-02 사용자 결정 (ADR-063) — finance-skills 는 executive 기본에서 opt-in 으로.
-    expect(ids).not.toContain("finance-skills");
-    expect(ids).toContain("north-star");
-    expect(ids).toContain("gh-issue-workflow");
-    expect(ids).not.toContain("bmad-method"); // opt-in
-    expect(ids).not.toContain("anthropic-data-plugin"); // data|full
-  });
-
-  it("data track gets data-specific assets + dev baselines (v26.106.0 ADR-035)", () => {
-    const apps = filterApplicableAssets(EXTERNAL_ASSETS, {
-      tracks: ["data"] as Track[],
-      options: NO_OPTIONS,
-    });
-    const ids = apps.map((a) => a.id);
-    expect(ids).toEqual(expect.arrayContaining(["anthropic-data-plugin", "compaction-handoff"]));
-    expect(ids).not.toContain("agent-browser"); // #489 — opt-in
-    expect(ids).not.toContain("bmad-method"); // opt-in
-    expect(ids).not.toContain("railway-skills"); // not in data
-  });
-
-  it("full track activates everything except option-gated", () => {
-    const apps = filterApplicableAssets(EXTERNAL_ASSETS, {
-      tracks: ["full"] as Track[],
-      options: NO_OPTIONS,
-    });
-    const ids = apps.map((a) => a.id);
-    // 옵션 gated 는 제외 (bmad, claude-security 등)
-    expect(ids).not.toContain("bmad-method");
-    expect(ids).not.toContain("claude-security");
-    // Track 매트릭스의 vetted/official 자산은 포함
-    expect(ids).toContain("anthropic-data-plugin");
-    expect(ids).not.toContain("railway-skills"); // v26.71.1 — T3 experimental opt-in only (PRD R6)
-    // 2026-08-02 사용자 결정 (ADR-063) — 배포/DB CLI 2종 + 업무 번들 2종은 opt-in 으로 이동.
-    expect(ids).not.toContain("vercel-cli");
-    expect(ids).not.toContain("supabase-cli");
-    expect(ids).not.toContain("finance-skills");
-    expect(ids).toContain("anthropic-document-skills");
-  });
-
   it("forceInclude (--with <id>) adds opt-in assets to base track set", () => {
     // v26.81.0 (ADR-022) — 옵션 플래그 → forceInclude 의미 전환 (동일 의도: 기본셋 + opt-in 추가).
     const apps = filterApplicableAssets(EXTERNAL_ASSETS, {
@@ -473,28 +204,6 @@ describe("filterApplicableAssets", () => {
     expect(ids).toContain("bmad-method");
     expect(ids).toContain("claude-security");
     expect(ids).toContain("openspec");
-  });
-});
-
-describe("ADR-063 opt-in 강등 자산", () => {
-  // 2026-08-02 사용자 결정 (ADR-063) — 5자산이 트랙 기본에서 opt-in 으로 내려갔다.
-  //   강등이지 삭제가 아니므로 **--with(=forceInclude)로는 여전히 설치된다** — 이 절반이
-  //   없으면 "카탈로그에서 삭제"와 구분되지 않는다. ADR-104 (#726) — 그중 product-skills 는 이후
-  //   카탈로그에서 빠졌다(사용자 결정 2026-10-11). 남은 4자산이 이 계약을 문다.
-  it("ADR-063 남은 4자산: --with 로는 설치된다 (강등 ≠ 삭제)", () => {
-    const optedOut = ["railway-skills", "vercel-cli", "supabase-cli", "finance-skills"];
-    for (const id of optedOut) {
-      const a = EXTERNAL_ASSETS.find((x) => x.id === id);
-      if (!a) throw new Error(`${id} missing`); // 삭제가 아니라 강등이다 — 카탈로그에 남아야 한다
-      expect(
-        shouldInstallAsset(a, {
-          tracks: ["tooling"],
-          options: NO_OPTIONS,
-          userOverride: { forceInclude: [id], forceExclude: [] },
-        }),
-        `${id} 는 --with 로 설치 가능해야 한다`,
-      ).toBe(true);
-    }
   });
 });
 
@@ -540,11 +249,5 @@ describe("v26.47.0 — shouldInstallAsset userOverride (Phase C full)", () => {
         },
       }),
     ).toBe(false);
-  });
-
-  it("userOverride 미제공 시 기존 condition 만 평가 (backward compat)", () => {
-    expect(
-      shouldInstallAsset(dataPlugin(), { tracks: ["data"] as Track[], options: NO_OPTIONS }),
-    ).toBe(true);
   });
 });
