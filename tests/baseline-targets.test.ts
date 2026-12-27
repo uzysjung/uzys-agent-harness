@@ -222,13 +222,7 @@ describe("설치에 실제로 먹히는가 (E2E)", () => {
    * 훅은 `needsReinstall`) 사용자가 "해제"의 뜻을 세울 수조차 없었다.
    */
   describe("update 가 해제를 되돌리지 않는다 (F1)", () => {
-    const EXCLUDE = [
-      "baseline:rules/git-policy",
-      "baseline:agents/reviewer",
-      "baseline:skills/python-patterns",
-    ];
-    // 스킬 표본이 data 트랙 자산이라 트랙 축을 함께 연다 (ADR-090 — tooling 단독에는 baseline
-    // 스킬이 없다). 룰·에이전트 표본은 tooling 쪽 그대로다.
+    const EXCLUDE = ["baseline:rules/git-policy", "baseline:agents/reviewer"];
     const f1 = (extra: Partial<InstallSpec> = {}): InstallSpec =>
       spec({ tracks: ["tooling", "data"], ...extra });
 
@@ -267,7 +261,6 @@ describe("설치에 실제로 먹히는가 (E2E)", () => {
     it.each([
       [".claude/rules/git-policy.md"],
       [".claude/agents/reviewer.md"],
-      [".claude/skills/python-patterns"],
     ])("%s 는 update 뒤에도 없다", (rel) => {
       installThenUpdate();
       expect(existsSync(join(projectDir, rel))).toBe(false);

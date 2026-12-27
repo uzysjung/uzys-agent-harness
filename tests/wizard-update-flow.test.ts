@@ -25,7 +25,7 @@ import {
   INTERNAL_BUNDLED_SKILL_IDS,
 } from "../src/external-assets.js";
 import { type InstallLog, installLogPath, readInstallLog } from "../src/install-log.js";
-import { MODE_ENTRY_POINT, runInstall } from "../src/installer.js";
+import { runInstall } from "../src/installer.js";
 import { classifyUpdateIntent, runInteractive, type UpdateSelection } from "../src/interactive.js";
 import { recommendedExternalAssets } from "../src/preset-recommend.js";
 import type { InstallTargetId, Prompts } from "../src/prompts.js";
@@ -548,11 +548,6 @@ describe("`install --reinstall` (D9) — 위저드 메뉴의 Reinstall 이 플�
     // 문구는 기존 거절 그대로다(cac 가 다른 플래그와 함께면 빈 --track 을 "undefined" 로 채워
     // "Unknown track" 이 된다 — `install --verbose` 도 같다). 여기서 지키는 것은 거절 자체다.
     expect(err.mock.calls.flat().join("\n")).toMatch(/track/i);
-  });
-
-  it("모든 mode 에 비대화형 진입점이 있다 (위저드 전용 mode 0)", () => {
-    expect(Object.values(MODE_ENTRY_POINT)).not.toContain(null);
-    expect(MODE_ENTRY_POINT.reinstall).toBe("install --reinstall");
   });
 });
 

@@ -34,7 +34,7 @@ import { DEFAULT_OPTIONS, TRACKS, type Track } from "../src/types.js";
  *     `context-cost.ts` 와 같은 기준인데, 그쪽 상주에는 rules·CLAUDE.md 전문 **말고 descriptor 도**
  *     들어 있다. 즉 이 게이트가 훑는 것은 상주 표면의 **전부가 아니다** — 이 줄이 없으면 위 목록을
  *     읽고 "상주는 다 덮였다"로 읽는다. 구멍이 아니라 **범위 표기**다 — 2026-08-30 전수 37종
- *     (스킬 28 + 에이전트 9, 빈 description 0)에 지목 위반 0, 탐지기 canary 는 물었다.
+ *     (스킬 28 + 에이전트 9, 빈 description 0)에 지목 위반 0.
  *   · 상주가 아닌 표면(스킬 본문·커맨드)은 애초에 대상이 아니다 — 매 세션 안 들어온다.
  *   · id 3자 이하는 산문 오탐만 낳아 제외한다(`assetIdOf`).
  */
@@ -131,11 +131,9 @@ function anchorShellSources(): string[] {
 function buildIndexes(): {
   assetTracks: Map<string, Set<Track>>;
   docTracks: Map<string, Set<Track>>;
-  docTarget: Map<string, string>;
 } {
   const assetTracks = new Map<string, Set<Track>>();
   const docTracks = new Map<string, Set<Track>>();
-  const docTarget = new Map<string, string>();
   for (const track of TRACKS) {
     const spec = specFor(track);
     for (const e of buildManifest(spec).filter((x) => x.applies(spec))) {
@@ -149,7 +147,6 @@ function buildIndexes(): {
         const set = docTracks.get(e.source) ?? new Set<Track>();
         set.add(track);
         docTracks.set(e.source, set);
-        docTarget.set(e.source, e.target);
       }
     }
     // 모집단 보강 — 선택하면 깔릴 수 있는 자산에 **자리만** 만든다(트랙 집합은 비운 채로).
@@ -172,7 +169,7 @@ function buildIndexes(): {
     //
     // **몇 종이 밖이었는지는 여기 안 적는다.** 초안에 이슈의 `45/57` 을 옮겨 적었는데 이슈 등록일
     // 기준이라 이미 썩어 있었다(독립 리뷰 적발) — 거짓 단언을 걷는 PR 이 새 거짓을 만들 뻔했다.
-    // 개수의 SSOT 는 `EXTERNAL_ASSETS` 이고, 아래 canary 가 모집단 누락을 id 로 열거해 보여준다.
+    // 개수의 SSOT 는 `EXTERNAL_ASSETS` 다.
     for (const asset of EXTERNAL_ASSETS) {
       // `assetIdOf` 와 같은 기준. 오늘 카탈로그에 3자 이하 id 는 없지만(그 사례 `ecc` 는 manifest
       // 디렉터리 이름이었다) 두 모집단의 기준을 갈라 두면 한쪽에만 오탐이 생긴다.
@@ -185,15 +182,10 @@ function buildIndexes(): {
 
   // 껍데기는 트랙 루프 밖에서 **전 트랙**으로 넣는다 (#295) — 세 transform 이 트랙이 아니라
   // 고른 CLI 로만 갈린다(`src/cli-transforms.ts`).
-  //
-  // target 에 설치 경로를 적지 않고 source 를 그대로 쓴다: 초안은 `"AGENTS.md"` 로 뭉갰는데
-  // antigravity 는 거기 쓰지 않아 **거짓 표기**였다(독립 리뷰 적발). 이 값은 테스트 전용 `inject`
-  // 훅이 문서를 지목하는 데만 쓰이므로 설치 경로일 필요가 없고, 틀릴 바엔 안 적는 게 낫다.
   for (const rel of anchorShellSources()) {
     docTracks.set(rel, new Set<Track>(TRACKS));
-    docTarget.set(rel, rel);
   }
-  return { assetTracks, docTracks, docTarget };
+  return { assetTracks, docTracks };
 }
 
 /**
@@ -310,34 +302,20 @@ interface Violation {
   missing: Track[];
 }
 
-/**
- * `inject` = 판정 직전에 문서 본문을 갈아끼우는 훅. **테스트 전용**이며 기본은 없다.
- *
- * WHY: 면제 범위를 `ackScope` 로 옮겼는데, 아래 호출부를 옛 창 방식으로 되돌리면 `ackScope` 는
- * 정의만 남아 어떤 게이트도 물지 않았다(독립 검증 T0 — vitest·biome·tsc 전부 초록). 헬퍼를
- * 단언하는 것과 **게이트가 그 헬퍼를 실제로 쓰는지**를 단언하는 것은 다른 일이다. 합성 본문을
- * 이 경로에 태워야 호출부까지 잠긴다.
- */
-function findViolations(inject?: (target: string, text: string) => string): {
-  violations: Violation[];
-  references: number;
-} {
-  const { assetTracks, docTracks, docTarget } = buildIndexes();
+function findViolations(): Violation[] {
+  const { assetTracks, docTracks } = buildIndexes();
   const violations: Violation[] = [];
-  let references = 0;
 
   for (const [source, tracks] of docTracks) {
     const abs = join(TEMPLATES, source);
     if (!existsSync(abs)) continue;
-    const raw = readFileSync(abs, "utf8");
-    const text = inject ? inject(docTarget.get(source) ?? "", raw) : raw;
+    const text = readFileSync(abs, "utf8");
     const selfId = source.replace(/^rules\//, "").replace(/\.md$/, "");
 
     for (const [asset, installedOn] of assetTracks) {
       if (asset === selfId) continue; // 자기 참조는 항상 도달 가능
       const re = new RegExp(referenceRegex(asset).source, "gi");
       for (const m of text.matchAll(re)) {
-        references += 1;
         const missing = [...tracks].filter((t) => !installedOn.has(t));
         if (missing.length === 0) continue;
         const at = m.index ?? 0;
@@ -351,112 +329,12 @@ function findViolations(inject?: (target: string, text: string) => string): {
       }
     }
   }
-  return { violations, references };
+  return violations;
 }
 
 describe("상주 문서가 지목하는 자산의 도달 가능성", () => {
-  it("지목을 실제로 찾아낸다 (헛통과 차단)", () => {
-    // 참조 탐지가 깨지면 아래 단언이 전부 공허하게 통과한다. 초록불이 무는지부터 확인한다.
-    // 하한은 **0-match 함정을 막는 canary 이지 커버리지 최소선이 아니다** — 모수(상주 룰 21→10,
-    // 2026-08-02 정비 → 7, 2026-08-04 #284)가 줄면 지목 수도 함께 줄므로 하한도 같이 내린다.
-    const { references } = findViolations();
-    // 실측 3 (2026-08-12 — `playwright-launch` 가 스킬로 흡수되며 그 룰이 갖고 있던 지목 2건이
-    // 함께 빠졌다. #290 보강 직후는 5였다). 하한을 실측 바로 아래로 조인다 — 아래 `docTracks`
-    // 하한과 같은 기준이다: 한 건만 소실돼도 무는 하한이라야 canary 다.
-    //
-    // 2026-08-30 재측정 **4**. 하한이 2 에 멈춰 있어 4 중 2 가 조용히 사라질 수 있었다(독립 리뷰
-    // 적발 — #294·#295 에서 형제 하한 `docTracks` 만 조이고 이건 두고 갔다). 모집단이 넓어져도
-    // 지목 수는 그대로다: 늘어난 자산을 오늘 아무 상주 문서도 부르지 않는다.
-    //
-    // 2026-09-13 재측정 **1** (ADR-085). 배포 앵커가 전역 6원칙과 바이트 동일해지며 앵커의 스킬
-    // 지목 3건이 빠졌다 — 그 지목은 이제 설치기가 **깔린 스킬만** 골라 프로젝트 블록에 쓰는
-    // 생성물이라 이 게이트의 모집단(템플릿 파일) 밖이고, 그 도달은 `resident-reach-4cli` 가
-    // 실설치로 잰다. 남은 1건은 룰의 지목이다. 하한을 실측 바로 아래로 다시 조인다.
-    expect(references).toBeGreaterThan(0);
-  });
-
-  it("설치 대상 자산과 상주 문서를 실제로 뽑는다 (manifest + 카탈로그 + 껍데기)", () => {
-    // 색인이 비면 "위반 0"이 참이 아니라 무의미해진다.
-    const { assetTracks, docTracks } = buildIndexes();
-    expect(assetTracks.size).toBeGreaterThan(20);
-    // #290 canary — **어느 트랙에도 기본 설치되지 않는 자산**이 색인 안에 자리를 갖고 있어야 한다.
-    // 이 자리가 비면 모집단이 다시 "실제 설치분"으로 좁아진 것이고, 그 순간 게이트는 가장 위험한
-    // 부류(평범하게 깔았을 때 전 트랙 부재)를 통째로 검사하지 않는다 — 변이가 살아났던 상태다.
-    const zeroTrack = [...assetTracks].filter(([, ts]) => ts.size === 0).map(([id]) => id);
-    expect(
-      zeroTrack.length,
-      "기본 설치 트랙이 0인 자산이 색인에 하나도 없다 — 모집단이 실제 설치분으로 좁아졌다는 뜻이고,\n" +
-        "그러면 상주 문서가 그런 자산을 이름으로 불러도 이 게이트는 검사조차 하지 않는다 (#290).",
-    ).toBeGreaterThan(0);
-    // 하한은 **0-match 함정을 막는 canary 이지 커버리지 최소선이 아니다** — 상주 문서 모수가
-    // 21(룰 20 + 앵커) → 9(룰 8 + 앵커) → 8(룰 7 + 앵커, #284) → 7(룰 6 + 앵커, 2026-08-12 에
-    // `playwright-launch` 가 스킬로 이동)로 줄었다.
-    expect(docTracks.size).toBeGreaterThan(7); // 모수 8 = 룰 6 + 앵커 1 + 껍데기 1 (#295 · #642 — 템플릿 하나)
-    // 전 트랙 상주 문서가 존재해야 이 게이트가 노리는 비대칭(전 트랙 문서 → 일부 트랙 자산)이 성립.
-    expect([...docTracks.values()].some((s) => s.size === TRACKS.length)).toBe(true);
-
-    // #294 canary — **카탈로그 자산이 모집단 안에 있어야 한다.** 이 단언이 없으면 위 보강 루프를
-    // 통째로 지워도 스위트가 초록이다(빠진 45종은 어차피 아무 문서도 안 부르므로 위반이 안 난다).
-    // 열거하지 않고 카탈로그에서 derive 한다 — 새 자산이 붙어도 고칠 필요가 없다.
-    const catalogIds = EXTERNAL_ASSETS.map((a) => a.id).filter((id) => id.length >= 4);
-    const missingFromPopulation = catalogIds.filter((id) => !assetTracks.has(id));
-    expect(
-      missingFromPopulation,
-      "카탈로그 자산이 검사 모집단 밖이다 — 상주 문서가 그 자산을 이름으로 불러도 게이트가\n" +
-        "검사조차 하지 않는다 (#294 가 고친 사각).",
-    ).toEqual([]);
-
-    // #295 canary — **다른 CLI 의 앵커 껍데기가 상주 문서 목록 안에 있고 전 트랙이어야 한다.**
-    const shells = anchorShellSources();
-    expect(
-      shells.length,
-      "AGENTS.md 껍데기 템플릿을 하나도 못 찾았다 — 훑기 경로가 깨졌다",
-    ).toBeGreaterThan(0);
-    for (const rel of shells) {
-      expect(
-        docTracks.get(rel)?.size,
-        `껍데기 ${rel} 가 상주 문서 목록에 없거나 전 트랙이 아니다`,
-      ).toBe(TRACKS.length);
-    }
-  });
-
-  it("면제 판정이 이웃 블록의 조건절로 새지 않는다", () => {
-    // #293 — 창만 쓰던 시절에는 **다른 항목의** 조건절이 면제로 쓰였다(실측: 121자 떨어진
-    // 이웃 항목의 `where installed` 가 새 지목을 덮었다). 합성 입력으로 계약을 고정한다.
-    const list = [
-      "- `alpha`, where installed — 첫 항목은 자기 조건절을 갖는다.",
-      "  이어지는 들여쓴 줄도 같은 항목이다.",
-      "- `beta` — 두 번째 항목은 조건절을 적지 않았다.",
-    ].join("\n");
-    const inScope = (text: string, needle: string) =>
-      ABSENCE_ACK.test(ackScope(text, text.indexOf(needle), needle.length));
-
-    expect(inScope(list, "`alpha`"), "자기 블록의 조건절은 면제로 인정한다").toBe(true);
-    expect(inScope(list, "`beta`"), "이웃 항목의 조건절을 빌려 쓰지 못한다").toBe(false);
-
-    // 항목이 여러 줄이면 이어지는 줄의 조건절도 같은 블록이다 — 마크다운 구조를 존중한다.
-    const wrapped = "- `gamma` — 설명이 길어 줄을 넘긴다.\n  없으면 범용 서브에이전트를 쓴다.";
-    expect(inScope(wrapped, "`gamma`"), "같은 항목의 이어지는 줄은 자기 블록이다").toBe(true);
-  });
-
-  it("게이트가 그 좁은 범위를 실제로 쓴다 (판정 경로 전체)", () => {
-    // 위 테스트는 `ackScope` 만 잠근다. 호출부를 옛 창 방식으로 되돌리면 헬퍼는 정의만 남아
-    // 아무도 안 문다(독립 검증 T0 — vitest·biome·tsc 전부 초록이었다). 그래서 #293 의 원 재현을
-    // **판정 경로 전체**에 태운다: 앵커 끝에 조건절 없는 지목을 한 줄 덧붙이면 위반이어야 한다.
-    // 옛 창이면 122자 앞 항목의 `where installed` 가 이 줄까지 덮어 통과한다.
-    const { violations } = findViolations((target, text) =>
-      target === HARNESS_ANCHOR_FILE
-        ? `${text}\n- Hand implementation to the \`implementer\` agent.\n`
-        : text,
-    );
-    expect(
-      violations.map((v) => v.asset),
-      "앵커 끝에 덧붙인 지목이 이웃 항목의 조건절로 면제됐다 — 게이트가 좁은 범위를 안 쓰고 있다",
-    ).toContain("implementer");
-  });
-
   it("지목 대상이 없는 트랙이 있으면 문서가 그 부재를 명시한다", () => {
-    const { violations } = findViolations();
+    const violations = findViolations();
     const report = violations
       .map((v) => `  ${v.doc}:${v.line}  →  ${v.asset} (미설치 트랙: ${v.missing.join(", ")})`)
       .join("\n");

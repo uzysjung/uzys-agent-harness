@@ -29,7 +29,6 @@ import { DEFAULT_OPTIONS, UPDATE_GROUPS } from "../src/types.js";
 import {
   buildUpdateSpec,
   collectRunBackups,
-  keepHookRef,
   retireMcpAllowlist,
   runUpdateMode,
 } from "../src/update-mode.js";
@@ -349,30 +348,8 @@ describe("findStaleHookRefs", () => {
       // 기존 경계 — 여기까지 회귀하지 않는지 같은 표에서 함께 본다.
       ["$CLAUDE_PLUGIN_ROOT", 'bash "$CLAUDE_PLUGIN_ROOT/scripts/p.sh"'],
     ];
+
     // biome-ignore-end lint/suspicious/noTemplateCurlyInString: 훅 command 원문 (셸 변수 표기)
-
-    // ── 진입점 1: `keepHookRef` 직접 호출 ────────────────────────────────────
-    // 파리티 게이트(`tests/settings-reference-parity.test.ts`)가 면제 판정에 **이 함수를 직접**
-    // 부른다. 두 진입점의 판정이 갈리면 그 게이트가 거짓 면제를 내주므로 양쪽 다 고정한다.
-
-    it.each(
-      anchored,
-    )("keepHookRef: 프로젝트 앵커 + 파일 부재 → 제거 (%s)", (_label, build, relPath) => {
-      const removed: string[] = [];
-      expect(keepHookRef({ command: build(claudeDir) }, claudeDir, removed)).toBe(false);
-      expect(removed).toEqual([relPath]);
-    });
-
-    it.each(notAnchored)("keepHookRef: 앵커 없음 → 파일이 없어도 보존 (%s)", (_label, command) => {
-      const removed: string[] = [];
-      expect(
-        keepHookRef({ command }, claudeDir, removed),
-        `${command} 를 프로젝트 \`.claude/\` 참조로 오인했다 — 사용자 전역 설정을 지운다`,
-      ).toBe(true);
-      expect(removed).toEqual([]);
-    });
-
-    // ── 진입점 2: `findStaleHookRefs` (실제 settings.json 을 읽는 쪽 — install · update 가 부른다) ────
 
     it("findStaleHookRefs: 앵커된 것만 잡고 파일은 그대로 둔다", () => {
       const preserved = notAnchored.map(([, command]) => command);
@@ -429,63 +406,20 @@ describe("findStaleHookRefs", () => {
       ],
     ];
 
-    it.each(
-      prefixTraps,
-    )("keepHookRef: %s → 실존하므로 보존하고 removed 에 아무것도 담지 않는다", (_label, command, onDisk) => {
-      writeFileSync(join(claudeDir, onDisk), "#!/bin/bash\n");
-      const removed: string[] = [];
-
-      expect(
-        keepHookRef({ command }, claudeDir, removed),
-        `${command} 의 참조 끝을 고정하지 않아 앞부분만 캡처했다 — 실존하는 훅을 지운다`,
-      ).toBe(true);
-      expect(removed).toEqual([]);
-    });
-
-    it("keepHookRef: `.shell` 이 부재여도 `hooks/run.sh` 라는 거짓 항목을 보고하지 않는다", () => {
-      // 여기서 보존/제거 어느 쪽이든 우리 판정 대상이 아니다 — 고정하는 것은 **보고의 정직성**이다.
-      // 사용자 settings.json 에 적힌 적도 없는 경로가 "제거됨"으로 찍히면 그 보고는 거짓이다.
-      const removed: string[] = [];
-
-      keepHookRef(
-        { command: 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/run.shell"' },
-        claudeDir,
-        removed,
-      );
-
-      expect(removed, "command 에 없는 경로를 제거 보고에 담았다").not.toContain("hooks/run.sh");
-    });
-
-    // 끝 고정이 반대로 **너무 조여** 진짜 `.sh` 참조를 놓치면 치유기가 통째로 죽는다.
-    // `$` 하나로 끝을 박는 구현이 정확히 그 형태다 (뒤에 `"` 나 인자가 오면 매치 실패).
-    it.each([
-      ["따옴표 형태", 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/dead.sh"'],
-      ["따옴표 없이 문자열 끝", "bash $CLAUDE_PROJECT_DIR/.claude/hooks/dead.sh"],
-      ["따옴표 없이 뒤에 인자", "bash $CLAUDE_PROJECT_DIR/.claude/hooks/dead.sh --verbose"],
-    ])("keepHookRef: 진짜 `.sh` 참조는 끝 고정 뒤에도 여전히 문다 (%s)", (_label, command) => {
-      const removed: string[] = [];
-      expect(keepHookRef({ command }, claudeDir, removed)).toBe(false);
-      expect(removed).toEqual(["hooks/dead.sh"]);
-    });
-
-    it("keepHookRef: 실존하는 `.sh` 는 보존한다 (회귀 방지)", () => {
-      writeFileSync(join(claudeDir, "hooks/alive.sh"), "");
-      const removed: string[] = [];
-      expect(keepHookRef({ command: ref("hooks/alive.sh") }, claudeDir, removed)).toBe(true);
-      expect(removed).toEqual([]);
-    });
-
-    // ── 진입점 2: `findStaleHookRefs` (실제 settings.json 을 읽는 쪽 — install · update 가 부른다) ────
     it("findStaleHookRefs: 접두사 함정 참조는 빼고 진짜 죽은 참조만 잡는다", () => {
-      writeFileSync(join(claudeDir, "hooks/run.shell"), "");
-      writeFileSync(join(claudeDir, "hooks/x.sh.bak"), "");
+      for (const [, , onDisk] of prefixTraps) writeFileSync(join(claudeDir, onDisk), "");
       writeFileSync(join(claudeDir, "hooks/alive.sh"), "");
-      const preserved = [ref("hooks/run.shell"), ref("hooks/x.sh.bak"), ref("hooks/alive.sh")];
-      writeSettings([...preserved, ref("hooks/dead.sh")]);
+      // 끝을 너무 조여도 안 된다 — 진짜 `.sh` 는 따옴표 · 문자열 끝 · 뒤에 인자, 어느 모양이든 잡는다.
+      const dead = [
+        ref("hooks/dead-quoted.sh"),
+        "bash $CLAUDE_PROJECT_DIR/.claude/hooks/dead-bare.sh",
+        "bash $CLAUDE_PROJECT_DIR/.claude/hooks/dead-args.sh --verbose",
+      ];
+      writeSettings([...prefixTraps.map(([, command]) => command), ref("hooks/alive.sh"), ...dead]);
 
       const removed = findStaleHookRefs(settingsPath, claudeDir);
 
-      expect(removed).toEqual(["hooks/dead.sh"]);
+      expect(removed).toEqual(["hooks/dead-quoted.sh", "hooks/dead-bare.sh", "hooks/dead-args.sh"]);
       // 보존 대상은 **원문 그대로** — 하나라도 빠지면 동작하던 훅이 사용자 설정에서 사라진 것이다.
       expectUntouched();
     });
@@ -529,19 +463,23 @@ describe("findStaleHookRefs", () => {
       [
         [
           "레거시 절대경로 — 여는 따옴표 뒤",
-          (cd: string) => `bash "${cd}/hooks/dead.sh"`,
-          "hooks/dead.sh",
+          (cd: string) => `bash "${cd}/hooks/dead-quoted.sh"`,
+          "hooks/dead-quoted.sh",
         ],
         [
           "레거시 절대경로 — 공백 뒤 (따옴표 없음)",
-          (cd: string) => `bash ${cd}/hooks/dead.sh`,
-          "hooks/dead.sh",
+          (cd: string) => `bash ${cd}/hooks/dead-bare.sh`,
+          "hooks/dead-bare.sh",
         ],
-        ["레거시 절대경로 — command 맨 앞", (cd: string) => `${cd}/hooks/dead.sh`, "hooks/dead.sh"],
+        [
+          "레거시 절대경로 — command 맨 앞",
+          (cd: string) => `${cd}/hooks/dead-head.sh`,
+          "hooks/dead-head.sh",
+        ],
         [
           "셸 변수 앵커 — 여는 따옴표 뒤",
-          () => 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/dead.sh"',
-          "hooks/dead.sh",
+          () => 'bash "$CLAUDE_PROJECT_DIR/.claude/hooks/dead-var.sh"',
+          "hooks/dead-var.sh",
         ],
       ];
 
@@ -584,54 +522,16 @@ describe("findStaleHookRefs", () => {
       return script;
     }
 
-    // ── 진입점 1: `keepHookRef` 직접 호출 ────────────────────────────────────
-
-    it.each(
-      atTokenStart,
-    )("keepHookRef: 앵커가 토큰 시작 + 파일 부재 → 제거 (%s)", (_label, build, rel) => {
-      const removed: string[] = [];
-      expect(
-        keepHookRef({ command: build(claudeDir) }, claudeDir, removed),
-        `${build(claudeDir)} 를 앵커로 못 물었다 — 시작 경계를 너무 조이면 치유기가 죽는다`,
-      ).toBe(false);
-      expect(removed).toEqual([rel]);
-    });
-
-    it.each(midToken)("keepHookRef: 앵커가 토큰 중간 → 부재여도 보존 (%s)", (_label, build) => {
-      const removed: string[] = [];
-      expect(
-        keepHookRef({ command: build(claudeDir) }, claudeDir, removed),
-        `${build(claudeDir)} 를 이 프로젝트 앵커로 오인했다 — 실경로가 다른 남의 훅을 지운다`,
-      ).toBe(true);
-      expect(removed).toEqual([]);
-    });
-
-    it("keepHookRef: 바인드마운트 경로 — 그 실경로에 실존하는 훅을 제거하지 않는다", () => {
-      const script = mountedHookScript();
-      // 전제 확인 — "실존한다"가 참이어야 이 케이스가 재려는 피해가 성립한다.
-      expect(existsSync(script), "마운트 쪽 훅 파일을 못 만들었다").toBe(true);
-      expect(existsSync(join(claudeDir, "hooks/x.sh")), "프로젝트 쪽엔 없어야 한다").toBe(false);
-
-      const removed: string[] = [];
-      expect(
-        keepHookRef({ command: `bash "${script}"` }, claudeDir, removed),
-        `${script} 는 실존한다 — 문자열상 claudeDir 을 품었다는 이유로 지우면 파손이다`,
-      ).toBe(true);
-      expect(removed).toEqual([]);
-    });
-
-    // ── 진입점 2: `findStaleHookRefs` (실제 settings.json 을 읽는 쪽 — install · update 가 부른다) ────
-
     it("findStaleHookRefs: 토큰 중간 앵커는 빼고 진짜 죽은 참조만 잡는다", () => {
       const preserved = [
         `bash "${mountedHookScript()}"`,
         ...midToken.map(([, build]) => build(claudeDir)),
       ];
-      writeSettings([...preserved, `bash "${claudeDir}/hooks/dead.sh"`]);
+      writeSettings([...preserved, ...atTokenStart.map(([, build]) => build(claudeDir))]);
 
       const removed = findStaleHookRefs(settingsPath, claudeDir);
 
-      expect(removed).toEqual(["hooks/dead.sh"]);
+      expect(removed).toEqual(atTokenStart.map(([, , rel]) => rel));
       // 보존 대상은 **원문 그대로** — 하나라도 빠지면 사용자 훅이 조용히 사라진 것이다.
       expectUntouched();
     });

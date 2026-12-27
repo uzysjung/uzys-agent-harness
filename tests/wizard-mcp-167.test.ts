@@ -1,7 +1,7 @@
 /**
- * #722 · #711 · #713 (ADR-106) — 위저드 3단계의 MCP 서버 항목.
+ * #722 · #711 · #713 · #751 (ADR-106) — 위저드 3단계의 MCP 서버 항목.
  *
- * - chrome-devtools 는 웹 트랙에서 체크된 채(트랙 표 기본) · 그 밖의 트랙에서 미체크 — 체크하면 `--with chrome-devtools`
+ * - context7 은 모든 트랙 · supabase 는 csr-supabase · full · chrome-devtools 는 웹 트랙에서 체크된 채 시작한다
  * - github-mcp · vercel 은 어느 트랙에서도 미체크 — 체크하면 `--with <id>`
  * - #713 — 트랙 기본으로 체크된 experimental(railway)의 배지가 "opt-in" 이라 말하지 않는다
  */
@@ -17,11 +17,16 @@ const WEB: Track[] = TRACKS.filter(
 );
 
 describe("위저드 3단계 — MCP 서버 항목의 체크 상태", () => {
-  it.each(TRACKS.map((t) => [t]))("%s", (track) => {
-    const initial = initialTargetSelection([track as Track], []);
-    expect(initial.includes("asset:chrome-devtools")).toBe(WEB.includes(track as Track));
-    expect(initial).not.toContain("asset:github-mcp");
-    expect(initial).not.toContain("asset:vercel");
+  it("트랙마다 스택에 맞는 서버만 체크된 채 시작한다", () => {
+    for (const track of TRACKS) {
+      const initial = initialTargetSelection([track], []);
+      const checked = (id: string) => initial.includes(`asset:${id}`);
+      expect(checked("context7"), track).toBe(true);
+      expect(checked("supabase"), track).toBe(track === "csr-supabase" || track === "full");
+      expect(checked("chrome-devtools"), track).toBe(WEB.includes(track));
+      expect(checked("github-mcp"), track).toBe(false);
+      expect(checked("vercel"), track).toBe(false);
+    }
   });
 
   it("tooling 에서 chrome-devtools · github-mcp · vercel 을 체크하면 --with 로 낸다", () => {

@@ -1,7 +1,7 @@
 /**
  * #751 — 남은 기본 MCP 서버 둘(context7 · supabase)도 위저드 3단계의 한 줄이다.
  *
- * - context7 은 모든 트랙에서 · supabase 는 csr-supabase · full 에서 체크된 채 시작한다(기본값 그대로 — 보이게만 한다)
+ * - 어느 트랙에서 체크된 채 시작하는지는 `wizard-mcp-167` 이 다른 서버와 함께 본다
  * - 이미 깔린 설치본의 update 3단계에서 둘 다 체크 · `● installed` 로 보인다(기록된 `.mcp.json` 몫)
  * - 체크를 풀면 `--without <id>` 와 같은 결과다 — 하네스 몫만 `.mcp.json` · Codex · OpenCode 에서 빠지고 설치자 서버는 남는다
  * - 새 설치 결과가 바뀌지 않는 것은 `installer-*` · `cli-mcp-source` 스위트가 서버 집합 · 값으로 잰다
@@ -25,27 +25,14 @@ import {
 import { buildPageGroups, type InstallTargetId, type Prompts } from "../src/prompts.js";
 import { excludedIds } from "../src/recorded.js";
 import type { DetectedInstall } from "../src/state.js";
-import {
-  type CliBase,
-  type CliTargets,
-  DEFAULT_OPTIONS,
-  TRACKS,
-  type Track,
-} from "../src/types.js";
+import { type CliBase, type CliTargets, DEFAULT_OPTIONS, type Track } from "../src/types.js";
 
 const HARNESS_ROOT = resolve(__dirname, "..");
 const SERVERS = ["context7", "supabase"] as const;
-const SUPABASE_DEFAULT: Track[] = ["csr-supabase", "full"];
 const CLIS: CliBase[] = ["claude", "codex", "opencode"];
 const TRACK: Track = "csr-supabase";
 
 describe("#751 — 3단계 체크 상태는 트랙 기본값 그대로다", () => {
-  it.each(TRACKS.map((t) => [t]))("%s", (track) => {
-    const initial = initialTargetSelection([track as Track], []);
-    expect(initial).toContain("asset:context7");
-    expect(initial.includes("asset:supabase")).toBe(SUPABASE_DEFAULT.includes(track as Track));
-  });
-
   it("tooling 에서 supabase 를 체크하면 --with supabase · csr-supabase 에서 둘을 풀면 --without 둘", () => {
     const on = initialTargetSelection(["tooling"], [])
       .filter((t) => t.startsWith("asset:"))

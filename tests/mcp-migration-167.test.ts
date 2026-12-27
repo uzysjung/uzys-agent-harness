@@ -16,7 +16,15 @@
  *   F · N9 기록된 빼기(자산 id · 키 id)는 세 자리 모두에서 지킨다
  */
 
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -471,23 +479,27 @@ describe("새 설치 — 요약 NEXT 의 원격 서버 첫 사용 안내", () =>
   });
 });
 
-describe("새 설치 — 트랙별 기본 MCP", () => {
-  const WEB = TRACKS.filter((t) => t.startsWith("csr-") || t.startsWith("ssr-") || t === "full");
-  it.each(TRACKS.map((t) => [t]))("%s", (track) => {
+describe("새 설치 — 기본 MCP (트랙마다 무엇이 기본인가는 wizard-mcp-167 이 본다)", () => {
+  it("웹 트랙은 chrome-devtools · railway 를 새 값으로 받고 · 비웹 트랙은 둘 다 안 받는다", () => {
     runInstall({
       runExternal: null,
       harnessRoot: REPO_ROOT,
       projectDir,
-      spec: spec([track as Track], ["claude"]),
+      spec: spec(["csr-supabase"], ["claude"]),
     });
-    const servers = existsSync(join(projectDir, ".mcp.json")) ? mcpJson() : {};
-    expect(servers.github).toBeUndefined();
-    expect(servers["github-mcp"]).toBeUndefined();
-    expect(servers.vercel).toBeUndefined();
-    if (WEB.includes(track as Track)) expect(servers["chrome-devtools"]).toEqual(CHROME_NOW);
-    else expect(servers["chrome-devtools"]).toBeUndefined();
-    if (servers["railway-mcp-server"] !== undefined)
-      expect(servers["railway-mcp-server"]).toEqual(RAILWAY_NOW);
+    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
+    expect(mcpJson()["railway-mcp-server"]).toEqual(RAILWAY_NOW);
+    for (const id of ["github", "github-mcp", "vercel"]) expect(mcpJson()[id]).toBeUndefined();
+
+    rmSync(projectDir, { recursive: true, force: true });
+    mkdirSync(projectDir);
+    runInstall({
+      runExternal: null,
+      harnessRoot: REPO_ROOT,
+      projectDir,
+      spec: spec(["tooling"], ["claude"]),
+    });
+    expect(Object.keys(mcpJson())).toEqual(["context7"]);
   });
 });
 

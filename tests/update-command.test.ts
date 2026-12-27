@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCli } from "../src/cli.js";
 import { updateAction } from "../src/commands/update.js";
-import { MODE_ENTRY_POINT } from "../src/installer.js";
 import type { DetectedInstall } from "../src/state.js";
 import type { InstallSpec } from "../src/types.js";
 import { buildUpdateSpec } from "../src/update-mode.js";
@@ -174,50 +173,6 @@ describe("update spec 단일 출처", () => {
   });
 });
 
-describe("mode ↔ 비대화형 진입점 대응 (계열 비대칭 가드)", () => {
-  /**
-   * `MODE_ENTRY_POINT` 는 `Record<InstallMode, ...>` 라 mode 추가 시 컴파일이 막는다.
-   * 여기서는 **선언한 명령이 실제로 등록돼 있는지** 본다 — 이름만 적어두고 명령이 없으면
-   * 표가 거짓이 되고, 거짓인 표는 없느니만 못하다.
-   */
-  const registered = new Set(
-    buildCli()
-      .commands.map((cmd) => cmd.name)
-      .filter((n) => n.length > 0),
-  );
-
-  it("진입점으로 선언된 명령은 전부 실제 등록돼 있다", () => {
-    // #533 — 진입점이 `install --reinstall` 처럼 **명령 + 플래그**일 수 있다. 명령 이름과 그 명령의
-    // 플래그를 따로 본다 — 이름만 보면 없는 플래그를 적어 둔 표가 통과한다.
-    const cli = buildCli();
-    for (const [mode, entry] of Object.entries(MODE_ENTRY_POINT)) {
-      if (entry === null) continue;
-      const [command = "", ...flags] = entry.split(" ");
-      expect(registered, `mode '${mode}' → '${command}' 명령 미등록`).toContain(command);
-      const declared = cli.commands.find((c) => c.name === command)?.options.map((o) => o.rawName);
-      for (const flag of flags) {
-        expect(
-          declared?.some((raw) => raw.split(/[\s,]+/).includes(flag)),
-          `mode '${mode}' → '${command}' 에 ${flag} 미등록`,
-        ).toBe(true);
-      }
-    }
-  });
-
-  it("update 는 위저드 전용이 아니다 — 이 항목이 null 로 돌아가면 회귀다", () => {
-    expect(MODE_ENTRY_POINT.update).toBe("update");
-  });
-
-  it("위저드 전용으로 남은 mode 를 명시적으로 고정한다 (침묵 방지)", () => {
-    const wizardOnly = Object.entries(MODE_ENTRY_POINT)
-      .filter(([, cmd]) => cmd === null)
-      .map(([mode]) => mode);
-    // #533 (D9) — 마지막 위저드 전용이던 reinstall 이 `install --reinstall` 플래그가 됐다(의도된 변경).
-    // mode 가 새로 위저드 전용이 되면 이 단언이 실패한다 — 그때 의도적 변경임을 명시하게 만든다.
-    expect(wizardOnly).toEqual([]);
-  });
-});
-
 describe("명령 계열 표면 대칭", () => {
   const cli = buildCli();
   const named = cli.commands.filter((cmd) => cmd.name.length > 0);
@@ -229,10 +184,6 @@ describe("명령 계열 표면 대칭", () => {
       const flags = cmd.options.map((o) => o.name);
       expect(flags, `'${cmd.name}' 에 --project-dir 없음`).toContain("projectDir");
     }
-  });
-
-  it("update 가 명령 목록에 있다", () => {
-    expect(named.map((c) => c.name)).toContain("update");
   });
 });
 

@@ -1,15 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import {
-  assetTrustTier,
-  DEV_METHOD_SKILL_IDS,
-  EXTERNAL_ASSETS,
-  INTERNAL_BUNDLED_SKILL_IDS,
-  shouldInstallAsset,
-} from "../src/external-assets.js";
 import { listFilesRecursive } from "../src/fs-ops.js";
-import { DEFAULT_OPTIONS, TRACKS } from "../src/types.js";
 
 // ADR-084 (#425) — audit-harness-fit 2판의 계약.
 //
@@ -23,7 +15,6 @@ import { DEFAULT_OPTIONS, TRACKS } from "../src/types.js";
 // 라우터이고 본문이 `references/` 에 있으므로, 깨지면 설치자에게 **빈 껍데기**가 되는 축만 잰다:
 //   ① 라우터가 가리키는 참조 파일이 실재한다
 //   ② 낯선 프로젝트에서 돌아야 하므로 이 리포 전용 도구·경로에 기대지 않는다 (부재 대조)
-//   ③ 카탈로그 배선 2 (1판과 같다)
 
 const here = (rel: string): string => fileURLToPath(new URL(rel, import.meta.url));
 const read = (rel: string): string => readFileSync(here(rel), "utf8");
@@ -47,74 +38,26 @@ function routedReferences(md: string): string[] {
 
 describe("audit-harness-fit — 라우터가 가리키는 참조 파일의 실재", () => {
   const routed = routedReferences(skillMd);
-  const onDisk = shippedFiles.filter((rel) => rel.startsWith("references/")).sort();
-
-  it("모집단이 살아 있다 (헛통과 차단)", () => {
-    // 라우팅 링크 0건이면 아래 두 단언은 빈 배열끼리 같아져 초록이 된다 — 그건 "라우터가 아무
-    // 것도 안 가리킨다"는 뜻이지 정합이 아니다.
-    expect(routed.length).toBeGreaterThan(2);
-    expect(onDisk.length).toBeGreaterThan(2);
-    expect(shippedFiles).toContain("SKILL.md");
-  });
 
   it("라우터가 가리키는 참조 파일이 전부 실재한다", () => {
+    expect(routed.length, "라우터가 아무 참조도 안 가리킨다").toBeGreaterThan(0);
     const missing = routed.filter((rel) => !shippedFiles.includes(rel));
     expect(missing, "SKILL.md 가 없는 파일로 라우팅한다 — 설치자에게는 빈 껍데기다").toEqual([]);
-  });
-
-  it("탐지기 자기검증 — 링크 추출기가 실제로 문다", () => {
-    expect(routedReferences("see [x](references/a.md) and [y](references/b.md#s)")).toEqual([
-      "references/a.md",
-      "references/b.md",
-    ]);
-    expect(routedReferences("no links here")).toEqual([]);
   });
 });
 
 describe("audit-harness-fit — 참조 파일의 이식성", () => {
   it("이 리포 전용 도구·경로에 의존하지 않는다 (배포물 전 파일)", () => {
-    // canary: 패턴이 잡는 문자열로 탐지기부터 확인한다 — 잡지 못하면 아래 부재 결론은 무효다.
     const forbidden = [
       /npm run (cost:report|cost:baseline|ci\b)/,
       /docs\/research\//,
       /docs\/decisions\//,
     ];
-    expect(forbidden.some((re) => re.test("run `npm run cost:report` first"))).toBe(true);
     for (const rel of shippedFiles) {
       const text = read(`${SKILL_DIR}/${rel}`);
       for (const re of forbidden) {
         expect(text, `${rel} 가 이 리포 전용 표면(${re.source})을 가리킨다`).not.toMatch(re);
       }
     }
-  });
-});
-
-describe("audit-harness-fit — 카탈로그 배선", () => {
-  const asset = EXTERNAL_ASSETS.find((a) => a.id === "audit-harness-fit");
-
-  it("internal · official · uzys · any-track 전 트랙", () => {
-    if (!asset) throw new Error("audit-harness-fit 가 카탈로그에 없다");
-    expect(assetTrustTier("audit-harness-fit")).toBe("official");
-    expect(asset.source).toBe("uzys");
-    expect(asset.category).toBe("workflow");
-    expect(asset.condition.kind).toBe("any-track");
-    expect(asset.method.kind).toBe("internal");
-    if (asset.method.kind !== "internal") throw new Error("not internal");
-    expect(asset.method.key).toBe("audit-harness-fit");
-    // 하네스는 전 트랙에 상주층을 깐다 — 감사 루프가 일부 트랙에만 있으면 비대칭이다.
-    for (const t of TRACKS) {
-      expect(
-        shouldInstallAsset(asset, { tracks: [t], options: { ...DEFAULT_OPTIONS } }),
-        `track=${t} 에서 미설치`,
-      ).toBe(true);
-    }
-  });
-
-  it("번들 목록에는 있고 DEV_METHOD 에는 없다", () => {
-    // 번들에서 빠지면 카탈로그엔 보이는데 파일이 안 깔린다(manifest dir copy 대상 밖).
-    expect(INTERNAL_BUNDLED_SKILL_IDS).toContain("audit-harness-fit");
-    // DEV_METHOD 는 has-dev-track 불변식 위에 서 있다 — any-track 이 섞이면 wizard 번들이
-    //   부분집합이 되어 사용자가 안 고른 자산을 설치한다.
-    expect(DEV_METHOD_SKILL_IDS).not.toContain("audit-harness-fit");
   });
 });

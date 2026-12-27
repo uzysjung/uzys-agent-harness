@@ -113,28 +113,6 @@ import { runUpdateMode, type UpdateModeReport } from "./update-mode.js";
  */
 export type InstallMode = "fresh" | "add" | "update" | "reinstall";
 
-/**
- * 각 mode 를 **비대화형으로 도달하는 CLI 명령** (없으면 null = 위저드 전용).
- *
- * 왜 코드로 두나: `install` 은 플래그로 되는데 `update` 는 위저드로만 되던 상태가 오래
- * 방치됐다. "CI 로 깔 수는 있는데 갱신할 수는 없다"는 수요 문제가 아니라 계열 비대칭이고,
- * 사람이 매번 계열 전체를 기억해서 대조해야 하면 그 규약은 이미 실패한 것이다.
- *
- * `Record<InstallMode, ...>` 라서 **mode 를 추가하면 여기 분류하기 전에는 컴파일이 안 된다.**
- * null 을 고르는 건 허용하지만 그 순간 "위저드 전용"이 명시적 선언이 되고, 아래 테스트가
- * 그 목록을 화면에 내보낸다 — 침묵으로 빠지는 경로가 없다.
- */
-export const MODE_ENTRY_POINT: Record<InstallMode, string | null> = {
-  fresh: "install",
-  // 기존 설치 위에 `install --track <new>` = add. mode 는 헤더 라벨만 다르고 동작은 fresh 와 같다
-  // (backup 없음 · manifest copy 동일) — 별도 명령이 필요 없다.
-  add: "install",
-  update: "update",
-  // #533 (D9) — 위저드 메뉴에서 빠져 플래그가 됐다. #551 PR-3 — 폴더 이동은 없다: install 과 같은 쓰기를
-  // 판정(`judge`)대로 한다. 기록 밖 항목 회수는 설계 §9 PR-9.
-  reinstall: "install --reinstall",
-};
-
 export interface InstallContext {
   /** Path to the harness repo (where `templates/` lives). */
   harnessRoot: string;
