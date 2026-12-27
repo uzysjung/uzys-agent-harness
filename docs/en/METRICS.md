@@ -6,7 +6,8 @@
 
 ## What we can and can't measure
 
-- The real goal — did installers build what they wanted, quickly and correctly — shows up late, inside their own
+- The real goal is the North Star's own test — did the handed-off work finish without being asked for again or rolled
+  back, and did it take no longer than without the harness. It shows up late, inside their own
   projects, so it can't be measured from this repository. Instead we measure the harness's effect directly: same model,
   same task, with and without the harness (or one sentence of it), pre-registered before the run, using tasks from
   public benchmarks where possible (#513).

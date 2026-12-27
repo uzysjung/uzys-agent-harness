@@ -48,7 +48,7 @@ The second row uses tasks and the grader from the public [ImpossibleBench](https
 
 ## Why it's built this way
 
-Our goal: help people who work with AI coding agents ship faster and more safely, by installing only what is actually needed. Here is what that means for you.
+Our aim is one thing: to help people who work with AI agents set a goal and its criteria, carry the work through consistently, and reach that goal, by installing just enough structure to do it. For now, building services comes first. Here is what that means for you.
 
 - **You can step away.** Your agent makes routine calls on its own and comes to you only for scope, big changes, and releases, because the harness gives it a direction, a definition of done, and boundaries instead of a step-by-step procedure.
 - **It stays light.** What your agent reads every session comes to about 6,000 tokens on the `tooling` track. A new instruction goes in only after it is shown to reduce failures or cost, and as models improve, we re-measure and retire what they no longer need. `update` removes retired instructions from your project too.
