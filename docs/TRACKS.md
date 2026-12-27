@@ -22,8 +22,8 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 | `tooling` | Bash + Markdown projects with no app stack (a CLI, a docs repo, this harness itself) |
 | `full` | Every dev track at once |
 | `executive` | Proposals, due diligence, decks, financial models |
-| `project-management` | PM workflow and reviews |
-| `growth-marketing` | Growth and content marketing |
+| `project-management` | PM work. Installs the common rules and skills only; nothing PM-specific yet |
+| `growth-marketing` | Marketing work. Installs the common rules and skills only; add `marketingskills` if you want it |
 
 "Dev tracks" below means the first eleven. The last three are business tracks: they get the common rules and the all-track skills, and no development tooling.
 
