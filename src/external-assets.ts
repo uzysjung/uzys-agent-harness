@@ -265,7 +265,7 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     id: "compaction-handoff",
     tier: "official", // uzys 본 하네스 자체 템플릿
     description:
-      "Compaction handoff — persist durable state + git snapshot + resume anchor before a context /compact so nothing is lost",
+      "Compaction handoff — persist durable state + git snapshot + resume anchor before a context /compact or a move to a new session",
     category: "workflow",
     source: "uzys",
     // #1125 — 이어가기와 초안 검토는 일의 종류를 가리지 않는다. 비개발 트랙에도 깐다.

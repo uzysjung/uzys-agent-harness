@@ -3,7 +3,7 @@ name: compaction-handoff
 description: >-
   Creates a reconstructible checkpoint before manual or automatic context
   compaction or a session handoff. Use for "컴팩션 준비해줘", "핸드오프 준비해줘",
-  or prepare-for-compaction requests. Preserves durable facts and decisions,
+  "새 대화로 넘겨줘", or prepare-for-compaction requests. Preserves durable facts and decisions,
   verifies Git/PR state, and overwrites one bounded resume anchor with one
   next action and a line to paste into /compact or a new session. Repeatable.
 ---
@@ -23,8 +23,12 @@ This protocol is **snapshot-based, not append-based**:
 
 `MEMORY.md` here means the memory your client loads on its own. In Claude Code that is
 `~/.claude/projects/<project>/memory/MEMORY.md`, whose exact path your session instructions name — not a
-`MEMORY.md` in the project root, which nothing loads. If your client has no such memory, keep durable
-facts in the project's instruction file (`AGENTS.md` or equivalent) and skip the `MEMORY.md` steps.
+`MEMORY.md` in the project root, which nothing loads. If one is there from an earlier handoff, move what is
+still true out of it once, then leave the file for the user to delete.
+
+If your client has no memory you may write yourself (Codex generates its own), keep durable facts in the
+project's instruction file (`AGENTS.md` or equivalent), outside any section a tool manages, and hold them to
+the same three questions as memory below.
 
 > Claude Code compacts on its own when the context fills up. This skill defines **how** to
 > checkpoint before that happens — or before you compact by hand.
@@ -244,6 +248,7 @@ mv .handoff/CURRENT.md.tmp .handoff/CURRENT.md
 ### 6. Validate
 
 ```bash
+MEMORY="<path of the MEMORY.md your client loads>"
 wc -l -c "$MEMORY" .handoff/CURRENT.md
 git status --short
 git diff --check
