@@ -1,27 +1,8 @@
 /**
- * Track × CLI 조합 매트릭스 — 전 트랙 × 7 CLI 조합 E2E install (개수는 TRACKS·COMBINATIONS 에서 derive).
+ * CLI 조합 매트릭스 — 고른 CLI 가 읽는 파일만, 고른 만큼 전부 생기는가를 실제 설치로 본다(네 CLI 의 조합 15가지 전부).
  *
- * SPEC: docs/specs/cli-multi-select.md AC5 + AC6 + Major CR.
- *
- * v0.7.0 BREAKING: 5 mode (claude/codex/opencode/both/all) → 7 combination
- *   1. [claude]
- *   2. [codex]
- *   3. [opencode]
- *   4. [claude, codex]      (= 기존 both)
- *   5. [claude, opencode]   (신규 — Codex 제외)
- *   6. [codex, opencode]    (신규 — Claude 제외)
- *   7. [claude, codex, opencode]  (= 기존 all)
- *
- * 검증 항목 (per scenario):
- *   1. runInstall 예외 없음 (exit 0)
- *   2. CLAUDE-uzys-harness.md(루트 앵커) + skeleton 생성 (baseline은 항상)
- *   3. .mcp.json 생성 + Track별 MCP 포함
- *   4. CLI combination별 추가 산출물:
- *      - codex 포함 시: AGENTS.md + .codex/{config.toml, hooks/} + .agents/skills/uzys-*
- *      - opencode 포함 시: AGENTS.md + opencode.json + .opencode/{commands/, plugins/}
- *   5. installedTracks 정합성
- *
- * 실제 spawn은 mock (runExternal=null) — 외부 자산 호출 차단.
+ * 여기서 보는 파일은 트랙과 무관하다 — 트랙마다 무엇이 깔리는지는 `installer-11-track` 이 본다.
+ * 외부 자산 설치는 막는다(runExternal=null).
  */
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,25 +11,19 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { installLogPath } from "../src/install-log.js";
 import { runInstall } from "../src/installer.js";
 import {
+  CLI_BASES,
   type CliTargets,
   DEFAULT_OPTIONS,
   type InstallSpec,
-  TRACKS,
   type Track,
 } from "../src/types.js";
 
 const HARNESS_ROOT = resolve(__dirname, "..");
 
-/** 7 combinations (2^3 - 1, empty 제외). sorted (claude → codex → opencode 순). */
-const COMBINATIONS: ReadonlyArray<CliTargets> = [
-  ["claude"],
-  ["codex"],
-  ["opencode"],
-  ["claude", "codex"],
-  ["claude", "opencode"],
-  ["codex", "opencode"],
-  ["claude", "codex", "opencode"],
-];
+/** 네 CLI 의 비지 않은 부분집합 전부(2^4 - 1). */
+const COMBINATIONS: ReadonlyArray<CliTargets> = Array.from({ length: 15 }, (_, i) =>
+  CLI_BASES.filter((_cli, bit) => ((i + 1) >> bit) & 1),
+);
 
 function spec(track: Track, cli: CliTargets, projectDir: string): InstallSpec {
   return {
@@ -65,17 +40,20 @@ interface ExpectedArtifacts {
   agentsMd: boolean;
   codexConfig: boolean;
   opencodeJson: boolean;
+  agentsRules: boolean;
 }
 
 function expectedFor(targets: CliTargets): ExpectedArtifacts {
   const hasClaude = targets.includes("claude");
   const hasCodex = targets.includes("codex");
   const hasOpenCode = targets.includes("opencode");
+  const hasAntigravity = targets.includes("antigravity");
   return {
     claudeBaseline: hasClaude,
-    agentsMd: hasCodex || hasOpenCode,
+    agentsMd: hasCodex || hasOpenCode || hasAntigravity,
     codexConfig: hasCodex,
     opencodeJson: hasOpenCode,
+    agentsRules: hasAntigravity,
   };
 }
 
@@ -83,7 +61,7 @@ function comboLabel(targets: CliTargets): string {
   return targets.join("+");
 }
 
-describe("Track × CLI combination matrix — E2E install", () => {
+describe("CLI combination matrix — E2E install", () => {
   let projectDir: string;
 
   beforeEach(() => {
@@ -94,54 +72,54 @@ describe("Track × CLI combination matrix — E2E install", () => {
     rmSync(projectDir, { recursive: true, force: true });
   });
 
-  for (const track of TRACKS) {
-    for (const cli of COMBINATIONS) {
-      it(`track=${track} × cli=${comboLabel(cli)}: install completes + correct artifacts`, () => {
-        const report = runInstall({
-          runExternal: null,
-          harnessRoot: HARNESS_ROOT,
-          projectDir,
-          spec: spec(track, cli, projectDir),
-        });
-
-        // 1. baseline: .claude/ 조건부 (v0.8.0 — claude 포함 시만), .mcp.json 항상
-        const exp = expectedFor(cli);
-        expect(existsSync(join(projectDir, "CLAUDE-uzys-harness.md"))).toBe(exp.claudeBaseline);
-        expect(existsSync(join(projectDir, ".claude/settings.json"))).toBe(exp.claudeBaseline);
-        expect(existsSync(join(projectDir, ".mcp.json"))).toBe(true);
-
-        // 1b. install log 는 모든 CLI 조합에서 생성돼야 한다 — claude 미포함(codex/opencode 단독)
-        //     이어도. 없으면 uninstall 이 "log not found" 로 영구 실패하기 때문. (regression: 버그 1)
-        expect(existsSync(installLogPath(projectDir))).toBe(true);
-        // v26.135.0 (#253) — 로그는 CLI 중립 위치다. `.claude/` 안에 두면 opencode 단독
-        // 설치가 고르지도 않은 CLI 의 디렉터리를 만든다.
-        expect(existsSync(join(projectDir, ".claude/.harness-install.json"))).toBe(false);
-
-        // 2. installed-tracks meta
-        expect(report.installedTracks).toEqual([track]);
-
-        // 3. .mcp.json includes context7 (always)
-        expect(report.mcpServers).toContain("context7");
-
-        // 4. CLI artifacts per combination
-        expect(existsSync(join(projectDir, "AGENTS.md"))).toBe(exp.agentsMd);
-        expect(existsSync(join(projectDir, ".codex/config.toml"))).toBe(exp.codexConfig);
-        expect(existsSync(join(projectDir, "opencode.json"))).toBe(exp.opencodeJson);
-
-        // 5. mode default fresh
-        expect(report.mode).toBe("fresh");
-
-        // 6. external skipped (runExternal=null)
-        expect(report.external).toBeNull();
-
-        // 7. envFiles always present. 2026-08-16 (ADR-072) — `mcpAllowlist` 단언 삭제(필드가
-        //    없어졌다). 남은 필드로 술어를 바꾼다: `.gitignore` 자동 생성물 항목은 트랙과
-        //    무관하게 항상 붙으므로, 빈 객체가 통과하던 `toBeDefined()` 만 남기면 이 줄이
-        //    아무것도 안 무는 상태가 된다.
-        expect(report.envFiles).toBeDefined();
-        expect(report.envFiles.gitignoreNpxSkillsAdded).toBeInstanceOf(Array);
+  const track: Track = "tooling";
+  for (const cli of COMBINATIONS) {
+    it(`cli=${comboLabel(cli)}: install completes + correct artifacts`, () => {
+      const report = runInstall({
+        runExternal: null,
+        harnessRoot: HARNESS_ROOT,
+        projectDir,
+        spec: spec(track, cli, projectDir),
       });
-    }
+
+      // 1. baseline: .claude/ 조건부 (v0.8.0 — claude 포함 시만), .mcp.json 항상
+      const exp = expectedFor(cli);
+      expect(existsSync(join(projectDir, "CLAUDE-uzys-harness.md"))).toBe(exp.claudeBaseline);
+      expect(existsSync(join(projectDir, ".claude/settings.json"))).toBe(exp.claudeBaseline);
+      expect(existsSync(join(projectDir, ".mcp.json"))).toBe(true);
+
+      // 1b. install log 는 모든 CLI 조합에서 생성돼야 한다 — claude 미포함(codex/opencode 단독)
+      //     이어도. 없으면 uninstall 이 "log not found" 로 영구 실패하기 때문. (regression: 버그 1)
+      expect(existsSync(installLogPath(projectDir))).toBe(true);
+      // v26.135.0 (#253) — 로그는 CLI 중립 위치다. `.claude/` 안에 두면 opencode 단독
+      // 설치가 고르지도 않은 CLI 의 디렉터리를 만든다.
+      expect(existsSync(join(projectDir, ".claude/.harness-install.json"))).toBe(false);
+
+      // 2. installed-tracks meta
+      expect(report.installedTracks).toEqual([track]);
+
+      // 3. .mcp.json includes context7 (always)
+      expect(report.mcpServers).toContain("context7");
+
+      // 4. CLI artifacts per combination
+      expect(existsSync(join(projectDir, "AGENTS.md"))).toBe(exp.agentsMd);
+      expect(existsSync(join(projectDir, ".codex/config.toml"))).toBe(exp.codexConfig);
+      expect(existsSync(join(projectDir, "opencode.json"))).toBe(exp.opencodeJson);
+      expect(existsSync(join(projectDir, ".agents/rules"))).toBe(exp.agentsRules);
+
+      // 5. mode default fresh
+      expect(report.mode).toBe("fresh");
+
+      // 6. external skipped (runExternal=null)
+      expect(report.external).toBeNull();
+
+      // 7. envFiles always present. 2026-08-16 (ADR-072) — `mcpAllowlist` 단언 삭제(필드가
+      //    없어졌다). 남은 필드로 술어를 바꾼다: `.gitignore` 자동 생성물 항목은 트랙과
+      //    무관하게 항상 붙으므로, 빈 객체가 통과하던 `toBeDefined()` 만 남기면 이 줄이
+      //    아무것도 안 무는 상태가 된다.
+      expect(report.envFiles).toBeDefined();
+      expect(report.envFiles.gitignoreNpxSkillsAdded).toBeInstanceOf(Array);
+    });
   }
 });
 

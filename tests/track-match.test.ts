@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { anyTrack, hasDevTrack, hasUiTrack, matchTrack } from "../src/track-match.js";
-import type { Track } from "../src/types.js";
+import { hasDevTrack, hasUiTrack, matchTrack } from "../src/track-match.js";
+import { TRACKS, type Track } from "../src/types.js";
 
 describe("matchTrack", () => {
   it.each([
@@ -15,43 +15,19 @@ describe("matchTrack", () => {
   });
 });
 
-describe("anyTrack", () => {
-  it("returns true when at least one track matches", () => {
-    expect(anyTrack(["data", "csr-fastapi"], "csr-*")).toBe(true);
+// 이 둘이 개발용 · 화면용 자산을 기본으로 까는 트랙을 가른다 — 틀리면 문서 일을 고른 설치자가 개발 스킬을 받는다.
+describe("트랙 분류", () => {
+  it("개발 트랙이 아닌 것은 executive · project-management · growth-marketing 뿐이다", () => {
+    expect(TRACKS.filter((t) => !hasDevTrack([t])).sort()).toEqual([
+      "executive",
+      "growth-marketing",
+      "project-management",
+    ]);
   });
-  it("returns false when none match", () => {
-    expect(anyTrack(["executive"], "csr-*|ssr-*")).toBe(false);
-  });
-});
 
-describe("hasDevTrack", () => {
-  it.each([
-    [["tooling"], true],
-    [["csr-supabase"], true],
-    [["ssr-htmx"], true],
-    [["data"], true],
-    [["full"], true],
-    [["executive"], false],
-    // v0.5.0 — executive-style baselines (regression guard, MEDIUM-2 reviewer feedback).
-    [["project-management"], false],
-    [["growth-marketing"], false],
-  ] as const)("hasDevTrack(%j) = %s", (tracks, expected) => {
-    expect(hasDevTrack(tracks as readonly Track[])).toBe(expected);
-  });
-});
-
-describe("hasUiTrack", () => {
-  it.each([
-    [["tooling"], false],
-    [["data"], false],
-    [["executive"], false],
-    [["csr-supabase"], true],
-    [["ssr-nextjs"], true],
-    [["full"], true],
-    // v0.5.0 — non-UI executive-style tracks.
-    [["project-management"], false],
-    [["growth-marketing"], false],
-  ] as const)("hasUiTrack(%j) = %s", (tracks, expected) => {
-    expect(hasUiTrack(tracks as readonly Track[])).toBe(expected);
+  it("화면이 있는 트랙은 csr-* · ssr-* · full 이다", () => {
+    expect(TRACKS.filter((t) => hasUiTrack([t]))).toEqual(
+      TRACKS.filter((t) => /^(csr|ssr)-/.test(t) || t === "full"),
+    );
   });
 });

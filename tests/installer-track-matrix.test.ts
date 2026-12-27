@@ -49,61 +49,6 @@ function runForTrack(
 }
 
 describe("Track matrix — assets called per track", () => {
-  it("csr-fastapi: dev baseline + UI(react+shadcn) — taste 가이드는 opt-in (v26.106.0 ADR-035)", () => {
-    const { ids } = runForTrack(["csr-fastapi"]);
-    // v0.6.3 — railway-plugin entry 제거. v26.71.1 — railway-skills(T3) opt-in only → default 제외.
-    expect(ids).not.toContain("railway-skills");
-    expect(ids).not.toContain("railway-plugin");
-    expect(ids).not.toContain("bmad-method"); // opt-in
-    // csr-* matches CSR_SSR_NEXTJS_FULL set → react/shadcn applies
-    expect(ids).toContain("react-best-practices");
-    expect(ids).toContain("shadcn-ui");
-    // v26.106.0 (ADR-035 승인 D + 사용자 결정) — taste 가이드 2종 opt-in 강등 (frontend-design 이 기본).
-    expect(ids).not.toContain("impeccable");
-    expect(ids).not.toContain("web-design-guidelines");
-    expect(ids).not.toContain("vercel-cli"); // csr-supabase only
-    expect(ids).not.toContain("polars-K-Dense"); // data only
-  });
-
-  it("csr-supabase: supabase-skills + UI (배포/DB CLI 2종은 2026-08-02 opt-in 강등)", () => {
-    const { ids } = runForTrack(["csr-supabase"]);
-    expect(ids).toEqual(
-      expect.arrayContaining([
-        "supabase-agent-skills",
-        "postgres-best-practices",
-        "react-best-practices",
-        "shadcn-ui",
-      ]),
-    );
-    // 2026-08-02 사용자 결정 (ADR-063) — vercel-cli·supabase-cli 는 트랙 기본에서 opt-in 으로.
-    //   전역 CLI 설치는 사용자가 고르는 것이지 트랙이 정하는 것이 아니다.
-    expect(ids).not.toContain("vercel-cli");
-    expect(ids).not.toContain("supabase-cli");
-    // v26.106.0 (ADR-035 승인 B·D) — netlify-cli(배포 CLI 중복, dl 10:1 실측) + taste 가이드 2종 opt-in.
-    expect(ids).not.toContain("netlify-cli");
-    expect(ids).not.toContain("web-design-guidelines");
-    expect(ids).not.toContain("impeccable");
-    expect(ids).not.toContain("railway-plugin"); // not in csr-supabase per matrix
-  });
-
-  it("ssr-nextjs: React/Next stack (railway-skills T3 opt-in, taste 가이드 opt-in)", () => {
-    const { ids } = runForTrack(["ssr-nextjs"]);
-    // v26.71.1 — railway-skills (T3 experimental) opt-in only (PRD R6) → default 제외.
-    expect(ids).toEqual(expect.arrayContaining(["react-best-practices", "shadcn-ui"]));
-    // v26.106.0 (ADR-035) — taste 가이드 2종 opt-in 강등.
-    expect(ids).not.toContain("web-design-guidelines");
-    expect(ids).not.toContain("impeccable");
-    expect(ids).not.toContain("railway-skills");
-  });
-
-  // #709 (ADR-101) — 트랙 기본값은 스택이 정한다: UI 가 없는 data · tooling 은 frontend-design 을 받지 않는다.
-  //   #715 — vercel-cli 는 어느 트랙에서도 미리 받지 않는다(ADR-063 그대로). 고르면 들어간다.
-  //   설치를 트랙마다 따로 돌리므로 it 을 나눈다 — 한 it 에 7회를 몰면 커버리지 측정 중 5초 제한을 넘는다.
-  it("#715 — ssr-nextjs 는 vercel-cli 를 미리 받지 않고, 고르면 받는다", () => {
-    expect(runForTrack(["ssr-nextjs"]).ids).not.toContain("vercel-cli");
-    expect(runForTrack(["ssr-nextjs"], {}, ["vercel-cli"]).ids).toContain("vercel-cli");
-  });
-
   it("#709 — data/tooling 은 frontend-design 을 안 받는다 · 고르면 받는다", () => {
     for (const t of ["data", "tooling"] as const)
       expect(runForTrack([t]).ids, `${t} 가 frontend-design 을 받았다`).not.toContain(
@@ -119,38 +64,6 @@ describe("Track matrix — assets called per track", () => {
     expect(full).not.toContain("vercel-cli");
   });
 
-  it("ssr-htmx: 트랙 조건 자산 없음 — dev baseline 만 (v26.106.0 ADR-035, impeccable opt-in)", () => {
-    const { ids } = runForTrack(["ssr-htmx"]);
-    // v26.71.1 — railway-skills(T3) opt-in only → default 제외.
-    expect(ids).not.toContain("railway-skills");
-    // v26.106.0 (ADR-035 사용자 결정) — impeccable opt-in 강등: htmx 트랙 조건 자산은 dev baseline 뿐.
-    expect(ids).not.toContain("impeccable");
-    expect(ids).not.toContain("react-best-practices");
-    expect(ids).toContain("frontend-design"); // has-dev-track baseline 은 유지
-  });
-
-  it("full: all Track-conditional assets active", () => {
-    const { ids } = runForTrack(["full"]);
-    // data + csr-supabase + ui + react + executive + dev baseline
-    // v26.71.1 — railway-skills (T3) opt-in only → default 제외.
-    // 2026-08-02 (ADR-060) — polars/c-level/business-growth 삭제 · uzys 이관 스킬 합류.
-    // 2026-08-02 (ADR-062 복원) — uzys 스킬은 internal 로 복귀해 external 목록에 없다.
-    expect(ids).toEqual(
-      expect.arrayContaining([
-        "supabase-agent-skills",
-        "react-best-practices",
-        "anthropic-document-skills",
-      ]),
-    );
-    expect(ids).not.toContain("addy-agent-skills"); // v26.42.0 — option-gated
-    expect(ids).not.toContain("railway-skills"); // v26.71.1 — T3 opt-in
-    // 2026-08-02 사용자 결정 (ADR-063) — full 은 "전 트랙 합집합"이지 "전 자산"이 아니다.
-    expect(ids).not.toContain("vercel-cli");
-    expect(ids).not.toContain("supabase-cli");
-    expect(ids).not.toContain("finance-skills");
-    expect(ids).not.toContain("impeccable"); // v26.106.0 — ADR-035 opt-in 강등
-  });
-
   // #492 — 이 자리를 지키던 세 판(addy-agent-skills · ecc-plugin · --with-prune)은 자산과
   // 플래그가 함께 은퇴했다. 계약(“opt-in 은 --with 로만 들어온다 · 다른 opt-in 을 끌고 오지
   // 않는다”)은 살아 있는 자산으로 그대로 잰다.
@@ -158,16 +71,6 @@ describe("Track matrix — assets called per track", () => {
     const { ids } = runForTrack(["tooling"], {}, ["bmad-method"]);
     expect(ids).toContain("bmad-method");
     expect(ids).not.toContain("openspec");
-  });
-
-  // #726 (ADR-104) — trailofbits-skills · product-skills 판이 자산과 함께 빠졌다. 교체본이 같은 계약을 잰다.
-  it("--with claude-security adds Claude Security (any track)", () => {
-    const { ids } = runForTrack(["tooling"], {}, ["claude-security"]);
-    expect(ids).toContain("claude-security");
-    const { ids: idsExec } = runForTrack(["executive"], {}, ["claude-security"]);
-    expect(idsExec).toContain("claude-security");
-    const { ids: idsDefault } = runForTrack(["tooling"], {});
-    expect(idsDefault).not.toContain("claude-security");
   });
 });
 

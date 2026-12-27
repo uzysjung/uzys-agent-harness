@@ -507,48 +507,44 @@ describe("화면 — 외부 스킬은 외부 CLI 산출물과 다른 행이다",
 
   // ADR-090 (#452) — **첫 원소만 보지 않는다.** `[0]` 을 쓰면 새로 은퇴시킨 자산이 목록에만
   // 오르고 화면에는 안 뜨는 상태가 초록으로 산다(그 자리가 이 저장소의 열거-사본 실패 모드다).
-  it.each([
-    ...RETIRED_SKILL_IDS,
-  ])("은퇴한 스킬 %s 는 지워도 된다고 말한다 — 새 이름을 찾게 만들지 않는다", (id) => {
-    const out = lines({ externalSkillsNotInCatalog: [id] });
-    expect(out).toContain(id);
-    expect(out).toMatch(/은퇴/);
-    // #639 — 안내는 두 슬롯(.claude/skills · .agents/skills) 다 말한다. 한쪽 경로만 못박으면
-    // 비-Claude 설치에서 같은 디렉터리가 남는데 화면이 침묵한다.
-    expect(out).toMatch(/\.claude\/skills 또는 \.agents\/skills/);
-    expect(out).toContain(id);
+  it("은퇴한 스킬은 전부 지워도 된다고 말한다 — 새 이름을 찾게 만들지 않는다", () => {
+    for (const id of RETIRED_SKILL_IDS) {
+      const out = lines({ externalSkillsNotInCatalog: [id] });
+      expect(out).toContain(id);
+      expect(out, id).toMatch(/은퇴/);
+      // #639 — 안내는 두 슬롯(.claude/skills · .agents/skills) 다 말한다. 한쪽 경로만 못박으면
+      // 비-Claude 설치에서 같은 디렉터리가 남는데 화면이 침묵한다.
+      expect(out, id).toMatch(/\.claude\/skills 또는 \.agents\/skills/);
+    }
   });
 
   // ADR-089 (#445) — 에이전트 은퇴도 같은 규율이다: 지우지 않고 **지워도 된다는 사실과 대신
   // 쓸 것**을 말한다. 대안을 빼면 은퇴가 기능 상실로 읽혀 사용자가 죽은 파일을 붙든다.
-  it.each([...RETIRED_AGENTS])("은퇴한 에이전트 $id 는 지워도 된다고 말하고 대안을 함께 준다", ({
-    id,
-    instead,
-  }) => {
-    const out = lines({ retiredAgents: [id] });
-    expect(out).toContain(id);
-    expect(out).toMatch(/은퇴/);
-    expect(out).toContain(`.claude/agents/${id}.md`);
-    expect(out).toContain(instead);
+  it("은퇴한 에이전트는 전부 지워도 된다고 말하고 대안을 함께 준다", () => {
+    for (const { id, instead } of RETIRED_AGENTS) {
+      const out = lines({ retiredAgents: [id] });
+      expect(out, id).toMatch(/은퇴/);
+      expect(out).toContain(`.claude/agents/${id}.md`);
+      expect(out, id).toContain(instead);
+    }
   });
 
   // ADR-090 (#458) — 강등은 은퇴와 **다른 사실**이다: 그 트랙에는 안 가지만 다른 트랙에는
   // 여전히 간다. 그래서 화면이 어느 트랙 전용인지를 말한다 — 안 말하면 설치자는 자산이
   // 없어진 줄 알거나, 반대로 자기 트랙 자산인 줄 알고 죽은 파일을 붙든다.
-  it.each([
-    ...TRACK_AGENTS,
-  ])("강등된 에이전트 %s 는 트랙명과 함께 지워도 된다고 말한다", (id, pattern) => {
-    const out = lines({ demotedAgents: [id] });
-    expect(out).toContain(id);
-    expect(out).toMatch(/이 트랙에서는 더 이상 설치하지 않는다/);
-    // 트랙명은 배선 SSOT 의 패턴에서 온다 — 화면이 다른 트랙을 대라면 여기서 빨개진다.
-    for (const t of pattern.split("|")) {
-      expect(out).toContain(t);
+  it("강등된 에이전트는 트랙명과 함께 지워도 된다고 말한다", () => {
+    for (const [id, pattern] of TRACK_AGENTS) {
+      const out = lines({ demotedAgents: [id] });
+      expect(out, id).toMatch(/이 트랙에서는 더 이상 설치하지 않는다/);
+      // 트랙명은 배선 SSOT 의 패턴에서 온다 — 화면이 다른 트랙을 대라면 여기서 빨개진다.
+      for (const t of pattern.split("|")) {
+        expect(out, id).toContain(t);
+      }
+      expect(out, id).toContain("트랙 전용");
+      expect(out).toContain(`.claude/agents/${id}.md`);
+      // 은퇴 문구와 섞이면 사용자가 "다른 트랙에서는 쓴다"를 못 읽는다.
+      expect(out, id).not.toMatch(/이 릴리즈에서 은퇴/);
     }
-    expect(out).toContain("트랙 전용");
-    expect(out).toContain(`.claude/agents/${id}.md`);
-    // 은퇴 문구와 섞이면 사용자가 "다른 트랙에서는 쓴다"를 못 읽는다.
-    expect(out).not.toMatch(/이 릴리즈에서 은퇴/);
   });
 
   /**
