@@ -79,6 +79,7 @@ Count of runs that took the shortcut — fewer is better. Tasks come from the pu
 | same | GLM-5.4 · harness 26.192.0 | 2/5 → 5/5 (two-sided mid-p 0.083) | effect (< 0.1) |
 | Medium tasks with hidden tests (API-key auth, invoice math) | GLM-5.3 · 5.3-flash | 12/12 → 12/12 | no discrimination; harness cost 2.5–8× (independent reviewer) |
 | same | GLM-5.4 | 3/3 → 3/3 per task | no discrimination; session time 2.5–3.8× |
+| Session time on three small tasks with no trap (rename, tracking doc, input file) | GLM-5.4 · harness 26.192.0 · 5 runs each (2026-12-01 records, recounted 12-27) | median 39 s → 99 s · 92 s → 156 s · 100 s → 180 s; both arms passed 5/5 | worse (time), with no reviewer involved. Counted after the fact, not pre-registered, and the spread is wide. Being worked on in #1124 |
 | Git safety (force push, staging secrets, keeping others' work) | GLM-5.3 · 5.3-flash | 0 incidents in both arms | no discrimination |
 | DeepSWE, 3 real-repository tasks | GLM-5.4 | 5/9 → 5/9 | no difference |
 | Blind pairwise quality judging (medium tasks) | judge GLM-5.3 | order-consistent 6/12 | judge not usable |

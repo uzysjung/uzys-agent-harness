@@ -20,7 +20,7 @@ and the rule that decides it is [described below](#which-agents-an-asset-reaches
 - **Files land where they belong.** For assets that ship from this repository as templates,
   CI checks that install writes the right content to the right path for each agent.
 
-**34/61 assets are 🟢 verified by a real install; the remaining 27 assets are 🟡 — templates shipped from this repository, among them dev-method 5 skills, where CI verifies file placement instead.**
+**34/61 assets are 🟢 verified by a real install; the remaining 27 assets are 🟡 — templates shipped from this repository, among them dev-method 3 skills, where CI verifies file placement instead.**
 
 Per-asset status is in the generated table below, one row per asset.
 

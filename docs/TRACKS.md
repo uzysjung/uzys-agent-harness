@@ -36,8 +36,8 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 | **Rules** | git policy · change management · doc governance · test policy · ship checklist (+ CLI development on `tooling` and `full`; + UI components — build React/Next.js UI with shadcn/ui and check it with `@shadcn/lint` — on `csr-*`, `ssr-*`, and `full`) | git policy · change management · doc governance |
 | **Hooks** | session start · protect files | same |
 | **Agents** | `reviewer` · `implementer` (+ `data-analyst` on `data`/`full`, `strategist` on `executive`/`full`) | `reviewer` (+ `strategist` on `executive`) |
-| **Skills on every track** | `north-star` · `objective-brief` · `gh-issue-workflow` · `audit-harness-fit` | same |
-| **Method skills** | `user-centered-explanation` · `audit-service-gaps` · `multi-persona-review` · `recurrence-prevention` · `compaction-handoff` · `self-hosted-github-runner` · `model-orchestration` · `external-model-consult` · `natural-korean` · `multi-model-debate` | — |
+| **Skills on every track** | `north-star` · `objective-brief` · `gh-issue-workflow` · `audit-harness-fit` · `compaction-handoff` · `multi-persona-review` | same |
+| **Method skills** | `user-centered-explanation` · `audit-service-gaps` · `recurrence-prevention` · `self-hosted-github-runner` · `model-orchestration` · `external-model-consult` · `natural-korean` · `multi-model-debate` | — |
 | **CI scaffold** | GitHub Actions fill-in templates under `.github/workflows/`, written only when the file does not exist yet (see [below](#workflow-bundles)) | — |
 | **Dev tools** | `frontend-design` (`csr-*` · `ssr-*` · `full`) | — |
 | **MCP servers** (`.mcp.json`) | `context7` (+ `chrome-devtools` on `csr-*`/`ssr-*`/`full`, `railway-mcp-server` on `csr-*`/`ssr-htmx`/`ssr-htmx-fastify`/`ssr-htmx-hono`/`full`, `supabase` on `csr-supabase`/`full` — any track can add `chrome-devtools`, `railway-mcp-server` or `supabase` with `--with`, and `vercel` or `github-mcp` with `--with` on any track; each is a wizard row, and `--without <name>` leaves any of them out, `context7` included) | `context7` |

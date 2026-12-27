@@ -38,6 +38,9 @@ const HARNESS_ROOT = resolve(__dirname, "..");
 const old = (rel: string): string =>
   readFileSync(join(__dirname, "fixtures", "legacy-26.125", rel), "utf8");
 const current = (rel: string): string => readFileSync(join(HARNESS_ROOT, "templates", rel), "utf8");
+/** 그 update(v26.162~v26.170)가 쓴 하네스 판 — 템플릿이 뒤에 바뀌어도 그때의 바이트다. */
+const badUpdate = (rel: string): string =>
+  readFileSync(join(__dirname, "fixtures", "legacy-26.170", rel), "utf8");
 
 const STRATEGIST = ".claude/agents/strategist.md";
 const DATA_ANALYST = ".claude/agents/data-analyst.md";
@@ -105,7 +108,7 @@ function editLog(dir: string, edit: (l: InstallLog) => void): void {
 function oldToolingInstall(dir: string, bad: boolean): void {
   install(["tooling"], dir);
   if (bad) {
-    put(STRATEGIST, current("agents/strategist.md"), dir);
+    put(STRATEGIST, badUpdate("agents/strategist.md"), dir);
     put(BAD_BACKUP, old("agents/strategist.md"), dir);
   } else {
     put(STRATEGIST, old("agents/strategist.md"), dir);
@@ -183,7 +186,7 @@ describe("#807 트랙 밖 옛 하네스 파일의 displaced 기록", () => {
     const text = uninstall({ dryRun: true });
 
     expect(text).not.toContain("put back");
-    expect(read(STRATEGIST)).toBe(current("agents/strategist.md"));
+    expect(read(STRATEGIST)).toBe(badUpdate("agents/strategist.md"));
   });
 
   it("백업이 설치자가 만든 파일(지문과 다른 바이트)이면 그 기록은 설치자 것이다 — 바이트가 남고 화면이 그 자리를 댄다", () => {

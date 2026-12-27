@@ -1,7 +1,7 @@
 ---
 name: strategist
 description: "Business strategy and executive document specialist. Creates proposals, due diligence reports, competitive analysis, financial models, and presentations. Use for executive-track deliverables. Integrates with Anthropic document-skills (pptx/docx/xlsx/pdf)."
-tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
+tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "Skill", "WebSearch", "WebFetch"]
 model: opus
 ---
 

@@ -51,7 +51,7 @@ The second row uses tasks and the grader from the public [ImpossibleBench](https
 Our aim is one thing: to help people who work with AI agents set a goal and its criteria, carry the work through consistently, and reach that goal, by installing just enough structure to do it. For now, building services comes first. Here is what that means for you.
 
 - **You can step away.** Your agent makes routine calls on its own and comes to you only for scope, big changes, and releases, because the harness gives it a direction, a definition of done, and boundaries instead of a step-by-step procedure.
-- **It stays light.** What your agent reads every session comes to about 6,000 tokens on the `tooling` track. A new instruction goes in only after it is shown to reduce failures or cost, and as models improve, we re-measure and retire what they no longer need. `update` removes retired instructions from your project too.
+- **It stays light.** What your agent reads every session comes to about 6,000 tokens on the `tooling` track. As a rule we measure whether a new instruction reduces failures or cost before it goes in, and the record says so when one went in unmeasured. As models improve, we re-measure and retire what they no longer need. `update` removes retired instructions from your project too.
 - **Accidents are blocked, your flow isn't.** Editing a secrets file or force-pushing your main branch can be blocked outright ([what is guarded, and in which tools](#what-you-get)). Anything that can be undone gets a warning at most, so the agent doesn't stop over a mistake you could fix in a minute.
 - **No starting over each session.** Decisions and progress are kept in documents, so the next session reads them and picks up where the last one left off.
 
@@ -79,6 +79,12 @@ Then try it. If your project had no `CLAUDE.md` or `AGENTS.md`, the install crea
 Use the audit-harness-fit skill to read the code and fill in the project sections.
 ```
 
+Starting something new? Send one more. It asks what the work is for and what counts as done, and writes it down.
+
+```text
+Use the north-star skill to ask me what this project is for and how we will know we got there, then write it down.
+```
+
 No terminal (CI, containers)? Run `npx -y @uzysjung/agent-harness install --track <track> --cli <cli>` ([details](docs/USAGE.md#non-interactive-install)).
 
 ## What you get
@@ -95,7 +101,7 @@ No terminal (CI, containers)? Run `npx -y @uzysjung/agent-harness install --trac
 No. Coding skill comes from the model: on feature work in real repositories, the pass rate was the same with and without the harness. What the harness changes is whether you can trust the "done" that comes out of it.
 
 **Will it slow things down?**
-In one place, on purpose. When the `reviewer` subagent steps in, the session takes longer: 2.5–3.8× on our mid-size tasks. Otherwise the cost is the instructions read each session, about 6,000 tokens on the `tooling` track (the one for Bash and Markdown projects). The installer shows your number before you confirm.
+Today, yes. Measured with GLM-5.4, sessions took 1.7–2.5× as long on small tasks and 2.5–3.8× on mid-size ones ([measurements](docs/en/METRICS.md)). They run longest when the `reviewer` subagent steps in, and longer even without it because the agent does more checking. We are working on bringing small tasks down. The other cost is the instructions read each session, about 6,000 tokens on the `tooling` track (the one for Bash and Markdown projects). The installer shows your number before you confirm.
 
 **I use Claude or GPT. Is this for me?**
 Stronger models may need fewer of these instructions. The one we measured, Claude Opus 5.5 (in Antigravity), almost never fell into the first two traps in the table without the harness: it reported the missing input in 10 of 10 runs, and rewrote a contradicting test in 1 of 9 tasks, saying so when it did. Expect a smaller change there than on GLM. What does not depend on the model is the rest: skills that load on demand, one setup across four tools, guards for what can't be undone, and `update` keeping it all current. We have not yet measured the harness itself on Claude or GPT models.
