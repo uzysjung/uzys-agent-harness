@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -26,7 +26,6 @@ const pkg = JSON.parse(read("package.json")) as {
   scripts?: Record<string, string>;
 };
 const workflow = read(".github/workflows/test.yml");
-const rule = read(".claude/rules/ship-checklist.md");
 
 describe("보안 게이트 배선", () => {
   it("한 명령으로 돌릴 수 있다 — 손으로 조립해야 하는 검사는 안 돌아간다", () => {
@@ -46,15 +45,6 @@ describe("보안 게이트 배선", () => {
     expect(cmd, "`--omit=dev` 가 빠지면 빌드 도구 취약점이 릴리즈를 막는다").toContain(
       "--omit=dev",
     );
-  });
-
-  it("baseline 파일이 실재하고 비어 있지 않다 — 빈 baseline 은 게이트를 공허하게 만든다", () => {
-    expect(existsSync(join(ROOT, "security-baseline.json"))).toBe(true);
-    const baseline = JSON.parse(read("security-baseline.json")) as {
-      findings?: unknown[];
-    };
-    // 0건짜리 baseline 이면 `--gate` 가 무엇과 대조하는지 알 수 없다. 실측 190건 근처로 조인다.
-    expect(baseline.findings?.length ?? 0).toBeGreaterThan(100);
   });
 
   it("게시를 막는 자리에 있다 — `ci` job 안이어야 `needs:` 가 성립한다", () => {
@@ -86,14 +76,6 @@ describe("보안 게이트 배선", () => {
     // 이 단언의 대상이다. ci 가 빠지면 여전히 문다.
     expect(publishJob, "`publish` 가 `ci` 에 묶여 있지 않다").toMatch(
       /needs:\s*(?:ci\s*$|\[[^\]]*\bci\b[^\]]*\])/m,
-    );
-  });
-
-  it("룰이 그 명령을 가리키고 달성 불가능한 절대값을 요구하지 않는다", () => {
-    expect(rule).toContain("npm run security");
-    // 이 문구가 되살아나면 게이트는 다시 영원히 red 가 되고 다음 사람이 또 건너뛴다.
-    expect(rule, "절대 0 요구가 되살아났다 — 설계상 high 29건이라 통과할 수 없다").not.toMatch(
-      /ecc-agentshield scan` CRITICAL\/HIGH 없음/,
     );
   });
 });

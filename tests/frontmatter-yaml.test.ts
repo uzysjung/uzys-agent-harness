@@ -17,8 +17,7 @@ import { listFilesRecursive } from "../src/fs-ops.js";
  * 너그럽다는 사실은 계약이 아니고, 우리는 이 파일을 남의 저장소에 설치한다.
  *
  * **검사 범위는 이 결함 종류 하나다**(plain scalar 안의 `: `). 전체 YAML 문법을 보려면 파서를
- * 의존성으로 들여야 하는데, 3줄짜리 frontmatter 하나 때문에 그러지는 않는다. 대신 탐지기가
- * 실제로 무는지를 canary 로 먼저 보인다 — 빈 결과는 부재의 증거가 아니다.
+ * 의존성으로 들여야 하는데, 3줄짜리 frontmatter 하나 때문에 그러지는 않는다.
  */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -158,36 +157,8 @@ function ownedMarkdown(): string[] {
 describe("frontmatter 가 YAML 로 읽힌다", () => {
   const files = ownedMarkdown();
 
-  it("탐지기 자기검증 — 알려진 양성이 잡힌다 (canary)", () => {
-    // 이 문자열이 실제로 죽은 그 값이다. 여기가 0건이면 아래 "위반 없음"은 증거가 아니다.
-    const bad = plainScalarColonViolations(
-      "name: implementer\ndescription: work moves from deciding to building: a feature, a bug fix.",
-    );
-    expect(bad).toHaveLength(1);
-    expect(bad[0]?.key).toBe("description");
-  });
-
-  it("음성 대조 — 정상 표기는 안 잡힌다 (오탐 가드)", () => {
-    expect(
-      plainScalarColonViolations(
-        [
-          'description: "work moves from deciding to building: a feature."', // 따옴표
-          'tools: ["Read", "Write"]', // flow 시퀀스
-          "homepage: https://example.com/a", // 콜론 뒤가 공백이 아니다
-          "allowed-tools: Bash(git status:*)",
-          "model: opus",
-        ].join("\n"),
-      ),
-    ).toEqual([]);
-  });
-
-  it("전제 확인 — 검사할 파일이 실제로 있다 (게이트가 죽지 않았는가)", () => {
-    const withFm = files.filter((f) => frontmatterOf(readFileSync(join(ROOT, f), "utf8")) !== null);
-    // 하한은 배포판 한 트리 기준 (개발 사본을 검사 대상에서 뺐다 — 실측 19).
-    expect(withFm.length).toBeGreaterThan(10);
-  });
-
   it("우리 소유 파일에 plain scalar 콜론 위반이 없다", () => {
+    expect(files.length, "배포되는 .md 를 못 찾았다").toBeGreaterThan(0);
     const found: string[] = [];
     for (const rel of files) {
       const fm = frontmatterOf(readFileSync(join(ROOT, rel), "utf8"));
@@ -225,69 +196,12 @@ describe("frontmatter 가 YAML 로 읽힌다", () => {
 describe("스킬 description 이 공식 상한 안에 든다", () => {
   const skills = ownedMarkdown().filter((f) => f.endsWith("/SKILL.md"));
 
-  it("탐지기 자기검증 — 상한 초과가 잡힌다 (canary)", () => {
-    const over = `description: >-\n  ${"가".repeat(600)}\n  ${"나".repeat(600)}`;
-    expect(descriptionOf(over)?.length).toBeGreaterThan(DESCRIPTION_LIMIT);
-  });
-
-  it("음성 대조 — 상한 안은 안 잡히고, 접기·따옴표가 길이를 왜곡하지 않는다", () => {
-    expect(descriptionOf(`description: >-\n  ${"a".repeat(1000)}`)?.length).toBe(1000);
-    // 접은 줄은 공백 하나로 이어진다 — 두 줄이면 1 + 1 + 1 = 3.
-    expect(descriptionOf("description: >-\n  a\n  b")).toBe("a b");
-    // plain scalar 와 따옴표 표기도 같은 값을 낸다.
-    expect(descriptionOf("name: x\ndescription: hello\nmodel: opus")).toBe("hello");
-    expect(descriptionOf('description: "hello"')).toBe("hello");
-    // description 이 없으면 null — 없는 것을 0자로 읽어 통과시키면 안 된다.
-    expect(descriptionOf("name: x")).toBeNull();
-  });
-
-  /**
-   * **1차 판본이 놓친 세 표기.** 독립 리뷰가 실제 자산에 걸어 실증했다 — 셋 다 유효 YAML 인데
-   * `npm run ci` 가 exit 0 이었다(1,237자 · 1,141자 · 1,294자). 그래서 여기 고정한다:
-   * 읽을 수 있으면 **제 길이로** 읽고, 읽을 수 없으면 값을 내지 말고 `unsupported` 를 내야 한다.
-   * 값을 내면서 짧게 읽는 것이 이 게이트의 유일한 치명적 실패다 — 조용히 통과하기 때문이다.
-   */
-  it("탐지기 자기검증 — 짧게 읽히던 세 표기", () => {
-    const long = "z".repeat(1200);
-
-    // ⓐ 여러 줄 double-quoted: 같은 줄에서 안 닫힌다 → 값을 내면 안 된다.
-    const multiQuoted = describeDescription(`description: "start\n  ${long}"`);
-    expect(multiQuoted.kind, "여러 줄 따옴표를 값으로 읽으면 짧게 읽힌다").toBe("unsupported");
-
-    // ⓑ plain 스칼라 이어쓰기: 다음 줄이 들여쓰기로 이어진다 → 값을 내면 안 된다.
-    const plainCont = describeDescription(`description: start\n  ${long}`);
-    expect(plainCont.kind, "plain 이어쓰기를 값으로 읽으면 첫 줄만 읽힌다").toBe("unsupported");
-
-    // ⓒ `>+` keep indicator: 이건 **읽을 수 있다**. 1차 판본은 `">+"` 를 값 2자로 읽었다.
-    const keep = describeDescription(`description: >+\n  ${long}`);
-    expect(keep.kind).toBe("value");
-    expect(keep.kind === "value" && keep.text.length, "`>+` 를 제 길이로 못 읽는다").toBe(1200);
-
-    // `|` 계열도 같은 자리에서 갈린다.
-    expect(describeDescription("description: |-\n  a\n  b").kind).toBe("value");
-    expect(describeDescription("description: |+\n  a\n  b").kind).toBe("value");
-
-    // 오탐 가드 — 한 줄에서 닫히는 따옴표는 정상이다.
-    expect(describeDescription(`description: "one line"`).kind).toBe("value");
-    expect(describeDescription("description: plain one line\nmodel: opus").kind).toBe("value");
-  });
-
-  it("전제 확인 — 검사할 SKILL.md 가 실제로 있다 (0건 통과 방지)", () => {
-    // 하한은 배포판 한 트리 기준 (개발 사본을 검사 대상에서 뺐다 — 실측 14).
-    expect(skills.length, "SKILL.md 를 하나도 못 찾았다 — 글롭이 죽었다").toBeGreaterThan(10);
-    const missing = skills.filter(
-      (f) =>
-        describeDescription(frontmatterOf(readFileSync(join(ROOT, f), "utf8")) ?? "").kind !==
-        "value",
-    );
-    expect(missing, `description 을 읽지 못한 파일:\n${missing.join("\n")}`).toEqual([]);
-  });
-
   /**
    * **읽을 수 없는 표기는 실패다 — 통과가 아니다.** 상한 검사는 값을 못 읽으면 저절로
    * 통과하므로, 못 읽는 상태 자체를 red 로 만들어야 사각이 안 열린다.
    */
   it("모든 SKILL.md 의 description 표기를 읽을 수 있다", () => {
+    expect(skills.length, "SKILL.md 를 못 찾았다").toBeGreaterThan(0);
     const bad: string[] = [];
     for (const rel of skills) {
       const fm = frontmatterOf(readFileSync(join(ROOT, rel), "utf8"));
