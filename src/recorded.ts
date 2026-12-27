@@ -31,7 +31,6 @@ import { adapterFor } from "./adapters/index.js";
 import { classifyBaselineTarget } from "./baseline-targets.js";
 import { CLI_OWNERSHIP } from "./cli-ownership.js";
 import { resolveBundleRoot } from "./context-cost.js";
-import { BROWSER_PROFILE_IGNORE } from "./env-files.js";
 import { INTERNAL_BUNDLED_SKILL_IDS } from "./external-assets.js";
 import { linksToProjectSharedSkill } from "./foreign-slot.js";
 import { listFilesRecursive } from "./fs-ops.js";
@@ -48,7 +47,7 @@ const ADVISORY_PATHS = [
   ".env.example",
   ".github/workflows/",
   "skills-lock.json",
-  BROWSER_PROFILE_IGNORE,
+  ".browser-profile/", // #1133 — 가리는 파일 둘과 프로필
 ];
 const SKILLS_DIR = ".claude/skills/";
 

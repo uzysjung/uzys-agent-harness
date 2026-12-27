@@ -46,8 +46,8 @@ import { hasLegacyHarnessHook, retiredFeaturesLeftBehind } from "./codex/config-
 import { type DisplacedOutcome, restoreDisplaced, withoutRestored } from "./displaced.js";
 import {
   BROWSER_PROFILE_IGNORE,
-  BROWSER_PROFILE_IGNORE_RECORD,
-  writeBrowserProfileIgnore,
+  browserProfileRecords,
+  writeBrowserProfileIgnores,
 } from "./env-files.js";
 import { type ExcludedStillThere, excludedStillThere } from "./excluded-still-there.js";
 import {
@@ -369,6 +369,8 @@ export interface UpdateModeReport {
    * 늘어난 파일은 사용자가 자기 것으로 오인한다.
    */
   installedNew: string[];
+  /** #1133 — 커밋할 `BROWSER_PROFILE_IGNORE` 를 이번에 만들었다. install 과 같은 줄로 말한다. */
+  browserProfileIgnored?: boolean;
   /**
    * #585 후속 — 트랙이 쌓인 뒤 이번에 이 CLI 자리에 **처음** 깐 기록 트랙의 몫(projectDir 상대 · 그 몫을 가져온 기록 트랙).
    * 릴리즈가 더한 것(`installedNew`)과 원인이 다르다: 그 트랙은 다른 CLI 로만 깔렸고 기록이 트랙을 CLI 마다 나누지 않으므로
@@ -825,7 +827,8 @@ export function runUpdateMode(
   const split = splitTrackFilled(report.installedNew, logAtStart);
   report.installedNew = split.release;
   if (split.filled.length > 0) report.installedForTracks = split.filled;
-  if (sharedWrites.profileIgnored) report.installedNew.push(BROWSER_PROFILE_IGNORE);
+  if (sharedWrites.profileIgnores.includes(BROWSER_PROFILE_IGNORE))
+    report.browserProfileIgnored = true;
   // 되살림 목록이 여기서 완성된다(파일 자산 · Claude 스킬 · 공유 자리 스킬). 인자를 정하는 트랙은
   // 되살릴 것을 정한 그 출처(설치 기록)다 — 화면 머리글의 트랙과 섞지 않는다.
   report.restoredWithout = restoredWithoutArgs(report.restored, installedTracks(projectDir));
@@ -1123,13 +1126,13 @@ function writeUpdateSharedFiles(args: {
   writes: SharedWrite[];
   legacyRestored: string[];
   outside: OutsideLink[];
-  /** #1133 — `.browser-profile/.gitignore` 를 이번에 만들었나. */
-  profileIgnored: boolean;
+  /** #1133 — 이번에 만든, 브라우저 로그인 정보를 git 에서 빼는 파일. */
+  profileIgnores: string[];
 } {
   const { projectDir, harnessRoot, templatesDir, wants } = args;
   const log = readInstallLog(projectDir);
   // 기록 없음: CLI 경로로는 도달 불가 — 진입 판정(#699)이 먼저 거절. 엔진 단위 방어(PR B 와 같은 판단).
-  if (log === null) return { writes: [], legacyRestored: [], outside: [], profileIgnored: false };
+  if (log === null) return { writes: [], legacyRestored: [], outside: [], profileIgnores: [] };
   const excluded = excludedIds(log);
   const writer = createInstallWriter({
     projectDir,
@@ -1157,6 +1160,10 @@ function writeUpdateSharedFiles(args: {
       // 기록이 claude 를 깔린 CLI 로 말한다 = install 이 이 파일을 썼다 — 없으면 만든다(훅 배선이 여기 산다)
     );
   }
+  // #1133 — 옛 판에서 온 설치본은 이 update 가 프로필 자리를 프로젝트 안으로 옮긴다. 옮기기 전에 가린다
+  const profileIgnores = wants("external")
+    ? writeBrowserProfileIgnores(projectDir, args.harnessMcp)
+    : [];
   if (wants("external")) {
     writeMcpShared(
       writer,
@@ -1166,14 +1173,9 @@ function writeUpdateSharedFiles(args: {
       { tracks, names: trackDefaultMcpNames(harnessRoot, tracks) },
     );
   }
-  // #1133 — 옛 판에서 온 설치본은 이 update 가 프로필 자리를 프로젝트 안으로 옮긴다. git 에서 빼는 파일도 함께 간다
-  const profileIgnored =
-    wants("external") &&
-    installedClis(log).some((c) => c !== "antigravity") &&
-    writeBrowserProfileIgnore(projectDir, args.harnessMcp);
   if (wants("rules")) writeGitignoreShared(writer, log);
   const ledger = writer.ledger();
-  if (ledger.portionPaths.length > 0 || ledger.rootFiles.length > 0 || profileIgnored) {
+  if (ledger.portionPaths.length > 0 || ledger.rootFiles.length > 0 || profileIgnores.length > 0) {
     // 판정한 경로의 몫만 갈아 끼운다(install 의 `composeWriterLog` 와 같은 규칙). 만든 파일은 `rootFiles.change = created`
     // — uninstall 이 몫을 걷고 남는 것이 없으면 파일째 지운다(#569). `excluded` 는 바꾸지 않는다(R1)
     const touched = new Set(ledger.portionPaths);
@@ -1183,7 +1185,7 @@ function writeUpdateSharedFiles(args: {
     ];
     const rootFiles = mergeRootFiles(log.rootFiles, [
       ...ledger.rootFiles,
-      ...(profileIgnored ? [BROWSER_PROFILE_IGNORE_RECORD] : []),
+      ...browserProfileRecords(profileIgnores),
     ]);
     const next: InstallLog = { ...log };
     if (portions.length > 0) next.portions = portions;
@@ -1210,7 +1212,7 @@ function writeUpdateSharedFiles(args: {
       ...new Set(ledger.shared.flatMap((w) => [...w.restored, ...w.addedIds])),
     ].filter((id) => dropped.has(id)),
     outside: ledger.outside,
-    profileIgnored,
+    profileIgnores,
   };
 }
 

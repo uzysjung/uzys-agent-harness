@@ -617,15 +617,33 @@ describe("chrome-devtools 의 프로필은 프로젝트마다 따로 두고 로�
     rmSync(join(projectDir, ".browser-profile"), { recursive: true });
     expect(mcpJson()["chrome-devtools"]?.args, "전제").toEqual(OLD_ARGS);
   };
-  /** git 이 커밋하려는 것 — `git add -A` 뒤의 목록. */
-  const staged = (): string[] => {
-    const git = (...a: string[]) =>
-      execFileSync("git", ["-C", projectDir, ...a], { encoding: "utf8" });
-    git("init", "-q");
-    git("add", "-A");
-    return git("diff", "--cached", "--name-only")
+  const gitIn = (dir: string, ...a: string[]): string =>
+    execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", ...a], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  const git = (...a: string[]): string => gitIn(projectDir, ...a);
+  /** 브라우저가 로그인 정보를 쓴 것처럼 프로필을 둔다. */
+  const login = (at = "", root = projectDir): void => {
+    const dir = join(root, at, ".browser-profile/devtools/Default");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "Cookies"), "login");
+  };
+  /** `git add -A` 가 올리는 것 가운데 프로필 폴더의 것 — 커밋되는 한 파일 말고는 없어야 한다. */
+  const staged = (dir = projectDir): string[] => {
+    if (!existsSync(join(dir, ".git"))) gitIn(dir, "init", "-q", "-b", "main");
+    gitIn(dir, "add", "-A");
+    return gitIn(dir, "diff", "--cached", "--name-only")
       .split("\n")
       .filter((f) => f.includes(".browser-profile"));
+  };
+  /** 옛 판을 커밋해 둔 저장소에서 새 브랜치로 옮긴다. */
+  const committed199 = (): void => {
+    installed199();
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-qm", "before");
+    git("switch", "-qc", "chore");
   };
 
   it("26.199 설치본을 update 하면 세 CLI 의 설정이 함께 바뀌고, 다시 로그인해야 한다고 말한다", () => {
@@ -653,45 +671,96 @@ describe("chrome-devtools 의 프로필은 프로젝트마다 따로 두고 로�
     expect(mcpJson()["chrome-devtools"]?.args).toEqual(mine);
   });
 
-  it.each([
-    "install",
-    "update",
-  ])("루트 .gitignore 가 없어도 프로필은 커밋 대상이 아니고 가리는 파일만 커밋된다 (%s)", (how) => {
-    if (how === "install") now();
-    else {
-      installed199();
-      update();
-    }
-    mkdirSync(join(projectDir, ".browser-profile/devtools/Default"), { recursive: true });
-    writeFileSync(join(projectDir, ".browser-profile/devtools/Default/Cookies"), "login");
-    expect(staged()).toEqual([IGNORE]);
-  });
-
-  it("하위 폴더에서 시작해 생긴 프로필도 커밋되지 않는다", () => {
-    writeFileSync(join(projectDir, ".gitignore"), "node_modules/\n");
-    now();
-    for (const dir of ["web", "apps/web"]) {
-      mkdirSync(join(projectDir, dir, ".browser-profile/devtools"), { recursive: true });
-      writeFileSync(join(projectDir, dir, ".browser-profile/devtools/Cookies"), "login");
-    }
-    expect(staged()).toEqual([IGNORE]);
-  });
-
-  it("제거한 뒤에도 로그인 정보는 남고, 여전히 커밋되지 않는다", () => {
-    now();
-    mkdirSync(join(projectDir, ".browser-profile/devtools"), { recursive: true });
-    writeFileSync(join(projectDir, ".browser-profile/devtools/Cookies"), "login");
-    uninstallAction(
-      { projectDir, yes: true },
-      {
-        log: () => {},
-        err: () => {},
-        exit: () => undefined as never,
-        resolveHarnessRoot: () => REPO_ROOT,
+  it.each<[string, () => void]>([
+    ["새 설치 · 루트 .gitignore 없음", () => now()],
+    [
+      "26.199 에서 update",
+      () => {
+        installed199();
+        update();
       },
-    );
-    expect(read(".browser-profile/devtools/Cookies")).toBe("login");
+    ],
+    [
+      "기존 Claude Code 설치에 Antigravity 를 더함",
+      () => {
+        installed199();
+        runInstall({
+          runExternal: null,
+          harnessRoot: REPO_ROOT,
+          projectDir,
+          spec: spec(["csr-fastapi"], ["antigravity"]),
+        });
+      },
+    ],
+  ])("커밋되는 것은 가리는 파일 하나뿐이다 — %s", (_name, setup) => {
+    setup();
+    login();
+    expect(mcpJson()["chrome-devtools"]).toEqual(CHROME_NOW);
     expect(staged()).toEqual([IGNORE]);
+  });
+
+  it.each<[string, string[], boolean]>([
+    ["update 전 브랜치로 돌아간다", ["switch", "-q", "main"], true],
+    ["커밋 전에 stash -u", ["stash", "-q", "-u"], false],
+    ["커밋 전에 clean -fd", ["clean", "-q", "-fd"], false],
+  ])("git 이 가리는 파일을 치워도 로그인 정보는 커밋되지 않는다 — %s", (_name, act, commit) => {
+    committed199();
+    update();
+    if (commit) {
+      git("add", "-A");
+      git("commit", "-qm", "update");
+    }
+    login();
+    git(...act);
+    expect(existsSync(join(projectDir, IGNORE)), "전제 — git 이 치웠다").toBe(false);
+    expect(read(".browser-profile/devtools/Default/Cookies")).toBe("login");
+    expect(staged()).toEqual([]);
+  });
+
+  it("`git commit -am` 으로 새 파일을 빼고 커밋해도 클론한 팀원의 로그인 정보는 커밋되지 않는다", () => {
+    writeFileSync(join(projectDir, ".gitignore"), "node_modules/\n");
+    committed199();
+    update();
+    git("commit", "-qam", "update");
+    const clone = mkdtempSync(join(tmpdir(), "ah-1133-clone-"));
+    roots.push(clone);
+    execFileSync("git", ["clone", "-q", projectDir, clone]);
+    expect(existsSync(join(clone, IGNORE)), "전제 — 새 파일이 빠졌다").toBe(false);
+    login("", clone);
+    expect(staged(clone)).toEqual([]);
+  });
+
+  it("제거한 뒤에도 로그인 정보는 남고 커밋되지 않는다 — 하위 폴더에서 시작해 생긴 것까지", () => {
+    const mine = "node_modules/\n";
+    writeFileSync(join(projectDir, ".gitignore"), mine);
+    now();
+    login();
+    login("apps/web");
+    const out: string[] = [];
+    const remove = (): void => {
+      uninstallAction(
+        { projectDir, yes: true },
+        {
+          log: (l: string) => out.push(l),
+          err: (l: string) => out.push(l),
+          exit: () => undefined as never,
+          resolveHarnessRoot: () => REPO_ROOT,
+        },
+      );
+    };
+    remove();
+    expect(read("apps/web/.browser-profile/devtools/Default/Cookies")).toBe("login");
+    expect(staged()).toEqual([IGNORE]);
+    expect(strip(out.join("\n"))).toContain(
+      "keeps the browser logins in apps/web/.browser-profile out of git",
+    );
+
+    // 하위 폴더에 프로필이 없으면 하네스 줄을 남길 까닭이 없다 — 설치자의 .gitignore 가 바이트 그대로 돌아온다
+    rmSync(join(projectDir, "apps"), { recursive: true });
+    writeFileSync(join(projectDir, ".gitignore"), mine);
+    now();
+    remove();
+    expect(read(".gitignore")).toBe(mine);
   });
 
   it("이미 둔 파일은 덮지 않고, 폴더가 프로젝트 밖으로 가는 링크면 쓰지 않는다", () => {

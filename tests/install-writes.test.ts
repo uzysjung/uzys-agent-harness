@@ -31,7 +31,7 @@ const BACKUP_PATTERNS = [
   ".codex.backup-*/",
   ".opencode.backup-*/",
   "*.backup-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T*",
-  "/*/**/.browser-profile/", // #1133 — 하위 폴더에서 시작해 생긴 브라우저 프로필
+  "**/.browser-profile/*/", // #1133 — 브라우저 프로필(로그인 정보)
 ] as const;
 
 /** ADR-100 — 기록 폴더 안에서 무시하는 런타임 파일 둘. */
