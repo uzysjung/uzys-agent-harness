@@ -5,7 +5,7 @@ description: >-
   compaction or a session handoff. Use for "컴팩션 준비해줘", "핸드오프 준비해줘",
   or prepare-for-compaction requests. Preserves durable facts and decisions,
   verifies Git/PR state, and overwrites one bounded resume anchor with one
-  concrete next action and one line to paste into /compact or a new session. Repeated runs are idempotent.
+  next action and a line to paste into /compact or a new session. Repeatable.
 ---
 
 # Compaction Handoff Protocol

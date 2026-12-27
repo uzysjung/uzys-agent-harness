@@ -1,8 +1,8 @@
 ---
 name: north-star
 description: >-
-  Writes and updates a short product North Star (one sentence, how you know you got there, what it solves, who it serves,
-  priority rules, current strategy, non-goals) and checks work against it: is the direction stated
+  Writes and updates a short product North Star (one sentence, how you know you got there, users,
+  priorities, strategy, non-goals) and checks work against it: is the direction stated
   right, do flows and priorities serve it, are the basics of similar services there. Use at project
   start, when direction, scope or priorities feel off, at flow design, mid-build and completion
   checks, or "북극성", "방향 점검", "앞으로 어떤 방향으로 발전시킬까", "북극성 정렬 로드맵". Metrics and roadmaps on request.
