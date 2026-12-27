@@ -23,7 +23,11 @@ import {
 import type { CodexOptInReport } from "./codex/opt-in.js";
 import type { CodexTransformReport } from "./codex/transform.js";
 import { type DisplacedOutcome, restoreDisplaced, withoutRestored } from "./displaced.js";
-import { writeEnvExample } from "./env-files.js";
+import {
+  BROWSER_PROFILE_IGNORE_RECORD,
+  writeBrowserProfileIgnore,
+  writeEnvExample,
+} from "./env-files.js";
 import { type ExcludedStillThere, excludedStillThere } from "./excluded-still-there.js";
 import { EXTERNAL_ASSETS, isAssetSelected } from "./external-assets.js";
 import {
@@ -223,6 +227,8 @@ export interface BaselineReport {
      * 필드명은 v0.8.0 당시 범위(npx skills)를 그대로 쓴다 — 개명은 표면 3곳을 함께 건드린다.
      */
     gitignoreNpxSkillsAdded: string[];
+    /** #1133 — `.browser-profile/.gitignore` 를 이번에 만들었나(브라우저 로그인 정보를 git 에서 뺀다). */
+    browserProfileIgnoreCreated?: boolean;
   };
   /**
    * v26.108.0 (ADR-037) — CI 스캐폴드 결과. opt-in 미선택 시 null. `.github/workflows/`
@@ -424,6 +430,8 @@ export interface InstallReport {
      * 필드명은 v0.8.0 당시 범위(npx skills)를 그대로 쓴다 — 개명은 표면 3곳을 함께 건드린다.
      */
     gitignoreNpxSkillsAdded: string[];
+    /** #1133 — `.browser-profile/.gitignore` 를 이번에 만들었나(브라우저 로그인 정보를 git 에서 뺀다). */
+    browserProfileIgnoreCreated?: boolean;
   };
 }
 
@@ -727,6 +735,9 @@ function runInstallStages(
 
   stage.envExampleCreated = writeEnvExample(projectDir, spec.tracks);
   const envFiles = writeEnvironmentFiles(writer, stage.envExampleCreated, previousLog);
+  // Antigravity 에는 MCP 서버를 깔지 않는다 — 그 CLI 만 고른 설치에는 프로필도 생기지 않는다
+  if (spec.cli.some((c) => c !== "antigravity"))
+    envFiles.browserProfileIgnoreCreated = writeBrowserProfileIgnore(projectDir, harnessMcp);
   stage.envFiles = envFiles;
   const writerLedger = writer.ledger();
   // 두 쓰기 경로(PR-3 writer · CLI 변환)의 몫은 파일이 겹치지 않는다 — 경로 단위로 합쳐 한 기록으로 쓴다.
@@ -1698,6 +1709,7 @@ function collectRootFiles(
   if (envFiles.envExampleCreated) {
     files.push({ path: ".env.example", change: "created", notes: ["Supabase 토큰 가이드"] });
   }
+  if (envFiles.browserProfileIgnoreCreated === true) files.push(BROWSER_PROFILE_IGNORE_RECORD);
   const gitignoreAdded = [
     ...(envFiles.gitignoreEnvAdded ? [".env"] : []),
     ...envFiles.gitignoreNpxSkillsAdded,

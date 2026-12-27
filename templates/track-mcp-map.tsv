@@ -18,6 +18,6 @@
 context7	*	npx	["-y", "@upstash/context7-mcp@latest"]
 railway-mcp-server	csr-supabase|csr-fastify|csr-fastapi|ssr-htmx|ssr-htmx-fastify|ssr-htmx-hono|full	url	{"url":"https://mcp.railway.com"}
 supabase	csr-supabase|full	url	{"url":"https://mcp.supabase.com/mcp"}
-chrome-devtools	csr-*|ssr-*|full	npx	["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"]
+chrome-devtools	csr-*|ssr-*|full	npx	["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics", "--userDataDir=.browser-profile/devtools"]
 vercel	-	url	{"url":"https://mcp.vercel.com"}
 github-mcp	-	url	{"url":"https://api.githubcopilot.com/mcp/","bearerEnv":"GITHUB_PAT"}

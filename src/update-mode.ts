@@ -44,6 +44,11 @@ import {
 } from "./cli-transforms.js";
 import { hasLegacyHarnessHook, retiredFeaturesLeftBehind } from "./codex/config-toml.js";
 import { type DisplacedOutcome, restoreDisplaced, withoutRestored } from "./displaced.js";
+import {
+  BROWSER_PROFILE_IGNORE,
+  BROWSER_PROFILE_IGNORE_RECORD,
+  writeBrowserProfileIgnore,
+} from "./env-files.js";
 import { type ExcludedStillThere, excludedStillThere } from "./excluded-still-there.js";
 import {
   assetReachesCli,
@@ -820,6 +825,7 @@ export function runUpdateMode(
   const split = splitTrackFilled(report.installedNew, logAtStart);
   report.installedNew = split.release;
   if (split.filled.length > 0) report.installedForTracks = split.filled;
+  if (sharedWrites.profileIgnored) report.installedNew.push(BROWSER_PROFILE_IGNORE);
   // 되살림 목록이 여기서 완성된다(파일 자산 · Claude 스킬 · 공유 자리 스킬). 인자를 정하는 트랙은
   // 되살릴 것을 정한 그 출처(설치 기록)다 — 화면 머리글의 트랙과 섞지 않는다.
   report.restoredWithout = restoredWithoutArgs(report.restored, installedTracks(projectDir));
@@ -1113,11 +1119,17 @@ function writeUpdateSharedFiles(args: {
   harnessMcp: McpJson;
   /** #843 — 1단계 writer 가 이번에 판정해 쓴 하네스 파일(projectDir 상대). */
   harnessWrote: ReadonlySet<string>;
-}): { writes: SharedWrite[]; legacyRestored: string[]; outside: OutsideLink[] } {
+}): {
+  writes: SharedWrite[];
+  legacyRestored: string[];
+  outside: OutsideLink[];
+  /** #1133 — `.browser-profile/.gitignore` 를 이번에 만들었나. */
+  profileIgnored: boolean;
+} {
   const { projectDir, harnessRoot, templatesDir, wants } = args;
   const log = readInstallLog(projectDir);
   // 기록 없음: CLI 경로로는 도달 불가 — 진입 판정(#699)이 먼저 거절. 엔진 단위 방어(PR B 와 같은 판단).
-  if (log === null) return { writes: [], legacyRestored: [], outside: [] };
+  if (log === null) return { writes: [], legacyRestored: [], outside: [], profileIgnored: false };
   const excluded = excludedIds(log);
   const writer = createInstallWriter({
     projectDir,
@@ -1154,9 +1166,14 @@ function writeUpdateSharedFiles(args: {
       { tracks, names: trackDefaultMcpNames(harnessRoot, tracks) },
     );
   }
+  // #1133 — 옛 판에서 온 설치본은 이 update 가 프로필 자리를 프로젝트 안으로 옮긴다. git 에서 빼는 파일도 함께 간다
+  const profileIgnored =
+    wants("external") &&
+    installedClis(log).some((c) => c !== "antigravity") &&
+    writeBrowserProfileIgnore(projectDir, args.harnessMcp);
   if (wants("rules")) writeGitignoreShared(writer, log);
   const ledger = writer.ledger();
-  if (ledger.portionPaths.length > 0 || ledger.rootFiles.length > 0) {
+  if (ledger.portionPaths.length > 0 || ledger.rootFiles.length > 0 || profileIgnored) {
     // 판정한 경로의 몫만 갈아 끼운다(install 의 `composeWriterLog` 와 같은 규칙). 만든 파일은 `rootFiles.change = created`
     // — uninstall 이 몫을 걷고 남는 것이 없으면 파일째 지운다(#569). `excluded` 는 바꾸지 않는다(R1)
     const touched = new Set(ledger.portionPaths);
@@ -1164,7 +1181,10 @@ function writeUpdateSharedFiles(args: {
       ...(log.portions ?? []).filter((p) => !touched.has(p.path)),
       ...ledger.portions,
     ];
-    const rootFiles = mergeRootFiles(log.rootFiles, ledger.rootFiles);
+    const rootFiles = mergeRootFiles(log.rootFiles, [
+      ...ledger.rootFiles,
+      ...(profileIgnored ? [BROWSER_PROFILE_IGNORE_RECORD] : []),
+    ]);
     const next: InstallLog = { ...log };
     if (portions.length > 0) next.portions = portions;
     else delete next.portions;
@@ -1190,6 +1210,7 @@ function writeUpdateSharedFiles(args: {
       ...new Set(ledger.shared.flatMap((w) => [...w.restored, ...w.addedIds])),
     ].filter((id) => dropped.has(id)),
     outside: ledger.outside,
+    profileIgnored,
   };
 }
 

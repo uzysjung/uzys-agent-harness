@@ -34,6 +34,7 @@ import {
   unifiedSection,
 } from "../design.js";
 import type { DisplacedOutcome } from "../displaced.js";
+import { BROWSER_PROFILE_IGNORE } from "../env-files.js";
 import {
   assetCliSupport,
   assetReachesCli,
@@ -1693,6 +1694,16 @@ function renderPhase1Rows(
   //   깔렸다"고 말할 대상 자체가 없다.
   if (baseline.envFiles.envExampleCreated) {
     log(assetRow("success", ".env.example", "Supabase token guide"));
+  }
+  if (baseline.envFiles.browserProfileIgnoreCreated === true) {
+    log(
+      assetRow(
+        "success",
+        BROWSER_PROFILE_IGNORE,
+        "keeps browser logins out of git — commit it",
+        28,
+      ),
+    );
   }
   if (shared === undefined && baseline.envFiles.gitignoreEnvAdded) {
     log(assetRow("success", ".gitignore", "+ .env"));

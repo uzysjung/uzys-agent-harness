@@ -128,7 +128,12 @@ describe("#568 — 패키지 산출물 기준에서 세 CLI 가 같은 MCP 서�
     expect(claude.mcpServers["chrome-devtools"]).toEqual({
       type: "stdio",
       command: "npx",
-      args: ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"],
+      args: [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--no-usage-statistics",
+        "--userDataDir=.browser-profile/devtools",
+      ],
     });
     expect(claude.mcpServers.github).toBeUndefined();
     const opencode = JSON.parse(readFileSync(join(projectDir, "opencode.json"), "utf8")) as {

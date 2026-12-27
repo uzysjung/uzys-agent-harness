@@ -31,6 +31,7 @@ import { adapterFor } from "./adapters/index.js";
 import { classifyBaselineTarget } from "./baseline-targets.js";
 import { CLI_OWNERSHIP } from "./cli-ownership.js";
 import { resolveBundleRoot } from "./context-cost.js";
+import { BROWSER_PROFILE_IGNORE } from "./env-files.js";
 import { INTERNAL_BUNDLED_SKILL_IDS } from "./external-assets.js";
 import { linksToProjectSharedSkill } from "./foreign-slot.js";
 import { listFilesRecursive } from "./fs-ops.js";
@@ -43,7 +44,12 @@ export type { Recorded } from "./judge.js";
 
 const CLAUDE_DIR = ".claude/";
 /** 넘겨준 파일의 자리 — 스캐폴드(결정 5·7 · ADR-037)와 `npx skills` 가 만드는 잠금 파일(설계 §2 행 29). */
-const ADVISORY_PATHS = [".env.example", ".github/workflows/", "skills-lock.json"];
+const ADVISORY_PATHS = [
+  ".env.example",
+  ".github/workflows/",
+  "skills-lock.json",
+  BROWSER_PROFILE_IGNORE,
+];
 const SKILLS_DIR = ".claude/skills/";
 
 /**

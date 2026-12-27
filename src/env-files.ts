@@ -7,14 +7,18 @@
  * 2 종 산출:
  *   1. .env.example  (csr-supabase / full Track) — Supabase 토큰 가이드. 없을 때만 한 번 쓴다.
  *   2. .gitignore 의 하네스 몫 렌더(`gitignoreRender`) — 쓰기는 installer 가 `lines` 어댑터로 한다(#551 PR-3).
+ *   3. .browser-profile/.gitignore (chrome-devtools 서버를 까는 설치) — 로그인 정보를 git 에서 뺀다. 없을 때만 한 번 쓴다.
  *
  * 2026-08-16 (ADR-072) — `.mcp-allowlist` 생성기 제거. 그 파일을 읽던 `mcp-pre-exec.sh` 훅이
  * 목적 부적합으로 빠지면서(루트 `CLAUDE.md` §판정은 목적에서 시작한다) 읽는 쪽이 없어졌다.
  * 생성기만 남기면 아무도 안 보는 파일을 남의 저장소에 계속 만든다.
  */
 
-import { existsSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import type { InstallLogRootFile } from "./install-log.js";
+import type { McpJson } from "./mcp-merge.js";
+import { outsideProjectTarget } from "./outside-project.js";
 import type { Track } from "./types.js";
 
 const ENV_EXAMPLE_BODY = `# .env.example — csr-supabase Track
@@ -81,6 +85,9 @@ const AGENT_ARTIFACT_DIRS = [
   ".codex.backup-*/",
   ".opencode.backup-*/",
   "*.backup-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T*",
+  // #1133 — 하위 폴더에서 CLI 를 시작하면 브라우저 프로필(로그인 정보)이 그 아래에 생긴다. 프로젝트 루트의 것은 폴더 안의
+  // 파일(`BROWSER_PROFILE_IGNORE`)이 가리므로 여기서는 걸지 않는다 — 걸면 그 파일까지 커밋에서 빠진다
+  "/*/**/.browser-profile/",
 ];
 const GITIGNORE_AGENT_ARTIFACT_HEADER =
   "# agent CLI / harness 자동 생성물 (auto-added by agent-harness)";
@@ -99,6 +106,41 @@ export function writeEnvExample(projectDir: string, tracks: ReadonlyArray<Track>
   }
   writeFileSync(path, ENV_EXAMPLE_BODY);
   return true;
+}
+
+/** `chrome-devtools` 서버의 프로필(`--userDataDir=.browser-profile/devtools`)이 사는 폴더를 git 에서 빼는 파일. */
+export const BROWSER_PROFILE_IGNORE = ".browser-profile/.gitignore";
+
+/** #1133 — 설치 기록에 남기는 한 줄. install 과 update 가 같은 것을 적는다. */
+export const BROWSER_PROFILE_IGNORE_RECORD: InstallLogRootFile = {
+  path: BROWSER_PROFILE_IGNORE,
+  change: "created",
+  notes: ["브라우저 로그인 정보를 git 에서 뺀다"],
+};
+
+/**
+ * #1133 — 프로필에는 로그인 정보가 들어간다. 루트 `.gitignore` 의 한 줄로는 모자라다: 그 파일이 없는 프로젝트에는 쓰지 않고,
+ * 스캐폴더가 덮을 수 있고, uninstall 이 걷는다. 그래서 폴더가 스스로 빠지게 하고 **이 파일만 커밋되게** 한다 — `.mcp.json` 과
+ * 함께 클론으로 가서 팀원의 프로필도 지킨다. `.env.example` 처럼 없을 때만 쓰고, 쓴 뒤에는 설치자 것이다.
+ * @returns 이번에 만들었나 — 서버를 깔지 않거나 · 이미 있거나 · 링크 너머가 프로젝트 밖이거나 · 쓸 수 없으면 false
+ */
+export function writeBrowserProfileIgnore(projectDir: string, mcp: McpJson): boolean {
+  if (mcp.mcpServers["chrome-devtools"] === undefined) return false;
+  const path = join(projectDir, BROWSER_PROFILE_IGNORE);
+  if (outsideProjectTarget(projectDir, path) !== null) return false;
+  try {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(
+      path,
+      "# browser profiles hold your logins — keep them out of git\n*\n!.gitignore\n",
+      {
+        flag: "wx",
+      },
+    );
+    return true;
+  } catch {
+    return false; // 이미 있다(EEXIST) · 폴더 자리에 파일이 있다 · 권한 — 설치를 멈출 일이 아니다
+  }
 }
 
 /**

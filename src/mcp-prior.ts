@@ -51,7 +51,17 @@ export const PRIOR_MCP_SERVERS: ReadonlyArray<PriorMcpServer> = [
   {
     name: "chrome-devtools",
     value: { type: "stdio", command: "npx", args: ["-y", "chrome-devtools-mcp@latest"] },
-    updated: "usage statistics off",
+  },
+  {
+    // #1133 — 모든 프로젝트가 홈의 프로필 하나를 함께 써서 두 곳에서 동시에 열면 나중 것이 멈췄다
+    name: "chrome-devtools",
+    value: {
+      type: "stdio",
+      command: "npx",
+      args: ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"],
+    },
+    updated:
+      "now keeps this project's own browser profile in .browser-profile/ — sign in to your sites once more; usage statistics off",
   },
 ];
 
