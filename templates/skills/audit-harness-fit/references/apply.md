@@ -99,7 +99,9 @@ already explicitly authorized on satisfied conditions.
 ## Check the result and stop
 
 Inspect the diff for authorized scope, preserved meaning, unresolved conflicts, and
-unrelated changes. Select document checks for the affected surfaces: links/imports,
+unrelated changes. When an important plan or principle document was shortened or
+rewritten, compare it with the original clause by clause and report what is gone
+and why. Select document checks for the affected surfaces: links/imports,
 frontmatter, package resources, and dependent routing where relevant. Complete
 applicable required checks using actual project commands. Do not weaken a check or
 its acceptance criteria to obtain a pass. Reuse valid results; run optional checks

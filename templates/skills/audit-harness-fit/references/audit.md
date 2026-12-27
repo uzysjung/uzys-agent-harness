@@ -96,8 +96,9 @@ superseded decisions as history instead of competing active commands.
 ## Reconcile principles across sources
 
 Use this procedure when the request names authoritative sources (for example
-rules and user-level guidance) and asks that lower-precedence sources (project
-`CLAUDE.md` / `AGENTS.md`, memory notes, local rules) be brought into line.
+rules, user-level guidance, a confirmed north star, or a skill the user treats as
+principles) and asks that lower-precedence sources (project `CLAUDE.md` /
+`AGENTS.md`, plans, decision records, memory notes, local rules) be brought into line.
 Spot reading finds wrong names and paths but misses principle conflicts; the
 ledger below is what makes the comparison complete.
 
@@ -105,11 +106,17 @@ ledger below is what makes the comparison complete.
    the request, then the client's actual priority), its scope, and its role:
    *reference* (defines the intent) or *subject* (must conform). Memory and
    assistant-written notes are subjects unless the user ranks them otherwise.
+   A skill the user names as principles is a reference: do not edit it. Other
+   skills are not subjects unless the user asks for them. When references
+   disagree, the higher rank governs; report the disagreement and edit neither.
 2. **Statement ledger.** Extract every actionable statement from each subject —
    one row each: statement · source · the situation that triggers it · the
    reference statement governing that situation · verdict (aligned / conflict /
    stale / duplicate / uncovered by any reference / out of scope). Match by the
-   situation and the action it produces, not by wording. Verification scope and
+   situation and the action it produces, not by wording. A subject that leaves
+   optional what the reference only recommends is aligned. Something the reverse
+   pass finds missing is a gap, not a conflict: list it separately. Mark merely
+   redundant text duplicate. Verification scope and
    timing, what is standing-authorized versus explicit-only, review independence,
    and gates described versus actually wired are where wording differs and
    actions collide. A statement without a row is unaudited; report it as not
@@ -122,12 +129,24 @@ ledger below is what makes the comparison complete.
    misses the known case is incomplete; extend it instead of reporting it.
 5. **Act within the delegated authority.** When the request ranks the sources and
    asks for improvement, conflicts and stale facts in subject sources are fixed
-   through the [Apply](apply.md) reference, not returned as questions. Ask only
-   where the change would alter a binding control or where the reference itself
-   is ambiguous; state the assumption and continue with the rest.
+   through the [Apply](apply.md) reference, not returned as questions. Correct or
+   remove the statement that is off; do not add rules to reconcile. In a decision
+   record, keep the original text: mark it superseded and link what replaced it.
+   Ask only where the change would alter a binding control, where the reference
+   itself is ambiguous, or where it would change a decision the user made for the
+   audited project. The record must say the user decided it (for example
+   "confirmed by the user, 2026-09-13"); an accepted status, a date, or an author
+   name alone does not. A general request to fix decisions does not settle such a
+   decision; a request that names it and its new outcome does. If a later user
+   decision for this project already replaced it, it is stale: fix it without
+   asking. When asking, leave the decision and any text that only restates it
+   unchanged, show both sides, and recommend one. State any other assumption and
+   continue with the rest.
 
-Report the precedence table, the ledger (or its per-verdict counts with the
-not-assessed list), and the applied edit for each finding.
+Report first what changes for the user, before and after, in plain words, and
+collect the questions in one place. Then give the precedence table, the ledger
+(or its per-verdict counts with the not-assessed list), and the applied edit for
+each finding.
 
 **After a harness update, or when memory and principles disagree.** The
 references are the installed working principles and rules as they are now; the
@@ -135,7 +154,8 @@ subjects are the agent's memory notes. Read the memory where the client keeps
 it, which may be outside the project: Claude Code keeps per-project notes under
 `~/.claude/projects/<project>/memory/` with a `MEMORY.md` index. A note that
 repeats an older decision the principles have since replaced is *stale*: rewrite
-it to the current decision or delete it, and update its index line. Use one
+it to the current decision or delete it, and update its index line. A note that is
+the only record of a decision the user made for that project follows step 5 instead. Use one
 conflict you can already name as the known-conflict control.
 
 ## Instruction value and capability fit
@@ -238,7 +258,8 @@ Merge common root causes while preserving affected paths. Prioritize protection 
 wrong-intent conflicts, blocked delivery and repeated work, then context overhead.
 Include a missing enabler when its absence materially affects the task.
 
-Start with a compact summary. Scale each record to its consequence and uncertainty:
+Start with what changes for the user, before and after, in plain words, and collect
+the questions in one place; locations and originals follow. Scale each record to its consequence and uncertainty:
 
 - For a straightforward change, an **ID, location with its relevant original, the
   problem it causes, and replacement wording or diff** are enough.
