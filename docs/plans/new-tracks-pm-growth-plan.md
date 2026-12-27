@@ -1,7 +1,7 @@
 # Plan: 신규 Track 2개 + karpathy-coder (v0.5.0)
 
 > **Linked SPEC**: `docs/specs/new-tracks-pm-growth.md` (Accepted, 2026-04-25)
-> **Linked Todo**: `docs/plans/new-tracks-pm-growth-todo.md`
+> **Linked Todo**: `docs/archive/plans/new-tracks-pm-growth-todo.md`
 > **Created**: 2026-04-25
 > **Status**: Plan
 > **Target tag**: v0.5.0

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-03
+- Amended by: ADR-125 (`tests/spec-drift-backlog-exemption.test.ts` 를 없앤다. 배포되는 스크립트와 그 테스트는 그대로)
 - PR: #276
 - Supersedes: ADR-060 의 **spec-drift-check 삭제 결정만** (부분 — 정비의 나머지 결정은 현행 유지)
 

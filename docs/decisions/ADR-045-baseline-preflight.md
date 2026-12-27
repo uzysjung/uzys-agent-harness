@@ -1,7 +1,8 @@
 # ADR-045: 착수 전 baseline 대조를 doc-governance 의 Pre-flight 절로 신설
 
-- Status: Accepted
+- Status: Superseded
 - Date: 2026-07-19
+- Superseded by: ADR-067 (담던 절이 배포 룰에서 빠졌다)
 - PR: #233 (v26.119.0)
 - Context:
 

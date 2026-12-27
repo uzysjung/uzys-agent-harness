@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-02
+- Amended by: ADR-125 (지시문의 존폐를 토큰 크기로도 보던 기준은 쓰지 않는다 — 필요한지로만 정한다)
 - PR: #268
 - Amended-by: ADR-100 (Accepted, #702 — Decision 2 의 gitignore 패턴 `.uzys-agent-harness/` → `.uzys-agent-harness/hook-blocks.log` · `update-backups.json`. 차단 로그를 무시하는 목적은 그대로, 기록은 클론으로 간다)
 - Context: 사용자 지시 "룰·훅이 밥값을 하는지 공식 문서 근거로 판정 → 개발 사본·배포 템플릿

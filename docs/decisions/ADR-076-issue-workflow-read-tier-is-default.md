@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-17
+- Amended by: ADR-125 (이 저장소에서만 — 끼어든 일은 승인 없이 이슈로 올리고 보고에 한 줄로 적는다. 배포되는 스킬의 승인 규칙은 그대로)
 - PR: #321
 - Context / Decision / Alternatives / Consequences: 아래
 

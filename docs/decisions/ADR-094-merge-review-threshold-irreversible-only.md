@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-21
+- Amended by: ADR-125 (문턱에 "뜻이 바뀐 중요한 문서"를 더한다 — 배포판 룰 · 스킬도 뜻이 바뀔 때만)
 - PR: #511
 - Amended by: ADR-107 (D2 의 배포판 문장 — "배포 전 독립 검증"을 그대로 두지 않고 위험 기준으로, #728)
 - Amends: ADR-087 Decision 4 (이 리포의 문턱 "설치자에게 나가는 것 = `templates/` · `src/` · 설치기 동작" → 되돌리기 어려운 변경으로 좁힘). Decision 1~3 은 그대로.

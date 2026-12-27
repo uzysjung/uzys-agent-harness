@@ -3,7 +3,7 @@
 > **작성**: 2026-06-11 · **기준 커밋**: `e0742b4` (v26.78.0)
 > **출처**: code-review-and-quality 5축 리뷰 (2026-06-11, code-reviewer 에이전트 + 직접 검증)
 > **목표 anchor**: [`docs/NORTH_STAR.md`](../NORTH_STAR.md) — Promise=Implementation 100% · Transparent Defaults · 보안 wedge(ADR-021)
-> **할 일**: [`code-quality-cycle-todo.md`](code-quality-cycle-todo.md)
+> **할 일**: [`code-quality-cycle-todo.md`](../archive/plans/code-quality-cycle-todo.md)
 >
 > ⚠️ 본 문서의 `file:line` 은 `e0742b4` 시점 캡처. 구현 시 반드시 해당 파일을 Read 후 재확인.
 

@@ -45,7 +45,7 @@
 - 관찰:
   - main 과 브랜치 모두 `.agents/` 41개를 회수한다. `.agents/` 가 비어 걷히고 `.claude/skills` 링크가 `[BROKEN]` 이 된다. Claude 의 하네스 스킬 14개가 전부 사라지고, 화면은 이에 대해 아무 말도 하지 않는다.
   - 이어 update 를 돌리면 두 판 모두 `✗ update failed — ENOENT: no such file or directory, mkdir '/w/p/.claude/skills/audit-harness-fit'`(rc=1)로 끝난다.
-- 판단: `linksToProjectSharedSkill` 은 `<id>` 단위 링크만 본다. #769 본문도 `<id>` 단위라 이 PR 의 완료 기준 밖이다. 그런데 #524 원문("`.agents/skill` 폴더에 스킬을 두고 `.claude/skill` 에는 링크")과 `docs/plans/issue-cleanup-2026-09-27-todo.md:11`("`.claude/skills` 를 링크로 둔 사람")은 이 폴더 단위 모양으로도 읽힌다. 실제 보고자 배치가 이쪽이면 #769 의 증상은 그대로 남는다. 별도 이슈로 올리기를 권한다.
+- 판단: `linksToProjectSharedSkill` 은 `<id>` 단위 링크만 본다. #769 본문도 `<id>` 단위라 이 PR 의 완료 기준 밖이다. 그런데 #524 원문("`.agents/skill` 폴더에 스킬을 두고 `.claude/skill` 에는 링크")과 `docs/archive/plans/issue-cleanup-2026-09-27-todo.md:11`("`.claude/skills` 를 링크로 둔 사람")은 이 폴더 단위 모양으로도 읽힌다. 실제 보고자 배치가 이쪽이면 #769 의 증상은 그대로 남는다. 별도 이슈로 올리기를 권한다.
 
 ### NOTE
 - **N1 · 다른 id 를 가리키는 링크(ⓒ)는 보호하지 않는다. 구현자 판단에 동의한다.** install · update 도 같은 술어로 그 모양을 "남의 자리"(#343)로 본다. 세 명령이 같은 판정을 쓰는 편이 낫다. 브랜치와 main 은 디스크 · 화면이 같다(링크가 끊기고 아무 말도 없다).

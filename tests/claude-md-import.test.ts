@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { upsertHarnessImport } from "../src/project-claude-merge.js";
 
 /**
- * P5 게이트 — @import 기반 앵커 (docs/plans/overhaul-2026-08-02-todo.md AC4).
+ * P5 게이트 — @import 기반 앵커 (docs/archive/plans/overhaul-2026-08-02-todo.md AC4).
  *
  * 계약: 설치기는 사용자 루트 CLAUDE.md 를 더 이상 덮어쓰지 않는다. 하네스 내용은
  * `CLAUDE-uzys-harness.md` 로 나가고, 루트 CLAUDE.md 에는 관리 마커로 감싼

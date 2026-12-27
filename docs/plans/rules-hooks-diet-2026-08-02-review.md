@@ -1,6 +1,6 @@
 # 룰·훅 다이어트 계획 — 독립 리뷰 (착수 전)
 
-- 대상: `docs/plans/rules-hooks-diet-2026-08-02-todo.md` (AC1~AC8)
+- 대상: `docs/archive/plans/rules-hooks-diet-2026-08-02-todo.md` (AC1~AC8)
 - 리뷰 레인: 작성자(오케스트레이터)와 분리된 독립 레인. 읽기 전용 — 본 파일 외 수정 0, git 상태 변경 0.
 - 기준선: `refactor/rules-hooks-diet`, main `5d0bfdc` 직후. 워킹트리 = 계획·리서치만 추가.
 - 실행한 검증: `npx vitest run tests/vnv-verdict.test.ts tests/manifest.test.ts tests/context-cost-ratchet.test.ts`

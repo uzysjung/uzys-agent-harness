@@ -101,5 +101,5 @@ transform 이 뒤에 돌아 Codex 판(`## Session Start`)을 OpenCode 판으로 
 같은 초에 `update` 를 두 번 돌리면 `.claude.backup-<stamp>` 이름이 충돌하고,
 `.claude/skills/<id>` 가 외부 설치기가 만든 심볼릭 링크일 때 `cpSync` 가 EINVAL 로 죽는다.
 **v26.133.0 게시본에서도 동일 재현**(HEAD worktree 로 이미지를 따로 빌드해 대조) — 이번 변경이
-만든 문제가 아니다. 추적: `docs/todo.md` R-3m. 시나리오는 `sleep 2` 로 우회 중이고, 우회는
+만든 문제가 아니다. 추적: `docs/archive/todo-2026-12-27.md` R-3m. 시나리오는 `sleep 2` 로 우회 중이고, 우회는
 수정이 아니라는 사실을 그 자리에 적어 두었다.

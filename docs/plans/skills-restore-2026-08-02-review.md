@@ -1,6 +1,6 @@
 # 스킬 복원 계획 (P1) 독립 리뷰 — 2026-08-02
 
-- 대상: `docs/plans/skills-restore-2026-08-02-todo.md` (AC1~AC7)
+- 대상: `docs/archive/plans/skills-restore-2026-08-02-todo.md` (AC1~AC7)
 - 리뷰 레인: 작성자와 분리된 신선 인스턴스(읽기 전용). 실행 = grep · `git show 399e225:<path>` ·
   게이트 로직 재현 스크립트. `npm run ci` 미실행(지시).
 - 판정 기준: **P0 = 착수 전 수정 필수**(AC 거짓화 · 기존 게이트 파손 · 범위 누락) /

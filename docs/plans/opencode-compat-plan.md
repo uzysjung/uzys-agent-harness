@@ -1,7 +1,7 @@
 # Plan: OpenCode 2차 — Phase A~G 분해
 
 > **Linked SPEC**: `docs/specs/opencode-compat.md` (Status: Accepted, 2026-04-25)
-> **Linked Todo**: `docs/plans/opencode-compat-todo.md`
+> **Linked Todo**: `docs/archive/plans/opencode-compat-todo.md`
 > **Independent**: 본 plan은 `docs/SPEC.md`(Phase 1 Finalization)와 무관. 별도 라이프사이클.
 
 ---

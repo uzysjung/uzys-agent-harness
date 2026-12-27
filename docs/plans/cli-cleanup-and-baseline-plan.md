@@ -1,7 +1,7 @@
 # Plan: v0.8.0 BREAKING — CLI alias 제거 + Codex baseline 옵션 + npx skills 제어
 
 > **Linked SPEC**: `docs/specs/cli-cleanup-and-baseline.md` (Accepted, 2026-04-29)
-> **Linked Todo**: `docs/plans/cli-cleanup-and-baseline-todo.md`
+> **Linked Todo**: `docs/archive/plans/cli-cleanup-and-baseline-todo.md`
 > **Target tag**: v0.8.0 (BREAKING)
 > **Complexity**: Standard~Complex (multi-file, BREAKING 2 + research P4)
 
