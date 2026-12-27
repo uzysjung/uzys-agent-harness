@@ -4,7 +4,7 @@ description: >-
   Select models, reasoning effort, and delegation boundaries for a task. Use when
   choosing direct execution versus subagents, allocating side work or independent
   verification, or reducing multi-agent token and context overhead. One
-  session holds the context and judges every result; other agents may take any part.
+  session holds the context and judges every result; other agents may take any part where that pays.
 ---
 
 # Model Orchestration
@@ -68,8 +68,10 @@ Route by whether the work has a right answer. Use the strongest reasoning model
 available for the north star, planning, and design, for other work with no single
 right answer (which screens, layout, navigation, or information structure serve the
 user best, how to divide menus and how deep to go), and for a very complex technical
-design. Have it draft or review that part. Implementation and verification whose
-answer can be checked do not need it. When a judgment
+design. Have it draft or review that part. Planning here means deciding what to
+build, not a routine task plan. Direction, scoping, and design that a spec or an
+established pattern already settles stay with the session, as do implementation and
+verification whose answer can be checked. When a judgment
 stalls mid-task or a problem needs a fresh angle, first measure what you can (run
 it, check the data, read the code) and bring in the strongest model only if the
 judgment still splits. Well-specified work may go to a subagent or a lighter
@@ -123,10 +125,12 @@ new counterexamples or making a judgment.
 
 ## 3. Make additional contexts earn their cost
 
-Add a worker for a concrete benefit. One is work another agent can carry on its own:
-a small implementation, writing test cases, another API of an existing shape, a side
-build or check, a search, or a whole flow from start to finish. The main session keeps the context, hands over what the worker
-needs, and judges what comes back. The others are needed expertise or tools, useful
+Add a worker when it gets the outcome sooner or better than the session doing the
+work itself. Any part another agent can carry on its own may go — a small
+implementation, test cases, another API of an existing shape, a side build or check,
+a search, a whole flow — but being separable is not itself the benefit. The main
+session keeps the context, hands over what the worker needs, and judges what comes
+back. The benefits are needed expertise or tools, useful
 context or permission isolation, independent verification where §5 calls for it,
 and genuinely parallel work that shortens the critical path after startup and
 integration costs. Compare each with direct or batched tool use and continuing an
