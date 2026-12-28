@@ -11,7 +11,7 @@
  * 를 같은 규칙으로 절로 나눠 해시(`retiredAnchorSectionKey`).
  *
  * #774 (ADR-111) — 목록과 지문 함수는 생성물 `src/legacy-fingerprints.ts`(생성기 `scripts/gen-legacy-fingerprints.mjs`)가 SSOT 다.
- * 여기서는 기존 이름으로 다시 내보낸다 — 손목록 53개가 생성 집합과 같음은 `tests/legacy-fingerprints.test.ts` 가 못 박는다.
+ * 여기서는 기존 이름으로 다시 내보낸다.
  */
 export {
   legacySectionKey as retiredAnchorSectionKey,

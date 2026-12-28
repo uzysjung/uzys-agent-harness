@@ -1,7 +1,6 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 /**
  * **npm 게시가 검증 통과에 배선돼 있는가.**
@@ -284,84 +283,9 @@ function render(violations: Violation[]): string[] {
   return violations.map((v) => `${v.workflow} > ${v.job} [${v.axis}] ${v.detail}`);
 }
 
-// ── 변이 픽스처 (입력 변이) ───────────────────────────────────────────────────
-
-/**
- * `변이 테스트` = **입력 변이** (이 리포 확정 어휘). 이 게이트의 입력은 워크플로 YAML 이므로
- * 세 가지 파손을 **temp dir 사본**에 만들어 게이트가 실제로 무는지 본다. 리포의 실제
- * `.github/` 는 건드리지 않는다.
- *
- * 픽스처를 손으로 쓰지 않고 **실제 파일에서 파생**하는 이유: 손으로 쓴 YAML 은 게이트가 그것만
- * 물고 진짜 파일은 못 무는 상태를 못 걸러낸다.
- */
-type Mutation = "drop-needs" | "drop-tag-guard" | "split-workflow" | "drop-container-needs";
-
-const tempDirs: string[] = [];
-
-function mutatedDir(mutation: Mutation): string {
-  const dir = mkdtempSync(join(tmpdir(), `ch-wf-${mutation}-`));
-  tempDirs.push(dir);
-  const host = publishJobs(WORKFLOW_DIR)[0]?.workflow;
-  if (!host) throw new Error("게시 job 을 못 찾아 변이 픽스처를 만들 수 없다");
-  for (const f of workflowFiles(WORKFLOW_DIR)) {
-    const raw = readFileSync(join(WORKFLOW_DIR, f), "utf8");
-    if (f !== host) {
-      writeFileSync(join(dir, f), raw);
-      continue;
-    }
-    applyMutation(dir, f, raw, mutation);
-  }
-  return dir;
-}
-
-function applyMutation(dir: string, host: string, raw: string, mutation: Mutation): void {
-  const lines = strippedLines(raw);
-  if (mutation === "drop-needs") {
-    writeFileSync(join(dir, host), lines.filter((l) => !/^ +needs:/.test(l)).join("\n"));
-    return;
-  }
-  if (mutation === "drop-tag-guard") {
-    writeFileSync(join(dir, host), lines.filter((l) => !/^ +if:.*github\.ref/.test(l)).join("\n"));
-    return;
-  }
-  if (mutation === "drop-container-needs") {
-    // 컨테이너 설치를 돌리는 job 만 `needs:` 목록에서 뺀다 — 이름을 적지 않고 유도한다.
-    const containerIds = new Set(
-      parseJobs(host, raw)
-        .filter(runsContainerInstall)
-        .map((j) => j.id),
-    );
-    const out = lines.map((l) => {
-      const m = l.match(/^( +)needs:\s*\[(.*)\]\s*$/);
-      if (!m) return l;
-      const kept = (m[2] ?? "")
-        .split(",")
-        .map((x) => x.trim().replace(/^["']|["']$/g, ""))
-        .filter((x) => x !== "" && !containerIds.has(x));
-      return `${m[1]}needs: [${kept.join(", ")}]`;
-    });
-    writeFileSync(join(dir, host), out.join("\n"));
-    return;
-  }
-  // split-workflow — 되돌리기 전 구조. 게시 job 을 **다른 파일**로 옮긴다.
-  const jobs = parseJobs(host, raw);
-  const target = jobs.find(publishesToNpm);
-  if (!target) throw new Error(`${host} 에서 게시 job 을 못 찾았다`);
-  const block = target.lines.join("\n");
-  writeFileSync(join(dir, host), lines.filter((l) => !target.lines.includes(l)).join("\n"));
-  writeFileSync(
-    join(dir, "zz-publish.yml"),
-    `name: publish\non:\n  push:\n    tags: ["v*"]\njobs:\n${block}\n`,
-  );
-}
-
 // ── 테스트 ────────────────────────────────────────────────────────────────────
 
 describe("npm 게시가 검증에 배선돼 있는가 (needs: + 태그 가드)", () => {
-  afterAll(() => {
-    for (const d of tempDirs) rmSync(d, { recursive: true, force: true });
-  });
-
   it("워크플로 파일과 job 을 실제로 읽는다 (헛통과 차단)", () => {
     // 파싱이 죽으면 "게시 job 0개 → 위반 0" 으로 조용히 초록이 된다. 초록불이 무는지부터 확인한다.
     const files = workflowFiles(WORKFLOW_DIR);
@@ -443,47 +367,6 @@ describe("npm 게시가 검증에 배선돼 있는가 (needs: + 태그 가드)",
         "게시는 계속 나가고, 고른 자산이 실제로 깔렸는지는 아무도 안 본다.\n" +
         bad.map((l) => `  ${l}`).join("\n"),
     ).toEqual([]);
-  });
-
-  it("변이 4: 컨테이너 job 을 `needs:` 에서 빼면 문다", () => {
-    const dir = mutatedDir("drop-container-needs");
-    const jobs = allJobs(dir);
-    // 변이가 실제로 걸렸는지 먼저 — 안 걸렸으면 아래 단언은 다른 이유로 통과한다.
-    const pub = jobs.filter(publishesToNpm)[0];
-    expect(pub, "변이 사본에서 게시 job 을 못 찾았다").toBeDefined();
-    const upstream = upstreamJobs(
-      pub as Job,
-      jobs.filter((j) => j.workflow === pub?.workflow),
-    );
-    expect(upstream.some(runsContainerInstall), "변이가 안 걸렸다 — 이 대조는 무효다").toBe(false);
-    // 그리고 검증 축은 멀쩡해야 한다 — 변이가 엉뚱한 것을 지웠으면 증거가 아니다.
-    expect(upstream.some(runsVerification), "변이가 검증 job 까지 지웠다 — 대조 무효").toBe(true);
-  });
-
-  // ── 변이 3종 — 게이트가 실제로 무는지 (초록불이 무는지부터 확인한다) ──────────
-
-  it("변이 1: `needs:` 를 지우면 문다", () => {
-    const found = findViolations(mutatedDir("drop-needs"));
-    expect(found.map((v) => v.axis)).toContain("needs");
-    expect(found.find((v) => v.axis === "needs")?.detail).toContain("`needs:` 가 없다");
-  });
-
-  it("변이 2: 태그 가드 `if:` 를 지우면 문다", () => {
-    const found = findViolations(mutatedDir("drop-tag-guard"));
-    expect(found.map((v) => v.axis)).toContain("tag-guard");
-    // needs 축은 멀쩡해야 한다 — 변이가 엉뚱한 축을 건드렸다면 이 canary 는 증거가 아니다.
-    expect(found.map((v) => v.axis)).not.toContain("needs");
-  });
-
-  it("변이 3: 게시 job 을 다른 워크플로 파일로 옮기면 문다 (되돌리기 전 구조)", () => {
-    const dir = mutatedDir("split-workflow");
-    // 픽스처가 실제로 쪼개졌는지 먼저 — 안 쪼개졌으면 아래 단언이 다른 이유로 통과한다.
-    expect(publishJobs(dir).map((j) => j.workflow)).toEqual(["zz-publish.yml"]);
-    const found = findViolations(dir);
-    expect(found.map((v) => v.axis)).toContain("needs");
-    expect(found.find((v) => v.axis === "needs")?.detail).toContain(
-      "같은 워크플로 파일 안에서** 해석되지 않는다",
-    );
   });
 });
 

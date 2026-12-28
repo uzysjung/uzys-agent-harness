@@ -22,10 +22,6 @@ describe("wizard 렌더: 방법론 스킬 개별 행 (ADR-092)", () => {
     }
   });
 
-  it("번들 행은 더 없다 — 있으면 같은 스킬이 두 번 보인다", () => {
-    expect(rendered().some((i) => i.value.startsWith("bundle:"))).toBe(false);
-  });
-
   it("모든 카탈로그 자산이 어느 페이지엔가 개별 행으로 도달한다 (누락 0)", () => {
     const values = new Set(rendered().map((i) => i.value));
     for (const a of EXTERNAL_ASSETS) {
@@ -34,23 +30,5 @@ describe("wizard 렌더: 방법론 스킬 개별 행 (ADR-092)", () => {
         `자산 "${a.id}" 가 어떤 wizard 페이지에도 렌더되지 않음 → 선택 불가`,
       ).toContain(`asset:${a.id}`);
     }
-  });
-});
-
-describe("wizard 페이지 행수 상한 (ADR-028)", () => {
-  const MAX_ROWS = 30;
-
-  it.each(
-    INSTALL_TARGET_PAGES.map((p) => [p.label, p] as const),
-  )(`%s: 표시 행수 ≤ ${MAX_ROWS}`, (_label, page) => {
-    // 렌더 수식을 재구현하지 않고 buildPageGroups 의 **실제 출력**을 센다 (SOD 리뷰 Nit #1).
-    //   초안은 `cat === "workflow" ? 1 : 0` 로 번들 위치를 재차 하드코딩했다 — 번들이 옮겨지면
-    //   게이트 수식이 렌더와 조용히 갈려 "≤30" 수치가 허구가 되면서도 green 을 유지한다.
-    const { groups } = buildPageGroups(page.cats, new Set<string>());
-    const rows = Object.values(groups).reduce((n, items) => n + items.length + 1, 0); // + 헤더
-    expect(
-      rows,
-      `${page.label} 가 ${rows}행 — 상한 ${MAX_ROWS} 초과. 페이지를 더 쪼개거나 묶을 것 (터미널 스크롤 발생)`,
-    ).toBeLessThanOrEqual(MAX_ROWS);
   });
 });

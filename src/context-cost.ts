@@ -303,8 +303,7 @@ export function residentCost(
       agentDescriptors += descriptorTokens(measured(e));
       agentItems += 1;
     } else if (e.target.startsWith(".claude/skills/")) {
-      // skills 엔트리는 **항상 디렉터리**다 — `tests/skill-registration-uniform.test.ts` 가
-      // 그것을 강제한다(#409). 파일 단위 등록을 받아 주던 분기는 통일과 함께 걷었다:
+      // skills 엔트리는 **항상 디렉터리**다(#409). 파일 단위 등록을 받아 주던 분기는 통일과 함께 걷었다:
       // 일어날 수 없는 상태에 방어를 두면 다음 사람이 그 형태가 지원된다고 읽는다.
       const t = descriptorTokens(join(measured(e), "SKILL.md"));
       skillDescriptors += t;

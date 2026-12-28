@@ -97,6 +97,10 @@ await page.reload({ waitUntil: 'networkidle' });
   더 만들고, 그 일이 끝나면 창을 닫고 지운다. 지우는 것은 이번 작업에서 만든 것만이다.
 - 옛 기본 위치(`~/.<project>-audit-profile`)에 profile 이 있으면 새로 만들지 말고, 그것을 쓰는 창을 닫은 뒤
   `.browser-profile/main` 으로 옮겨 이어 쓴다.
+- `chrome-devtools` MCP 가 여는 브라우저만 예외다. 하네스가 `~/.cache/chrome-devtools-mcp/<프로젝트>` 를 쓰게 해 두었다 —
+  이 서버는 위 launcher 처럼 폴더를 git 에서 가려 주지 않는다. `browser is already running` 오류는 그 프로필을 다른 세션이
+  쓰고 있다는 뜻이다. 프로세스를 끄지 않는다 — `pkill -f chrome-devtools-mcp` 는 다른 프로젝트에서 쓰는 브라우저까지 끈다.
+  그 세션이 끝나기를 기다리거나, 그 작업을 launcher 로 처음부터 다시 한다(프로필이 달라 로그인도 따로다).
 - 저장소를 통째로 복사하는 Dockerfile 이 있으면 `.dockerignore` 에 `.browser-profile` 을 넣는다 — 안 넣으면 로그인
   정보가 이미지에 들어간다.
 

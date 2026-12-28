@@ -10,7 +10,7 @@
  */
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runInstall } from "../src/installer.js";
 import { DEFAULT_OPTIONS, type Track } from "../src/types.js";
@@ -94,7 +94,14 @@ describe("#568 — 패키지 산출물 기준에서 세 CLI 가 같은 MCP 서�
         expect(opencode.mcp[name]).toEqual(
           cfg.type === "http"
             ? { type: "remote", url: cfg.url }
-            : { type: "local", command: [cfg.command, ...cfg.args] },
+            : {
+                type: "local",
+                // 홈 폴더 표기만 다르다(#1133)
+                command: [
+                  cfg.command,
+                  ...cfg.args.map((a) => a.replace(`${"$"}{HOME:-/tmp}`, "{env:HOME}")),
+                ],
+              },
         );
       }
 
@@ -128,7 +135,12 @@ describe("#568 — 패키지 산출물 기준에서 세 CLI 가 같은 MCP 서�
     expect(claude.mcpServers["chrome-devtools"]).toEqual({
       type: "stdio",
       command: "npx",
-      args: ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"],
+      args: [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--no-usage-statistics",
+        `--userDataDir=${"$"}{HOME:-/tmp}/.cache/chrome-devtools-mcp/${basename(projectDir)}`,
+      ],
     });
     expect(claude.mcpServers.github).toBeUndefined();
     const opencode = JSON.parse(readFileSync(join(projectDir, "opencode.json"), "utf8")) as {

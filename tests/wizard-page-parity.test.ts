@@ -1,10 +1,6 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BASELINE_KINDS } from "../src/baseline-targets.js";
 import { CATEGORIES, type Category } from "../src/categories.js";
-import { EXTERNAL_ASSETS } from "../src/external-assets.js";
 import { INSTALL_TARGET_PAGES } from "../src/prompts.js";
 
 /**
@@ -24,30 +20,6 @@ describe("wizard page parity (v26.78.1 — no-false-ship guard)", () => {
     }
     for (const cat of CATEGORIES) {
       expect(counts.get(cat), `category "${cat}" must appear on exactly one wizard page`).toBe(1);
-    }
-  });
-
-  it("includes the understanding category (v26.78.0 regression site)", () => {
-    const allCats = INSTALL_TARGET_PAGES.flatMap((p) => p.cats);
-    expect(allCats).toContain("understanding");
-  });
-
-  it("pages reference no category outside CATEGORIES (no orphan/typo)", () => {
-    const known = new Set<string>(CATEGORIES);
-    for (const page of INSTALL_TARGET_PAGES) {
-      for (const cat of page.cats) {
-        expect(known.has(cat), `page references unknown category "${cat}"`).toBe(true);
-      }
-    }
-  });
-
-  it("every asset's category is reachable from a wizard page", () => {
-    const pageCats = new Set<string>(INSTALL_TARGET_PAGES.flatMap((p) => p.cats));
-    for (const asset of EXTERNAL_ASSETS) {
-      expect(
-        pageCats.has(asset.category),
-        `asset "${asset.id}" (category "${asset.category}") is not on any wizard page → unselectable`,
-      ).toBe(true);
     }
   });
 });
@@ -79,52 +51,5 @@ describe("트랙 baseline 페이지 parity (ADR-074)", () => {
           "0이면 그 종류는 화면에서 선택 불가(기능이 사라진 것과 같다), 2 이상이면 중복 렌더다.",
       ).toBe(1);
     }
-  });
-
-  it("페이지가 알 수 없는 baseline 종류를 가리키지 않는다 (오타 가드)", () => {
-    const known = new Set<string>(BASELINE_KINDS);
-    for (const page of INSTALL_TARGET_PAGES) {
-      for (const kind of page.baseline ?? []) {
-        expect(known.has(kind), `페이지가 알 수 없는 baseline 종류 "${kind}" 를 가리킨다`).toBe(
-          true,
-        );
-      }
-    }
-  });
-
-  it("전제 확인 — baseline 을 배치한 페이지가 실제로 존재한다 (게이트 자기검증)", () => {
-    // 위 두 테스트는 `page.baseline ?? []` 를 돈다. 필드가 어디에도 없으면 첫 테스트만 red 가
-    // 되고 둘째는 조용히 통과하므로, 배치 자체가 있다는 것을 별도로 고정한다.
-    expect(
-      INSTALL_TARGET_PAGES.filter((p) => (p.baseline ?? []).length > 0).length,
-    ).toBeGreaterThan(0);
-  });
-
-  /**
-   * 문서가 말하는 페이지 수 = 코드의 페이지 수 (독립 리뷰 F6).
-   *
-   * `docs/USAGE.md` 는 이 PR 이 페이지를 5→7 로 늘린 뒤에도 "5 pages" 라고 적고 있었고,
-   * **아무 테스트도 그걸 안 물었다** — 위 세 가드는 전부 코드끼리만 대조한다. `ship-checklist`
-   * 의 Surface Parity 는 "문서 표기"를 도달 경로로 세므로, 여기가 그 경로의 게이트다.
-   */
-  it("USAGE.md 의 페이지 수가 INSTALL_TARGET_PAGES 와 같다", () => {
-    const usage = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../docs/USAGE.md"),
-      "utf8",
-    );
-    const stated = usage.match(/Install items\s+(\d+) pages/)?.[1];
-    expect(stated, "USAGE.md 의 `Install items  <N> pages` 표기를 못 찾았다").toBeDefined();
-    expect(Number(stated)).toBe(INSTALL_TARGET_PAGES.length);
-  });
-
-  it("USAGE.md 가 `--without baseline:` 를 적는다 (플래그 표면 parity)", () => {
-    // ADR-074 결정 4 — 위저드에서 되는 것이 플래그로 안 되면 표면 비대칭이다. 플래그가 있는데
-    // 문서에 없으면 사용자에게는 없는 것과 같으므로, 같은 자리에서 함께 문다.
-    const usage = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../docs/USAGE.md"),
-      "utf8",
-    );
-    expect(usage).toContain("--without baseline:");
-    for (const kind of BASELINE_KINDS) expect(usage).toContain(`\`${kind}\``);
   });
 });

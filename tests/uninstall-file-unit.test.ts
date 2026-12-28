@@ -554,3 +554,62 @@ describe("링크 — install 이 따라 쓰지 않는 자리는 따라가지 않
     }
   });
 });
+
+/**
+ * #1130 — 하네스 스킬 폴더 안에 둔 설치자 메모는 `update` 가 백업 이름으로 비켜 둔다(#477). uninstall 이 원래 이름으로 되돌리지 않으면
+ * 설치자가 백업 이름을 보고 손으로 되돌려야 한다.
+ */
+describe("#1130 — update 가 비켜 둔 스킬 폴더 안 설치자 파일을 uninstall 이 원래 이름으로 되돌린다", () => {
+  const NOTE = ".claude/skills/north-star/notes/mine.md";
+
+  it.each([
+    ["전량", {}],
+    ["--cli claude", { cli: "claude" }],
+  ] as const)("%s", (_name, options) => {
+    install(["claude", "codex"]);
+    put(NOTE, "first\n");
+    install(["claude", "codex"], "update");
+    expect(existsSync(abs(NOTE)), "전제 — update 가 비켜 두었다").toBe(false);
+    // 같은 이름으로 다시 쓰고 또 update — 마지막에 쓰던 것이 돌아오고 앞의 것은 백업으로 남는다
+    put(NOTE, "second\n");
+    install(["claude", "codex"], "update");
+
+    const preview = uninstall({ ...options, dryRun: true }).text;
+    expect(preview).toMatch(/put back 1 file\(s\) of yours.*notes\/mine\.md/);
+    // 되돌릴 백업을 "확인 후 삭제" 목록에 올리면 그 말대로 지운 사람은 메모를 잃는다 — 앞의 것 하나만 남는 백업이다
+    if (preview.includes("[BACKUPS]"))
+      expect(preview).toContain("[BACKUPS] 하네스가 남긴 백업 1건");
+    expect(existsSync(abs(NOTE)), "미리보기는 옮기지 않는다").toBe(false);
+
+    uninstall({ ...options, yes: true });
+
+    expect(read(NOTE)).toBe("second\n");
+    const kept = backupsUnder(".claude/skills/north-star");
+    expect(kept).toHaveLength(1);
+    expect(read(kept[0] ?? "")).toBe("first\n");
+  });
+
+  it.each([
+    ["지금 판의 기록", "writer"],
+    ["v26.161 이하로 설치하고 update 만 해 온 기록", undefined],
+  ] as const)("고친 은퇴 하네스 파일은 되돌리지 않는다 — 백업으로만 남는다 (%s)", (_name, records) => {
+    install(["claude"]);
+    const old = ".claude/skills/north-star/references/retired.md";
+    put(old, "edited by me\n");
+    const l = log();
+    const { records: _records, ...rest } = l;
+    writeInstallLog(projectDir, {
+      ...rest,
+      ...(records === undefined ? {} : { records }),
+      skillFiles: [
+        ...(l.skillFiles ?? []),
+        { path: "north-star/references/retired.md", sha256: "0".repeat(64) },
+      ],
+    });
+    install(["claude"], "update");
+    uninstall({ yes: true });
+
+    expect(existsSync(abs(old))).toBe(false);
+    expect(backupsUnder(".claude/skills/north-star")).toHaveLength(1);
+  });
+});

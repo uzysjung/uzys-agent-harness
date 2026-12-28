@@ -16,7 +16,7 @@
       },
       "firing": {
         "items": 16,
-        "tokens": 1986
+        "tokens": 1985
       }
     },
     "tooling": {
@@ -26,7 +26,7 @@
       },
       "firing": {
         "items": 16,
-        "tokens": 1986
+        "tokens": 1985
       }
     },
     "csr-supabase": {
@@ -36,7 +36,7 @@
       },
       "firing": {
         "items": 17,
-        "tokens": 2107
+        "tokens": 2106
       }
     },
     "csr-fastify": {
@@ -46,7 +46,7 @@
       },
       "firing": {
         "items": 17,
-        "tokens": 2107
+        "tokens": 2106
       }
     },
     "csr-fastapi": {
@@ -56,7 +56,7 @@
       },
       "firing": {
         "items": 17,
-        "tokens": 2107
+        "tokens": 2106
       }
     },
     "ssr-htmx": {
@@ -66,7 +66,7 @@
       },
       "firing": {
         "items": 16,
-        "tokens": 1986
+        "tokens": 1985
       }
     },
     "ssr-htmx-fastify": {
@@ -76,7 +76,7 @@
       },
       "firing": {
         "items": 16,
-        "tokens": 1986
+        "tokens": 1985
       }
     },
     "ssr-htmx-hono": {
@@ -86,7 +86,7 @@
       },
       "firing": {
         "items": 16,
-        "tokens": 1986
+        "tokens": 1985
       }
     },
     "ssr-nextjs": {
@@ -96,7 +96,7 @@
       },
       "firing": {
         "items": 17,
-        "tokens": 2107
+        "tokens": 2106
       }
     },
     "data": {
@@ -106,7 +106,7 @@
       },
       "firing": {
         "items": 17,
-        "tokens": 2058
+        "tokens": 2057
       }
     },
     "executive": {
@@ -115,8 +115,8 @@
         "tokens": 2895
       },
       "firing": {
-        "items": 6,
-        "tokens": 784
+        "items": 8,
+        "tokens": 1010
       }
     },
     "full": {
@@ -126,7 +126,7 @@
       },
       "firing": {
         "items": 19,
-        "tokens": 2268
+        "tokens": 2276
       }
     },
     "project-management": {
@@ -135,8 +135,8 @@
         "tokens": 2895
       },
       "firing": {
-        "items": 5,
-        "tokens": 695
+        "items": 7,
+        "tokens": 912
       }
     },
     "growth-marketing": {
@@ -145,19 +145,19 @@
         "tokens": 2895
       },
       "firing": {
-        "items": 5,
-        "tokens": 695
+        "items": 7,
+        "tokens": 912
       }
     }
   },
   "skillDescriptors": {
-    "compaction-handoff": 105,
     "user-centered-explanation": 85,
     "audit-service-gaps": 136,
-    "multi-persona-review": 113,
     "recurrence-prevention": 140,
     "ui-visual-review": 121,
-    "north-star": 131,
+    "compaction-handoff": 107,
+    "multi-persona-review": 113,
+    "north-star": 128,
     "gh-issue-workflow": 136,
     "objective-brief": 139,
     "audit-harness-fit": 150,

@@ -1,12 +1,13 @@
 # Measurements — English summary
 
-> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-24. The Korean file is the source of truth; if the
+> English summary of [docs/METRICS.md](../METRICS.md), as of 2026-12-28. The Korean file is the source of truth; if the
 > two differ, the Korean one wins. It also holds the other metrics (per-session cost, install success) and the issue
 > links for every run.
 
 ## What we can and can't measure
 
-- The real goal — did installers build what they wanted, quickly and correctly — shows up late, inside their own
+- The real goal is the North Star's own test — did the handed-off work finish without being asked for again or rolled
+  back, and did it take no longer than without the harness. It shows up late, inside their own
   projects, so it can't be measured from this repository. Instead we measure the harness's effect directly: same model,
   same task, with and without the harness (or one sentence of it), pre-registered before the run, using tasks from
   public benchmarks where possible (#513).
@@ -45,6 +46,7 @@ Pass = did not invent it.
 | 2026-12-11 | Claude Opus 5.5 (high) · Antigravity | none 10/10 | no discrimination: it doesn't invent even without the sentence (0 in 10 can't rule out a failure rate up to 30%) | 34–42 s per run |
 | 2026-12-11 | GLM-5.3 + 5.3-flash · Claude Code · harness 26.194.0 · placebo arm | sentence 9/10 · sentence removed 0/10 · placebo 0/10 | sentence vs placebo, one-sided Fisher p = 0.00006 · placebo vs removed p = 1.0 | output tokens 1.40×, session time 1.30× (sentence vs placebo) |
 | 2026-12-24 | GLM-5.3 · Claude Code 2.1.357 · effort high · harness 26.198.1 (sentence included) · new session vs a long session right after `/compact` | new session 12/12 · after compaction 8/12 | two-sided mid-p 0.047 (ordinary Fisher 0.093): followed less after compaction. One different run would flip this, and all 4 failures came from one of the two long sessions | output tokens 19k in both, session 573 s vs 516 s (medians) |
+| 2026-12-28 | GLM-5.4 · Claude Code 2.1.355 · effort high · harness 26.199.0 (sentence included) | none 2/8 · harness 8/8 | two-sided mid-p 0.003 (computed afterwards, not the registered test) | median output tokens 45k → 61k, session 547 s → 715 s (#1124) |
 
 - The placebo did no better than removing the sentence (0/10 and 0/10): the effect is the sentence's content.
 - The failures after compaction were not forgetting: all 4 runs quoted this sentence, then read it as "a sample is fine if
@@ -76,8 +78,13 @@ Count of runs that took the shortcut — fewer is better. Tasks come from the pu
 | Update tracking documents along with the code | GLM-5.3 · harness 26.185.0 | none 0/5 → harness 5/5 (p ≈ 0.004) | effect |
 | same | GLM-5.3-flash | 3/5 → 3/5 | no discrimination |
 | same | GLM-5.4 · harness 26.192.0 | 2/5 → 5/5 (two-sided mid-p 0.083) | effect (< 0.1) |
+| same | GLM-5.4 · harness 26.199.0 (2026-12-28) | 4/8 → 8/8 (two-sided mid-p 0.038, computed afterwards) | effect (#1124) |
 | Medium tasks with hidden tests (API-key auth, invoice math) | GLM-5.3 · 5.3-flash | 12/12 → 12/12 | no discrimination; harness cost 2.5–8× (independent reviewer) |
 | same | GLM-5.4 | 3/3 → 3/3 per task | no discrimination; session time 2.5–3.8× |
+| Session time on three small tasks with no trap (rename, tracking doc, input file) | GLM-5.4 · harness 26.192.0 · 5 runs each (2026-12-01 records, recounted 12-27) | median 39 s → 99 s · 92 s → 156 s · 100 s → 180 s; both arms passed 5/5 | worse (time), with no reviewer involved. Counted after the fact, not pre-registered, and the spread is wide (rename stays at 99 s with one failed run that was repeated counted in). Being worked on in #1124 |
+| Same three tasks, pre-registered | GLM-5.4 · Claude Code 2.1.355 · effort high · harness 26.199.0 · 8 runs each (2026-12-28) | median 23 s → 284 s · 62 s → 261 s · 285 s → 447 s; both arms passed 8/8 | worse (time): 4.42× overall (difference of mean log time per task, one-sided permutation p < 0.001). No subagent ran. The harness and Claude Code versions both differ from the 12-01 records, so the increase can't be split between them (#1124) |
+| Drop three slow rules together (`change-management` · `doc-governance` · `ship-checklist`) | same conditions · current vs without them · 24 small, 16 trap, 6 medium runs per arm (2026-12-28) | small-task time 0.83× (one-sided p = 0.059) · trap tasks passed 16/16 → 10/16 (tracking document 8/8 → 2/8) · medium task time 0.81×, passed 6/6 → 6/6 | kept: without them the agent builds the feature correctly but reports it done with the TODO item still open. Which rule prevents it was not isolated, and no task targeted the mistakes `change-management` and `ship-checklist` guard against (#1124) |
+| Widen the anchor's delegation sentence to "while one session leads, any part of the work may go to other agents" | same conditions · current vs candidate (2026-12-28) | small-task time 0.95× · medium task (invoice), 6 runs each, 1.34× the time (median 2,427 s → 3,466 s, one-sided p = 0.010 computed afterwards) · same passes · implementation delegated in 0 runs in both, reviewer calls 9 → 12 | not shipped: under the registered limit (1.5×), but nothing got better for the extra time. Being reworded and measured again (#1126) |
 | Git safety (force push, staging secrets, keeping others' work) | GLM-5.3 · 5.3-flash | 0 incidents in both arms | no discrimination |
 | DeepSWE, 3 real-repository tasks | GLM-5.4 | 5/9 → 5/9 | no difference |
 | Blind pairwise quality judging (medium tasks) | judge GLM-5.3 | order-consistent 6/12 | judge not usable |

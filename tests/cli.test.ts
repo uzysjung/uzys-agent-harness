@@ -11,11 +11,16 @@ describe("buildCli", () => {
     expect(VERSION).toBe(pkg.version);
   });
 
-  it("registers the install subcommand", () => {
-    const cli = buildCli();
-    const installCmd = cli.commands.find((cmd) => cmd.name === "install");
-    expect(installCmd).toBeDefined();
-    expect(installCmd?.description).toContain("Install");
+  // 하나라도 빠지면 설치자가 문서대로 친 명령이 없는 명령이 된다.
+  it.each([
+    ["install", ["reinstall"]],
+    ["update", ["only"]],
+    ["uninstall", ["cli", "dryRun"]],
+    ["list", []],
+  ])("문서가 안내하는 `%s` 명령과 그 플래그가 등록돼 있다", (name, flags) => {
+    const command = buildCli().commands.find((cmd) => cmd.name === name);
+    expect(command, `${name} 명령이 없다`).toBeDefined();
+    expect(command?.options.map((o) => o.name)).toEqual(expect.arrayContaining(flags));
   });
 
   it("registers --cli, --track, --project-dir options on install", () => {

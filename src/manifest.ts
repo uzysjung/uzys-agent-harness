@@ -53,9 +53,8 @@ export interface AssetSpec {
  * 채우기가 아니라 이 함수로 모으는 것이다. 개수를 여기 적지 않는다 — 세어 적은 숫자는 두 번째
  * 사본이라 썩는다(실제로 커밋 본문의 "다섯"과 이 주석의 "넷"이 갈렸고 독립 리뷰가 잡았다).
  *
- * **남은 자리(정직하게)**: `protect-branch-surface` · `spec-drift-script-surface` ·
- * `resident-reach-4cli` 세 테스트는 여전히 좁은 spec 을 손으로 만든다. 셋 다 스킬 게이팅과
- * 무관한 단일 `.uzys-agent-harness/*.sh` 엔트리만 보므로 현재 무해하지만, "모든 자리가 여기를
+ * **남은 자리(정직하게)**: `resident-reach-4cli` 테스트는 여전히 좁은 spec 을 손으로 만든다. 스킬
+ * 게이팅과 무관한 `.uzys-agent-harness/*.sh` 엔트리만 보므로 현재 무해하지만, "모든 자리가 여기를
  * 부른다"고 읽으면 틀린다.
  *
  * `cli` 는 받지 않는다 — `buildManifest` 도 `applies` 도 그 필드를 읽지 않는다(계측 spec 들이
@@ -468,7 +467,7 @@ export function buildManifest(spec: AssetSpec): AssetEntry[] {
   // #409 — 스킬은 **전부 디렉터리 단위**로 등록한다. 파일 단위 예외가 하나 있었고 사고를 냈다:
   // 스킬 경로를 다루는 코드가 "항상 디렉터리"를 가정해 뒤에 `/SKILL.md` 를 붙여 없는 경로를 만들고,
   // 상주 계측이 **조용히 0으로 셌다**(ADR-083). 파일 단위는 `references/` 를 나중에 붙여도 배포에서
-  // 조용히 빠진다. 게이트가 이 통일을 강제한다: tests/skill-registration-uniform.test.ts
+  // 조용히 빠진다. 새 스킬도 디렉터리 단위로 더한다.
   for (const sd of COMMON_SKILL_DIRS) {
     m.push({
       source: `skills/${sd}`,

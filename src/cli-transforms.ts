@@ -33,6 +33,7 @@ import type { JudgedWrite } from "./install-writes.js";
 import {
   composeMcpJson,
   droppedMcpServers,
+  fillProject,
   type McpChoice,
   type McpJson,
   parseTrackMcpMap,
@@ -194,12 +195,13 @@ export interface CliTransformParams {
  * 렌더 경로는 두지 않는다 — 그런 자리가 하나라도 남으면 거기서만 기록된 선택 서버가 사라진다.
  */
 export function renderHarnessMcp(harnessRoot: string, choice: McpChoice): McpJson {
-  return composeMcpJson({
+  const mcp = composeMcpJson({
     ...mcpSources(harnessRoot),
     tracks: choice.spec.tracks,
     chosen: (rows) => selectedMcpServers(rows, choice),
     dropped: (rows) => droppedMcpServers(rows, choice.excluded),
   });
+  return fillProject(mcp, choice.projectDir);
 }
 
 /**
@@ -260,12 +262,14 @@ function trackRows(harnessRoot: string): TrackMcpRow[] {
 export function renderEverySelectableMcp(
   harnessRoot: string,
   tracks: ReadonlyArray<Track>,
+  projectDir: string,
 ): McpJson {
-  return composeMcpJson({
+  const mcp = composeMcpJson({
     ...mcpSources(harnessRoot),
     tracks,
     chosen: (rows) => [...selectableMcpServers(rows).keys()],
   });
+  return fillProject(mcp, projectDir);
 }
 
 /**

@@ -13,7 +13,7 @@
  */
 
 import { jsonKeys } from "../adapters/json-keys.js";
-import type { McpJson } from "../mcp-merge.js";
+import { type McpJson, withHome } from "../mcp-merge.js";
 
 export interface RenderOpencodeJsonParams {
   /** Template content (templates/opencode/opencode.json.template). */
@@ -68,7 +68,10 @@ function toOpencode(cfg: McpJson["mcpServers"][string]): OpencodeMcp {
           headers: { Authorization: `Bearer {env:${cfg.auth.bearerEnv}}` },
         };
   }
-  const local: OpencodeLocalMcp = { type: "local", command: [cfg.command, ...cfg.args] };
+  const local: OpencodeLocalMcp = {
+    type: "local",
+    command: [cfg.command, ...withHome(cfg.args, "{env:HOME}")],
+  };
   if (cfg.env && Object.keys(cfg.env).length > 0) local.environment = { ...cfg.env };
   return local;
 }
