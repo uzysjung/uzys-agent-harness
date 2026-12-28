@@ -4,7 +4,7 @@ description: >-
   Select models, reasoning effort, and delegation boundaries for a task. Use when
   choosing direct execution versus subagents, allocating side work or independent
   verification, or reducing multi-agent token and context overhead. One
-  session holds the context and judges every result; other agents may take any part where that pays.
+  session holds the context, builds what depends on it, and judges every result; clearly specified parts may go to other agents where that finishes sooner.
 ---
 
 # Model Orchestration
@@ -19,8 +19,9 @@ project requirements remain binding.
 
 The current session normally holds the user's intent and relevant project context.
 That session keeps the goal and the context from start to finish. It chooses the
-execution structure and owns integration and final acceptance. As long as it can
-still judge every result, any part of the work may go to another agent; §2, §3, and
+execution structure and owns integration and final acceptance. It builds what depends
+on that context itself. Work with clear requirements and a result tests can judge may
+go to another agent, a lighter model included, when that finishes sooner; §2, §3, and
 §5 say when that pays. Roles describe responsibilities, not model
 names or a requirement for separate workers.
 
@@ -126,9 +127,10 @@ new counterexamples or making a judgment.
 ## 3. Make additional contexts earn their cost
 
 Add a worker when it gets the outcome sooner or better than the session doing the
-work itself. Any part another agent can carry on its own may go — a small
-implementation, test cases, another API of an existing shape, a side build or check,
-a search, a whole flow — but being separable is not itself the benefit. The main
+work itself. A part may go when its requirements are clear, tests can judge its result,
+and the worker can do it well from what it is handed — a small implementation, test
+cases, another API of an existing shape, a side build or check, a search, a whole
+flow — but being separable is not itself the benefit. The main
 session keeps the context, hands over what the worker needs, and judges what comes
 back. The benefits are needed expertise or tools, useful
 context or permission isolation, independent verification where §5 calls for it,
