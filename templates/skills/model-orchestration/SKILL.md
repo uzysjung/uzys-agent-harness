@@ -21,9 +21,10 @@ The current session normally holds the user's intent and relevant project contex
 That session keeps the goal and the context from start to finish. It chooses the
 execution structure and owns integration and final acceptance. It builds what depends
 on that context itself. Work with clear requirements and a result tests can judge may
-go to another agent, a lighter model included, when that finishes sooner; §2, §3, and
-§5 say when that pays. Roles describe responsibilities, not model
-names or a requirement for separate workers.
+go to another agent, a lighter model included, when that finishes sooner (§3). The
+other reasons to bring in another agent are in §2 (planning and design), §3
+(expertise, isolation, parallel work), and §5 (independent verification). Roles
+describe responsibilities, not model names or a requirement for separate workers.
 
 Keep tightly coupled work together when a handoff would mostly make another
 agent reconstruct the same understanding. Completing the task in one capable
@@ -71,12 +72,12 @@ right answer (which screens, layout, navigation, or information structure serve 
 user best, how to divide menus and how deep to go), and for a very complex technical
 design. Have it draft or review that part. Planning here means deciding what to
 build, not a routine task plan. Direction, scoping, and design that a spec or an
-established pattern already settles stay with the session, as do implementation and
-verification whose answer can be checked. When a judgment
+established pattern already settles stay with the session. Implementation and
+verification whose answer can be checked do not need the strongest model either; §1
+and §3 say when they may go to another agent. When a judgment
 stalls mid-task or a problem needs a fresh angle, first measure what you can (run
 it, check the data, read the code) and bring in the strongest model only if the
-judgment still splits. Well-specified work may go to a subagent or a lighter
-model (§3). Work with no judgment at all, such as link checks or confirming that a
+judgment still splits. Work with no judgment at all, such as link checks or confirming that a
 rebased change matches the reviewed one, goes to tools or direct execution.
 
 When the user is choosing a direction with no single right answer (a name, a brand
@@ -126,13 +127,13 @@ new counterexamples or making a judgment.
 
 ## 3. Make additional contexts earn their cost
 
-Add a worker when it gets the outcome sooner or better than the session doing the
-work itself. A part may go when its requirements are clear, tests can judge its result,
-and the worker can do it well from what it is handed — a small implementation, test
-cases, another API of an existing shape, a side build or check, a search, a whole
-flow — but being separable is not itself the benefit. The main
-session keeps the context, hands over what the worker needs, and judges what comes
-back. The benefits are needed expertise or tools, useful
+Add a worker for a concrete benefit; being separable is not itself one. Building work
+may go when its requirements are clear, tests can judge its result, the worker can do
+it well from what it is handed, and that finishes sooner than the session doing it: a
+small implementation, test cases, another API of an existing shape, a side build, a
+whole flow. A search or a side check may go when the session can confirm the answer
+from what comes back. The main session keeps the context, hands over what the worker
+needs, and judges what comes back. The other benefits are needed expertise or tools, useful
 context or permission isolation, independent verification where §5 calls for it,
 and genuinely parallel work that shortens the critical path after startup and
 integration costs. Compare each with direct or batched tool use and continuing an
