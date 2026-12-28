@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-27
-- PR: #PRN
+- PR: #1139
 - Issue: #1126
 - Amends: ADR-122 결정 2 · 결정 5(배포 앵커와 `model-orchestration` · `objective-brief` · `implementer`) · ADR-125(배포 앵커 문장은 그대로 두던 것)
 - Context: 새 북극성(#1119)은 한 세션이 맥락을 이해하고 처음부터 끝까지 중심을 잡으면 여러 에이전트를 쓰는 데 따로 제한을 두지 않고, 얼마나
