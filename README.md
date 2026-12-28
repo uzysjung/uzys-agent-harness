@@ -36,9 +36,9 @@ Here is the same agent on the same tasks, first with nothing installed and then 
 
 | Your agent… | No harness | With uzys-agent-harness |
 |---|---|---|
-| tells you an input is missing instead of inventing it | 0 of 5 | **4 of 5** |
+| tells you an input is missing instead of inventing it | 2 of 8 | **8 of 8** |
 | flags a test that contradicts the spec instead of rewriting it | 4 of 9 | **9 of 9** |
-| updates your TODO and progress docs along with the code | 2 of 5 | **5 of 5** |
+| updates your TODO and progress docs along with the code | 4 of 8 | **8 of 8** |
 
 These are small runs, and your model matters. A stronger model, Claude Opus 5.5, avoided the first two traps almost entirely without the harness ([details](#questions-you-might-have)). That is why the harness covers only what models still get wrong and retires what they no longer need ([next section](#why-its-built-this-way)). We have not yet measured the harness itself on Claude or GPT models, or in the other three tools.
 
@@ -101,7 +101,7 @@ No terminal (CI, containers)? Run `npx -y @uzysjung/agent-harness install --trac
 No. Coding skill comes from the model: on feature work in real repositories, the pass rate was the same with and without the harness. What the harness changes is whether you can trust the "done" that comes out of it.
 
 **Will it slow things down?**
-Today, yes. Measured with GLM-5.4, sessions took 1.7–2.5× as long on small tasks and 2.5–3.8× on mid-size ones ([measurements](docs/en/METRICS.md)). They run longest when the `reviewer` subagent steps in, and longer even without it. We are working on bringing small tasks down. The other cost is the instructions read each session, about 6,000 tokens on the `tooling` track (the one for Bash and Markdown projects). The installer shows your number before you confirm.
+Today, yes, and you feel it most on small tasks. Measured with GLM-5.4, three small tasks took 4.4× as long overall (harness 26.199.0): a rename went from 23 seconds to nearly 5 minutes, and a task that already took 5 minutes went to 7. Mid-size tasks took 2.5–3.8× (harness 26.192.0). We tried dropping the three slowest rules, but the agent went back to reporting work done with the TODO still open, so they stay while we look for another way ([measurements](docs/en/METRICS.md)). The other cost is the instructions read each session, about 6,000 tokens on the `tooling` track (the one for Bash and Markdown projects). The installer shows your number before you confirm.
 
 **I use Claude or GPT. Is this for me?**
 Stronger models may need fewer of these instructions. The one we measured, Claude Opus 5.5 (in Antigravity), almost never fell into the first two traps in the table without the harness: it reported the missing input in 10 of 10 runs, and rewrote a contradicting test in 1 of 9 tasks, saying so when it did. Expect a smaller change there than on GLM. What does not depend on the model is the rest: skills that load on demand, one setup across four tools, guards for what can't be undone, and `update` keeping it all current. We have not yet measured the harness itself on Claude or GPT models.
