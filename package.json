@@ -1,6 +1,6 @@
 {
   "name": "@uzysjung/agent-harness",
-  "version": "26.199.0",
+  "version": "26.200.0",
   "description": "Working principles, rules & skills that help your AI agent set the goal, stay on it, and finish the job — for Claude Code, Codex, OpenCode & Antigravity",
   "type": "module",
   "publishConfig": {
