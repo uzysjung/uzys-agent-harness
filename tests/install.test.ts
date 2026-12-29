@@ -11,6 +11,7 @@ import {
 } from "../src/commands/install.js";
 import { renderInstallHeader } from "../src/commands/install-render.js";
 import { estimateTokens } from "../src/context-cost.js";
+import { EXTERNAL_ASSETS } from "../src/external-assets.js";
 import { type BaselineReport, type InstallReport, runInstall } from "../src/installer.js";
 import { DEFAULT_OPTIONS, type InstallSpec, type Track } from "../src/types.js";
 
@@ -1815,6 +1816,43 @@ describe("renderFinalSummary FILL row — populate 안내는 깔린 경우에만
     });
     expect(row).toContain("FILL: … -->");
     expect(row).not.toContain("audit-harness-fit");
+  });
+});
+
+// #1128 — 문서 스킬은 Python · LibreOffice · Poppler 가 이미 있다고 전제한다. 말해 주지 않으면 첫 제안서를 시킨 뒤에야
+// 에이전트가 도구를 받느라 시간을 쓴다. 안 깔린 CLI 에서는 말하지 않는다.
+describe("renderFinalSummary — 문서 스킬이 쓰는 프로그램 안내 (#1128)", () => {
+  async function screen(ok: boolean | undefined): Promise<string> {
+    const { renderFinalSummary } = await import("../src/commands/install-render.js");
+    const asset = EXTERNAL_ASSETS.find((a) => a.id === "anthropic-document-skills");
+    if (asset === undefined) throw new Error("anthropic-document-skills 가 카탈로그에 없다");
+    const attempted = ok === undefined ? [] : [{ asset, ok }];
+    const report = {
+      ...fakeReport,
+      external: {
+        attempted,
+        succeeded: ok ? 1 : 0,
+        skipped: ok === false ? 1 : 0,
+        excludedByCli: [],
+      },
+    };
+    const spec: InstallSpec = {
+      tracks: ["executive"],
+      options: { withCodexTrust: false },
+      cli: ["claude"],
+      projectDir: "/p",
+    };
+    const lines: string[] = [];
+    renderFinalSummary((m) => lines.push(m), spec, report, false);
+    return lines.join("\n");
+  }
+
+  it("깔렸으면 따로 깔아야 할 프로그램을 말하고, 못 깔았거나 고르지 않았으면 말하지 않는다", async () => {
+    const installed = await screen(true);
+    for (const tool of ["Python 3", "LibreOffice", "Poppler", "Pandoc"])
+      expect(installed).toContain(tool);
+    expect(await screen(false)).not.toContain("LibreOffice");
+    expect(await screen(undefined)).not.toContain("LibreOffice");
   });
 });
 

@@ -1052,7 +1052,7 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     id: "anthropic-document-skills",
     tier: "official", // anthropics/skills 144k
     description:
-      "Anthropic document skills — pptx / docx / xlsx / pdf authoring with real scripts (slide duplication, OOXML validation, thumbnails). For document deliverables",
+      "Anthropic document skills — pptx / docx / xlsx / pdf authoring with real scripts (slide duplication, OOXML validation, thumbnails). For document deliverables. Needs Python 3, LibreOffice, and Poppler installed (docx also Pandoc)",
     category: "business",
     source: "anthropics",
     condition: { kind: "any-track", tracks: ["executive", "full"] },
