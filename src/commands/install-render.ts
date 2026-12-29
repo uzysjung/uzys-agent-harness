@@ -997,6 +997,12 @@ export function renderFinalSummary(
   // #711 — 이번 렌더에 원격 MCP 서버가 있으면 첫 사용 로그인 · 토큰 안내
   const remote = (report.shared ?? []).find((f) => f.path === ".mcp.json")?.remote ?? [];
   for (const line of remoteMcpNextLines(remote, spec.cli)) log(`${" ".repeat(16)} ${line}`);
+  // #1128 — 문서 스킬은 이 프로그램들이 이미 있다고 전제하고 하네스는 깔지 않는다. 실제로 깔린 때만 말한다
+  if (report.external?.attempted.some((r) => r.ok && r.asset.id === "anthropic-document-skills")) {
+    log(
+      `${" ".repeat(16)} Document skills (pptx · docx · xlsx · pdf) run Python 3, LibreOffice, and Poppler (docx also Pandoc). The harness does not install these — install them before the first document`,
+    );
+  }
   // #551 리뷰 N2 — 첫 접촉 `AGENTS.md`(설치자 파일 + 하네스 블록)에는 스캐폴드를 넣지 않는다. 그 파일에 FILL 이 실제로
   // 없으면 FILL 안내에서 뺀다(안 쓴 것을 쓴 것처럼 알리지 않는다)
   // #636 — 하네스가 **새로 만든** CLAUDE.md 는 FILL 프롬프트를 갖고 태어나므로 그대로 안내한다.

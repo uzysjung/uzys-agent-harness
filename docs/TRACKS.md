@@ -21,7 +21,7 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 | `data` | Python data work — DuckDB, PySide6 |
 | `tooling` | Bash + Markdown projects with no app stack (a CLI, a docs repo, this harness itself) |
 | `full` | Every dev track at once |
-| `executive` | Proposals, due diligence, decks, financial models |
+| `executive` | Proposals, due diligence, decks, financial models. The document skills and the `strategist` agent install on Claude Code only; the other CLIs get the common rules and skills |
 | `project-management` | PM work. Installs the common rules and skills only; nothing PM-specific yet |
 | `growth-marketing` | Marketing work. Installs the common rules and skills only; add `marketingskills` if you want it |
 
@@ -107,7 +107,7 @@ One more skill ships inside the harness and follows the track, not the catalog �
 | Asset | What | Tracks |
 |---|---|---|
 | `anthropic-data-plugin` | Visualization + SQL exploration (Anthropic official) | `data` · `full` |
-| `anthropic-document-skills` | pptx / docx / xlsx / pdf authoring (Anthropic official) | `executive` · `full` |
+| `anthropic-document-skills` | pptx / docx / xlsx / pdf authoring (Anthropic official, Claude Code only). Runs Python 3, LibreOffice, and Poppler, plus Pandoc for docx — the harness does not install these | `executive` · `full` |
 | `finance-skills` | Financial analyst, SaaS metrics, investment advisor (3 skills) | opt-in |
 | `marketingskills` | CRO, copywriting, SEO / AI-SEO, ads, growth | opt-in |
 

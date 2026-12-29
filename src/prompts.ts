@@ -130,7 +130,7 @@ export const TRACK_LABELS: Record<Track, string> = {
   "ssr-htmx-hono": "ssr-htmx-hono — htmx + Hono (TypeScript) + daisyUI",
   "ssr-nextjs": "ssr-nextjs — Next.js (App Router)",
   data: "data — Python data / DuckDB / PySide6",
-  executive: "executive — proposals / DD / pitch",
+  executive: "executive — proposals / DD / pitch (document skills: Claude Code only)",
   full: "full — all dev capabilities",
   "project-management": "project-management — PM work (common rules & skills only)",
   "growth-marketing": "growth-marketing — marketing work (common rules & skills only)",

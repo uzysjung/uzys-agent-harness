@@ -134,7 +134,7 @@ Claude Code, Codex, OpenCode, Antigravity가 같은 원칙과 규칙, 스킬을 
 | Python 데이터 작업 (DuckDB, PySide6) | `data` |
 | Bash와 Markdown 도구 | `tooling` |
 | 위 개발 트랙 전부 | `full` |
-| 제안서와 발표 자료 | `executive` |
+| 제안서와 발표 자료 (문서 스킬은 Claude Code에만 설치, Python · LibreOffice · Poppler 필요) | `executive` |
 | PM 업무 · 마케팅 (아직 전용 구성 없이 공통 구성만 설치) | `project-management` · `growth-marketing` |
 
 어느 트랙을 골라도 작업 원칙과 핵심 스킬은 같습니다. 트랙은 맞는 스택 스킬, MCP 서버, 플러그인을 미리 체크해 둘 뿐입니다. 무엇이든 바꿀 수 있고(`--with`, `--without`), 트랙을 여러 개 골라도 됩니다. 자세한 내용은 [docs/TRACKS.md](docs/TRACKS.md)를 참고하세요.
