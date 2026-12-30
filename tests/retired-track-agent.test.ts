@@ -19,7 +19,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { uninstallAction } from "../src/commands/uninstall.js";
-import { hashContent, readInstallLog, writeInstallLog } from "../src/install-log.js";
+import {
+  hashContent,
+  type InstallLog,
+  installLogPath,
+  readInstallLog,
+} from "../src/install-log.js";
 import { runInstall } from "../src/installer.js";
 import type { Track } from "../src/types.js";
 import { runUpdateMode, type UpdateModeReport } from "../src/update-mode.js";
@@ -40,6 +45,11 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
+/** 은퇴 전 판이 쓴 기록 — 이 판의 writer 는 "체크섬을 가려냈다"는 표시를 달기 때문에(ADR-130) 옛 기록은 표시 없이 직접 쓴다. */
+const writeOldLog = (log: InstallLog): void => {
+  const { checksumsSettled: _, ...old } = log;
+  writeFileSync(installLogPath(dir), JSON.stringify(old));
+};
 const read = (p: string): string => readFileSync(join(dir, p), "utf8");
 const put = (p: string, text: string): void => {
   mkdirSync(dirname(join(dir, p)), { recursive: true });
@@ -93,7 +103,7 @@ function installed(
       { path: AGENT, change: "displaced", notes: [backup] },
     ];
   }
-  writeInstallLog(dir, log);
+  writeOldLog(log);
 }
 
 const update = (): UpdateModeReport => runUpdateMode(dir, join(ROOT, "templates"), ROOT);
@@ -168,7 +178,7 @@ describe("파일을 열거하지 않던 기록(v26.125 이하) — 백업하고 
     delete log.policyFiles;
     delete log.skillFiles;
     delete log.externalFiles;
-    writeInstallLog(dir, log);
+    writeOldLog(log);
   };
 
   it("바로 `uninstall` 해도 라이브에 남지 않고 바이트는 백업에 있다", () => {
@@ -201,7 +211,7 @@ describe("항목은 남아 있지만 뺐거나 트랙이 빠진 새 형식 기�
     installed([...tracks], live, o);
     const log = readInstallLog(dir);
     if (log === null) throw new Error("설치 기록이 없다");
-    writeInstallLog(dir, excluded ? { ...log, excluded: [...excluded] } : log);
+    writeOldLog(excluded ? { ...log, excluded: [...excluded] } : log);
   };
 
   it.each(
