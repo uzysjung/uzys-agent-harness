@@ -26,6 +26,7 @@ button:disabled{opacity:.45;cursor:default}
 .ab>div+div .k{color:var(--hot)}.eq>div+div{box-shadow:none}.eq>div+div .k{color:inherit}
 .ab img{width:100%;display:block;border-radius:8px;border:1px solid var(--line)}
 .ab ul{margin:0;padding-left:1.15em}.ab li{margin:4px 0}.ab+.ab,.ab+.rows{margin-top:16px}.rows+p,.ab+p{margin-top:28px}.steps+.rows,.nums+.rows,table+.rows{margin-top:16px}
+a{color:var(--hot);text-underline-offset:3px}
 .say{border-left:3px solid var(--line);padding-left:12px;color:var(--soft);margin:0 0 12px}
 code{font:500 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:light-dark(#eaeef2,#2a323d);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere}
 .cmds{display:grid;gap:12px;margin:0}.cmds div{display:grid;gap:2px}
@@ -85,7 +86,9 @@ const EN={now:'Now',then:'After',recAll:'Pick all recommendations',ask:'{n} to d
 const S=window.SHEET,L=S.lang||'ko',T={...(L==='ko'?KO:EN),...S.ui},F=(k,v)=>T[k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
 document.documentElement.lang=L;
 const $=i=>document.getElementById(i), e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rich=s=>e(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+// 링크는 https 주소와 같은 폴더의 파일만 받는다. 그 밖의 주소는 글자로 남는다
+const link=s=>s.replace(/(`[^`]+`)|\[([^\[\]]+)\]\((https:\/\/[^\s()`*]+|[^\s()`*:\/][^\s()`*:]*)\)/g,(m,c,n,u)=>c||`<a href="${u}" target="_blank" rel="noopener">${n}</a>`);
+const rich=s=>link(e(s)).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 document.title=S.title;
 const side=(x,k)=>`<div><span class="k">${e(k)}${x.title?': '+rich(x.title):''}</span>${x.img?`<img src="${e(x.img)}" alt="${e(x.alt||x.title||k)}">`:''}${x.quote?`<p class="say">${rich(x.quote)}</p>`:''}${x.text?`<p>${rich(x.text)}</p>`:''}${x.items?`<ul>${x.items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}${x.cmds?`<div class="cmds">${x.cmds.map(([c,d])=>`<div><span><code>${e(c)}</code></span><span>${rich(d)}</span></div>`).join('')}</div>`:''}</div>`;
 const ab=x=>`<div class="ab${x.eq?' eq':''}">${side(x.before,(x.labels||[T.now])[0])}${side(x.after,(x.labels||['',T.then])[1])}</div>`;
@@ -96,7 +99,7 @@ const B={compare:b=>ab(b),
  table:b=>`<table class="t3"><thead><tr>${b.head.map(h=>`<th>${e(h)}</th>`).join('')}</tr></thead><tbody>${b.items.map(r=>`<tr>${r.map((c,i)=>`<td${b.head[i]?` data-h="${e(b.head[i])}"`:''}>${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
 const block=b=>{const h=(b.text?`<p>${rich(b.text)}</p>`:'')+(B[b.type]?B[b.type](b):'');return b.more?`<details><summary>${e(b.more)}</summary>${h}</details>`:h};
 const Q=S.questions;
-$('app').innerHTML=`<h1>${rich(S.title)}</h1><p class="lead">${rich(S.lead)}</p><p style="margin-top:20px"><button type="button" class="ghost" id="rec">${e(T.recAll)}</button></p>`+
+$('app').innerHTML=`<h1>${rich(S.title)}</h1><p class="lead">${rich(S.lead)}</p>${Q.some(q=>q.options.some(o=>o.rec))?`<p style="margin-top:20px"><button type="button" class="ghost" id="rec">${e(T.recAll)}</button></p>`:''}`+
  S.sections.map(s=>`<section><h2>${rich(s.title)}</h2>${s.blocks.map(block).join('')}</section>`).join('')+
  `<section id="qs"><h2>${e(F('ask',{n:Q.length}))}</h2><div id="prev"><p>${e(T.prev)}</p><pre id="prev-t"></pre></div>${Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${rich(q.title)}</h3>${q.why?`<p>${rich(q.why)}</p>`:''}${q.before?ab(q):''}<fieldset><legend>${e(T.pick)}</legend>${q.options.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span><b>${rich(o.label)}</b>${o.rec?`<i>${e(T.rec)}</i>`:''}${o.tag?`<i>${e(o.tag)}</i>`:''}${o.desc?`<small>${rich(o.desc)}</small>`:''}</span></label>`).join('')}</fieldset><textarea id="q${i}-n" rows="1" aria-label="${e(F('noteFor',{n:i+1}))}" placeholder="${e(T.note)}"></textarea>${q.ifnot?`<p class="ifnot">${e(T.ifnot)}${rich(q.ifnot)}</p>`:''}</div>`).join('')}</section>
  <section><h2>${e(T.more)}</h2><textarea id="all-n" rows="3" aria-label="${e(T.more)}" placeholder="${e(T.moreHint)}"></textarea><p id="spot" class="ifnot">${e(T.afterFile)}</p>
@@ -124,7 +127,7 @@ const save=k=>{touched[k]=1;clearTimeout(timer);timer=setTimeout(store,600)};
 addEventListener('beforeunload',e=>{if((done()||extra())&&text()!==kept)e.preventDefault()});
 Q.forEach((q,i)=>{q.options.forEach((_,j)=>$(`q${i}-${j}`).addEventListener('change',()=>{paint();save('q'+i)}));$(`q${i}-n`).addEventListener('input',()=>{paint();save('q'+i)})});
 $('all-n').addEventListener('input',()=>{paint();save('all')});
-$('rec').addEventListener('click',()=>{Q.forEach((q,i)=>{const j=q.options.findIndex(o=>o.rec);if(j>=0&&val(i).c<0){$(`q${i}-${j}`).checked=true;save('q'+i)}});paint();$('qs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('rec')?.addEventListener('click',()=>{Q.forEach((q,i)=>{const j=q.options.findIndex(o=>o.rec);if(j>=0&&val(i).c<0){$(`q${i}-${j}`).checked=true;save('q'+i)}});paint();$('qs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const fall=w=>{$('fall').classList.add('on');$('out').textContent=text();$('why').textContent=w;$('fall').scrollIntoView({block:'center'})};
 $('send').addEventListener('click',async()=>{const t=text();if(!cm){fall(T.file);copy();return}$('send').disabled=true;say(T.sending,'');
  try{if(new TextEncoder().encode(t).length>4000)throw 0;const a=await cm.anchorFor($('spot'));await cm.sendToClaude({anchor:a,text:t});sent=kept=t;$('fall').classList.remove('on');store();paint()}
