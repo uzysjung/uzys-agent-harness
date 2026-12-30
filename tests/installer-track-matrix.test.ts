@@ -112,6 +112,7 @@ describe("Track matrix — v0.5.0 신규 Track", () => {
       "external-model-consult",
       "natural-korean",
       "multi-model-debate",
+      "market-ready",
     ];
     // #971 — benchmark-checklist 도 opt-in 번들 스킬이다.
     const optIn = [

@@ -15,8 +15,8 @@
         "tokens": 3973
       },
       "firing": {
-        "items": 16,
-        "tokens": 2022
+        "items": 17,
+        "tokens": 2084
       }
     },
     "tooling": {
@@ -25,8 +25,8 @@
         "tokens": 4085
       },
       "firing": {
-        "items": 16,
-        "tokens": 2022
+        "items": 17,
+        "tokens": 2084
       }
     },
     "csr-supabase": {
@@ -35,8 +35,8 @@
         "tokens": 4165
       },
       "firing": {
-        "items": 17,
-        "tokens": 2143
+        "items": 18,
+        "tokens": 2205
       }
     },
     "csr-fastify": {
@@ -45,8 +45,8 @@
         "tokens": 4165
       },
       "firing": {
-        "items": 17,
-        "tokens": 2143
+        "items": 18,
+        "tokens": 2205
       }
     },
     "csr-fastapi": {
@@ -55,8 +55,8 @@
         "tokens": 4165
       },
       "firing": {
-        "items": 17,
-        "tokens": 2143
+        "items": 18,
+        "tokens": 2205
       }
     },
     "ssr-htmx": {
@@ -65,8 +65,8 @@
         "tokens": 4321
       },
       "firing": {
-        "items": 16,
-        "tokens": 2022
+        "items": 17,
+        "tokens": 2084
       }
     },
     "ssr-htmx-fastify": {
@@ -75,8 +75,8 @@
         "tokens": 4143
       },
       "firing": {
-        "items": 16,
-        "tokens": 2022
+        "items": 17,
+        "tokens": 2084
       }
     },
     "ssr-htmx-hono": {
@@ -85,8 +85,8 @@
         "tokens": 4270
       },
       "firing": {
-        "items": 16,
-        "tokens": 2022
+        "items": 17,
+        "tokens": 2084
       }
     },
     "ssr-nextjs": {
@@ -95,8 +95,8 @@
         "tokens": 4165
       },
       "firing": {
-        "items": 17,
-        "tokens": 2143
+        "items": 18,
+        "tokens": 2205
       }
     },
     "data": {
@@ -105,8 +105,8 @@
         "tokens": 3973
       },
       "firing": {
-        "items": 17,
-        "tokens": 2094
+        "items": 18,
+        "tokens": 2156
       }
     },
     "executive": {
@@ -125,8 +125,8 @@
         "tokens": 4277
       },
       "firing": {
-        "items": 18,
-        "tokens": 2215
+        "items": 19,
+        "tokens": 2277
       }
     },
     "project-management": {
@@ -169,6 +169,7 @@
     "gemini-delegate": 168,
     "chatgpt-delegate": 172,
     "genspark-delegate": 207,
-    "benchmark-checklist": 95
+    "benchmark-checklist": 95,
+    "market-ready": 62
   }
 }
