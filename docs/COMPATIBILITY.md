@@ -78,11 +78,11 @@ stale row fails the build rather than misleading you.
 
 <!-- AUTO-GEN:CATALOG:START -->
 
-> **Generated** by `scripts/gen-compatibility.mjs` — do not edit by hand. assets **61** (official 27 / vetted 31 / experimental 3) · 🟢 verified **34/61**. Tier source of truth: `src/external-assets.ts`; drift watcher: `trust-tier-drift.yml`.
+> **Generated** by `scripts/gen-compatibility.mjs` — do not edit by hand. assets **62** (official 28 / vetted 31 / experimental 3) · 🟢 verified **34/62**. Tier source of truth: `src/external-assets.ts`; drift watcher: `trust-tier-drift.yml`.
 >
 > **🟢 = installability proven by running the real install** (Docker container or registry lookup, decided by delivery method). The date 2026-06-06 is when the verification batch ran — **not a per-asset verification date**. Per-asset history is in the [CHANGELOG](../CHANGELOG.md).
 
-#### 🔄 Workflow (12)
+#### 🔄 Workflow (13)
 
 | id | tier | install target | reaches | verified |
 |---|---|---|---|---|
@@ -90,6 +90,7 @@ stale row fails the build rather than misleading you.
 | `compaction-handoff` | official | templates (`--with compaction-handoff`) | 4-CLI (bundled skill dir) | 🟡 local |
 | `user-centered-explanation` | official | templates (`--with user-centered-explanation`) | 4-CLI (bundled skill dir) | 🟡 local |
 | `north-star` | official | templates (`--with north-star`) | 4-CLI (bundled skill dir) | 🟡 local |
+| `market-ready` | official | templates (`--with market-ready`) | 4-CLI (bundled skill dir) | 🟡 local |
 | `recurrence-prevention` | official | templates (`--with recurrence-prevention`) | 4-CLI (bundled skill dir) | 🟡 local |
 | `gh-issue-workflow` | official | templates (`--with gh-issue-workflow`) | 4-CLI (bundled skill dir) | 🟡 local |
 | `model-orchestration` | official | templates (`--with model-orchestration`) | 4-CLI (bundled skill dir) | 🟡 local |

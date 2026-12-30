@@ -14,9 +14,10 @@
     },
     {
       "title": "Workflow skills",
-      "description": "Direction, issues, briefs, harness fit, delegation, outside models, CI runners, Korean prose.",
+      "description": "Direction, launch steps, issues, briefs, harness fit, delegation, outside models, CI runners, Korean prose.",
       "skills": [
         "north-star",
+        "market-ready",
         "gh-issue-workflow",
         "objective-brief",
         "audit-harness-fit",

@@ -4,13 +4,14 @@
 
 uzys-agent-harness에 들어 있는 직접 만든 스킬입니다. 이름을 외울 필요는 없습니다. 평소 말로 부탁하면 에이전트가 맞는 스킬을 부릅니다. Claude Code에서는 `/north-star`처럼 이름으로 직접 부를 수도 있습니다.
 
-개발 트랙에는 14종이 미리 체크돼 있고(`ui-visual-review`는 React와 Next.js 트랙에만 더해집니다), 필요 없는 것은 설치 화면이나 `--without <이름>`으로 뺍니다. `executive` 트랙에는 `north-star`, `objective-brief`, `gh-issue-workflow`, `multi-persona-review`, `compaction-handoff`, `audit-harness-fit` 여섯 가지가 들어갑니다.
+개발 트랙에는 15종이 미리 체크돼 있고(`ui-visual-review`는 React와 Next.js 트랙에만 더해집니다), 필요 없는 것은 설치 화면이나 `--without <이름>`으로 뺍니다. `executive` 트랙에는 `north-star`, `objective-brief`, `gh-issue-workflow`, `multi-persona-review`, `compaction-handoff`, `audit-harness-fit` 여섯 가지가 들어갑니다.
 
 ## 방향을 정하고 일을 맡길 때
 
 | 스킬 | 해 주는 일 | 이렇게 말해 보세요 |
 |---|---|---|
 | `north-star` | 누구를 위해 무엇을 어디까지 이룰지, 하지 않을 일은 무엇인지 물어 `docs/NORTH_STAR.md` 한 장으로 정리합니다. 설계할 때와 만드는 중간, 끝낼 때 그 한 장에 맞는지 봅니다. | "북극성 정하자", "이 기능이 우리 방향에 맞아?" |
+| `market-ready` | 서비스를 첫 출시까지 여덟 단계로 끌고 갑니다. 잘된 서비스들의 공통점을 찾고, 눌러 볼 수 있는 프로토타입과 출시 조건을 확인받은 뒤 만듭니다. 출시한 뒤 기능을 더할 때, 방향이 바뀌어 순서를 다시 짤 때, 화면과 글을 보여 주기 전 점검에도 씁니다. | "출시 준비하자", "이 기능 추가하자", "화면 점검해 줘" |
 | `objective-brief` | 부탁을 목표와 맥락, 할 일과 하지 않을 일, 완료 기준이 담긴 작업 지시서로 바꾸고 에이전트가 스스로 정할 일과 물어볼 일을 나눕니다. 한 줄 질문이나 작은 수정에는 쓰지 않습니다. | "브리프로 정리해 줘" |
 | `gh-issue-workflow` | 일을 GitHub 이슈로 나누고 묶어 순서를 정하며, 결정은 이유와 함께 이슈 본문에 남깁니다. 이슈를 만들거나 고치는 일은 부탁했을 때만 합니다. | "이슈로 등록해 줘", "우선순위 다시 잡자" |
 

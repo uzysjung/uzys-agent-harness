@@ -27,6 +27,7 @@ npx -y @uzysjung/agent-harness
 | 이럴 때 | 이렇게 돕습니다 |
 |---|---|
 | **방향을 정할 때** | 누구를 위해 무엇을 이루고 무엇은 하지 않을지 물어 한 장으로 정리합니다. 만드는 중에도 이 기준에 맞는지 살핍니다. (`north-star`) |
+| **출시까지 갈 때** | 공통점 조사, 프로토타입, 출시 조건, 마일스톤, 구현을 여덟 단계로 이어 갑니다. 중요한 단계마다 확인을 받고 넘어갑니다. (`market-ready`) |
 | **일을 맡길 때** | 목표와 맥락, 할 일과 하지 않을 일, 완료 기준을 작업 지시서로 정리합니다. 스스로 정할 일과 물어볼 일도 나눕니다. (`objective-brief`) |
 | **할 일이 많아질 때** | GitHub 이슈로 나누고 순서를 정합니다. 결정한 내용과 이유도 이력으로 남습니다. (`gh-issue-workflow`) |
 | **내가 결정해야 할 때** | 무엇이 달라지는지, 어떤 선택지가 있고 무엇을 추천하는지 알기 쉽게 설명합니다. (`user-centered-explanation`) |
@@ -44,7 +45,7 @@ npx -y @uzysjung/agent-harness
 
 | 스택 | 필수 | 추천 |
 |---|---|---|
-| **공통**<br>`base` | 작업 원칙, 규칙 5종(Git · 변경 관리 · 문서 · 테스트 · 배포), 구현 · 검토 에이전트\*, `.env` · 잠금 파일 · 인증서 편집 차단\* | uzys 스킬 14종, 최신 라이브러리 문서 조회(`context7`), GitHub Actions 틀 |
+| **공통**<br>`base` | 작업 원칙, 규칙 5종(Git · 변경 관리 · 문서 · 테스트 · 배포), 구현 · 검토 에이전트\*, `.env` · 잠금 파일 · 인증서 편집 차단\* | uzys 스킬 15종, 최신 라이브러리 문서 조회(`context7`), GitHub Actions 틀 |
 | **React + Supabase**<br>`csr-supabase` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, Supabase · Postgres 스킬\*, 연결 도구(Supabase · Railway · Chrome) |
 | **React + Fastify · FastAPI**<br>`csr-fastify`<br>`csr-fastapi` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Railway · Chrome) |
 | **Next.js**<br>`ssr-nextjs` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Chrome) |
