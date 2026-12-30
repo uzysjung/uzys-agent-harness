@@ -18,7 +18,7 @@ Dev tracks come with 14 of them pre-checked (`ui-visual-review` is added on the 
 
 | Skill | What it does | Try saying |
 |---|---|---|
-| `user-centered-explanation` | Explains problems and choices as what the user goes through, not as code. Shows the context, the problem, the options, and a recommendation with reasons. When a screen changes, it shows before and after side by side. | "Explain it simply", "What changes for users?" |
+| `user-centered-explanation` | Explains problems and choices as what the user goes through, not as code. Shows the context, the problem, the options, and a recommendation with reasons. When a screen changes, it shows before and after side by side. When there's a lot to decide, it gives you one page to pick answers and add notes. | "Explain it simply", "What changes for users?" |
 | `audit-service-gaps` | Finds how far the service is from its north star, along with bugs and rough edges. Checks how similar services solved the same problem before proposing a fix. | "Run a gap analysis", "What are we missing?" |
 | `multi-persona-review` | Reviews a piece of writing or a plan separately through the eyes of 3 to 5 different users. Merges overlapping findings and ranks them by urgency. | "Review this from several angles" |
 | `multi-model-debate` | Has 2 or 3 different AI models answer on their own. Only the differences that would change the decision are checked against sources, calculations, or tests. | "Have the models debate this" |
