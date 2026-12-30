@@ -167,8 +167,8 @@ export function resolveRules(spec: AssetSpec): string[] {
  */
 export const ALL_RULES: ReadonlyArray<string> = resolveRules({ tracks: [...TRACKS] });
 
-// 전 트랙 에이전트. ADR-090 (#452) — `data-analyst`·`strategist` 가 여기서 빠져 트랙 조건부로
-//   내려갔다(`TRACK_AGENTS`): 도메인 관례를 싣는 descriptor 인데 tooling 설치자에게는 열릴 일이
+// 전 트랙 에이전트. ADR-090 (#452) — `data-analyst` 가 여기서 빠져 트랙 조건부로
+//   내려갔다(`TRACK_AGENTS`. 함께 내려간 `strategist` 는 ADR-129 에서 은퇴했다): 도메인 관례를 싣는 descriptor 인데 tooling 설치자에게는 열릴 일이
 //   없어 상주만 했다. ADR-089 (#445) 이후 ECC 폴백 에이전트 축은 비어 있고, ADR-090 에서
 //   dev 축 폴백 두 종(`silent-failure-hunter`·`build-error-resolver`)도 은퇴해 그 축 자체가
 //   없어졌다 — #492 에서 ECC 축(과 그 게이트)이 통째로 빠지면서 `superseded` 판정도 함께
@@ -185,8 +185,8 @@ const DEV_AGENTS = ["implementer"];
 /**
  * 트랙 조건부 에이전트 — 그 도메인을 고른 설치자에게만 간다. ADR-090 (#452).
  *
- * 전 트랙이던 두 종을 여기로 내린 이유: descriptor 는 트랙과 무관하게 매 세션 상주하는데,
- * tooling·ssr-nextjs 만 고른 설치자에게 "데이터 분석 관례"·"사업 전략" 레인은 열릴 일이 없다.
+ * 전 트랙이던 것을 여기로 내린 이유: descriptor 는 트랙과 무관하게 매 세션 상주하는데,
+ * tooling·ssr-nextjs 만 고른 설치자에게 "데이터 분석 관례" 레인은 열릴 일이 없다.
  * 트랙 패턴은 각 에이전트의 도메인과 1:1 이다.
  *
  * **export 인 이유** (#458): 강등 **전에** 깔린 설치본에는 이 파일들이 디스크에 남는다
@@ -197,7 +197,6 @@ const DEV_AGENTS = ["implementer"];
  */
 export const TRACK_AGENTS: ReadonlyArray<readonly [string, string]> = [
   ["data-analyst", "data|full"],
-  ["strategist", "executive|full"],
 ];
 
 /**
@@ -222,6 +221,12 @@ export const RETIRED_AGENTS: ReadonlyArray<{ id: string; instead: string }> = [
   { id: "plan-checker", instead: "`reviewer` 가 계획 문서도 같은 계약으로 검토한다" },
   { id: "silent-failure-hunter", instead: "Claude Code 의 `/code-review` 가 같은 일을 한다" },
   { id: "build-error-resolver", instead: "모델이 기본으로 하는 일이라 대체 자산이 없다" },
+  // ADR-129 (#1128) — 제안서 10회 동안 한 번도 불리지 않았고, 문서 스킬은 매번 세션이 직접 불렀다.
+  {
+    id: "strategist",
+    instead:
+      "제안서 · 발표 자료 · 표는 Claude 가 문서 스킬(pptx · docx · xlsx · pdf)로 직접 만든다",
+  },
 ];
 
 /**
@@ -233,12 +238,13 @@ export const RETIRED_AGENTS: ReadonlyArray<{ id: string; instead: string }> = [
  * 하던 회수가 사라진다. 이 목록의 경로는 "기록 있음 · sha 없음" 으로 읽혀 `backup+remove` 로 치워진다(옛 스캔 sha 는
  * 하네스 내용의 증거가 아니므로 설치자가 같은 이름으로 쓴 파일이어도 바이트는 백업에 남는다).
  *
- * **닫힌 목록이다.** 옛 판(디스크 스캔 로그) 전용이다. 새 판이 로그를 쓰기 시작한 뒤(`records: "writer"`)의 은퇴는
- * writer 가 쓴 기록이 치우므로 여기에 더하지 않는다 — 앞으로 늘지 않는다.
+ * **은퇴시키면 여기에 더한다.** writer 가 쓴 기록(`records: "writer"`)만 있으면 그 기록으로 치울 수 있지만, 옛 판에서 곧장
+ * 올라오는 설치본은 이 목록이 없으면 은퇴한 파일을 설치자 것으로 읽어 말없이 남긴다. 값은 하나다 — writer 기록이 있는 설치본에서도
+ * 고치지 않은 파일의 백업이 하나 남는다(잃는 것은 없고, 이름을 불러 쓰던 설치자는 그 백업으로 되살린다. ADR-129).
  *
  * 범위 = `pruneOrphans` 가 회수하던 `.claude/{rules,agents,commands/uzys,hooks}`(확장자는 `POLICY_DIRS` 그대로).
  * 출처 = `git log --diff-filter=DR --name-status -- templates/rules templates/agents templates/hooks templates/commands`
- * 중 그 범위 · 확장자이고 지금 템플릿에 없는 것 45개(이름 변경 0, 2026-09-27). 스킬은 범위 밖이다 — 스킬 은퇴는 안내만
+ * 중 그 범위 · 확장자이고 지금 템플릿에 없는 것 45개(이름 변경 0, 2026-09-27) + `agents/strategist.md`(2026-12-30). 스킬은 범위 밖이다 — 스킬 은퇴는 안내만
  * 한다(`RETIRED_SKILL_IDS`). 다른 CLI 경로는 옛 스캔 필드에 없다(그쪽은 쓰는 순간 적는 `externalFiles` 뿐이다).
  */
 export const RETIRED_PATHS: ReadonlyArray<string> = [
@@ -266,12 +272,13 @@ export const RETIRED_PATHS: ReadonlyArray<string> = [
   "rules/seo.md",
   "rules/shadcn.md",
   "rules/tauri.md",
-  // agents (5)
+  // agents (6)
   "agents/build-error-resolver.md",
   "agents/code-reviewer.md",
   "agents/plan-checker.md",
   "agents/security-reviewer.md",
   "agents/silent-failure-hunter.md",
+  "agents/strategist.md",
   // commands/uzys (7)
   "commands/uzys/auto.md",
   "commands/uzys/build.md",

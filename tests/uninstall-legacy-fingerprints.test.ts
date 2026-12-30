@@ -44,7 +44,7 @@ const old = (rel: string): string => readFileSync(join(FIX, rel), "utf8");
 const RETIRED_SKILL = ".claude/skills/strategic-compact/SKILL.md";
 const ECC = ".claude/commands/ecc/e2e.md";
 const OLD_ANCHOR = ".claude/CLAUDE.md";
-const DEMOTED_AGENT = ".claude/agents/strategist.md";
+const DEMOTED_AGENT = ".claude/agents/data-analyst.md";
 const RETIRED_RULE = ".claude/rules/code-style.md";
 // 현행 번들 자리(다시 깔면 현행 판으로 채워진다)
 const AGENTS_COPY = ".agents/skills/compaction-handoff/SKILL.md";
@@ -182,7 +182,7 @@ describe("① ② 필드 없는 옛 기록(claude+codex) — 바로 uninstall", 
   it("번들 밖 지문 파일은 백업 뒤 라이브에서 빠지고 · 번들 자리는 백업 없이 · 고친 것은 남는다", () => {
     install(["claude", "codex"]);
     putOldHarnessFiles();
-    const editedAgent = `${old("agents/strategist.md")}\n<!-- mine -->\n`;
+    const editedAgent = `${old("agents/data-analyst.md")}\n<!-- mine -->\n`;
     put(DEMOTED_AGENT, editedAgent);
     put(RETIRED_RULE, old("rules/code-style.md"));
     put(CURRENT_RULE, old("rules/git-policy.md"));
@@ -220,7 +220,7 @@ describe("① ② 필드 없는 옛 기록(claude+codex) — 바로 uninstall", 
     expect(read(DEMOTED_AGENT)).toBe(editedAgent);
     expect(backupsOf(DEMOTED_AGENT)).toEqual([]);
     expect(out.text).toMatch(
-      /left {2}\.claude\/ — \d+ file\(s\) not on the install record.*agents\/strategist\.md/,
+      /left {2}\.claude\/ — \d+ file\(s\) not on the install record.*agents\/data-analyst\.md/,
     );
   });
 });
@@ -267,7 +267,7 @@ describe("③ 옛 템플릿 훅 줄 — 스크립트가 없을 때만 걷는다"
 describe("⑤ ⑩ ⑪ 기록 · 설치자 선택이 바이트보다 앞선다", () => {
   it("displaced 기록 자리 · excluded 자산 · 링크 슬롯 아래의 옛 바이트는 그대로다", () => {
     install(["claude"]);
-    put(DEMOTED_AGENT, old("agents/strategist.md"));
+    put(DEMOTED_AGENT, old("agents/data-analyst.md"));
     put(RETIRED_SKILL, old("skills/strategic-compact/SKILL.md"));
     // 링크 슬롯 — 프로젝트 안 다른 폴더를 가리키는 `.claude/skills/<id>`(#524 의 모양)
     put("vendor/handoff/SKILL.md", old("skills/compaction-handoff/SKILL.md"));
@@ -284,7 +284,7 @@ describe("⑤ ⑩ ⑪ 기록 · 설치자 선택이 바이트보다 앞선다", 
     const out = uninstall({ yes: true });
 
     expect(out.code).toBe(0);
-    expect(read(DEMOTED_AGENT)).toBe(old("agents/strategist.md"));
+    expect(read(DEMOTED_AGENT)).toBe(old("agents/data-analyst.md"));
     expect(read(RETIRED_SKILL)).toBe(old("skills/strategic-compact/SKILL.md"));
     expect(read("vendor/handoff/SKILL.md")).toBe(old("skills/compaction-handoff/SKILL.md"));
     for (const rel of [DEMOTED_AGENT, RETIRED_SKILL]) expect(backupsOf(rel)).toEqual([]);

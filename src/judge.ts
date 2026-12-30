@@ -102,6 +102,8 @@ export const LINES = {
   edited: "you edited it — saved as <file>.backup-<time>",
   removed: "removed",
   noChecksumRemoved: "no checksum on record — saved a copy, removed from live",
+  // 은퇴한 자리는 기록에 체크섬이 있든 없든 백업하고 치운다(ADR-129) — 까닭은 앞의 "retired from the harness" 가 말했다
+  retiredRemoved: "saved a copy, removed from live",
   editedRemoved: "you edited it — saved as <file>.backup-<time>, removed from live",
   // #902 — 옛 판이 파일 목록 없이 깐 외부 스킬 폴더의 파일: 소유를 몰라 되살리지 않고 백업만(update 마다 같은 판정이라 폴더 밖을 권한다)
   noFileList:

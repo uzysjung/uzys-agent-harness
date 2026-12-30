@@ -28,7 +28,8 @@ tier 는 **미리 체크할지 여부를 정하지 않는다** — 그것은 `co
 ## 2. 트랙
 
 `base` / `csr-*`(csr-supabase · csr-fastify · csr-fastapi) / `ssr-*`(ssr-htmx · ssr-htmx-fastify · ssr-htmx-hono · ssr-nextjs) / `data` /
-`tooling` / `full`(= 모든 dev 트랙의 합) / `executive` / `project-management` / `growth-marketing`.
+`tooling` / `full`(= 모든 dev 트랙의 합) / `executive`. `project-management` · `growth-marketing` 은 전용 구성이 없어 고르는 화면에서
+내렸고(`UNLISTED_TRACKS`, ADR-129), 이미 고른 설치본을 위해 이름만 남아 있다.
 
 **dev 트랙** = base + csr-* + ssr-* + data + tooling + full. `base` 는 dev 이지만 스택 전용 자산에서 빠진다.
 `frontend-design` 은 UI 가 있는 트랙만 사전 선택한다 — 그 조건은 `UI_TRACKS`(= csr-* · ssr-* · full, #709)이다. 방법론 스킬의 조건 `has-dev-track` 은 base 를 포함한다.
@@ -79,7 +80,7 @@ Antigravity 변환에는 MCP 가 없다. 옛 `github`(`@modelcontextprotocol/ser
 
 ## 5. 에이전트 (`templates/agents/`)
 
-4 파일. 배선 SSOT = `src/manifest.ts` 의 `CORE_AGENTS` · `DEV_AGENTS` · `TRACK_AGENTS` ·
+3 파일. 배선 SSOT = `src/manifest.ts` 의 `CORE_AGENTS` · `DEV_AGENTS` · `TRACK_AGENTS` ·
 `RETIRED_AGENTS`.
 
 | 에이전트 | 언제 깔리나 | 용도 |
@@ -87,7 +88,6 @@ Antigravity 변환에는 MCP 가 없다. 옛 `github`(`@modelcontextprotocol/ser
 | **reviewer** | 항상 | 작업을 수행하지 않은 다른 레인이 완료를 판정한다(다면 리뷰 · 계획 문서 검토 포함) |
 | **implementer** | dev 트랙 | 구현 레인 — 변경을 작성하고, 그 변경 없이는 실패하는 테스트를 추가해 마무리한다 |
 | **data-analyst** | data · full | Python / DuckDB / Trino / ML / PySide6 |
-| **strategist** | executive · full | 제안서 · DD · 덱 · 재무모델 |
 
 모델 열은 없다 — 각 파일의 frontmatter 가 SSOT 다. 일상 코드 리뷰·보안 리뷰 전용 에이전트는 두지
 않는다: Claude Code 의 `/code-review` · `/security-review`, Codex 의 `codex review` 가 벤더 기본으로 같은
@@ -110,9 +110,8 @@ Antigravity 변환에는 MCP 가 없다. 옛 `github`(`@modelcontextprotocol/ser
 manifest 가 직접 설치하는 1종 — `ui-visual-review`(csr-* · ssr-* · full): Playwright/chrome-devtools 스크린샷 →
 baseline diff → 리뷰 게이트. ECC 에서 발췌해 트랙별로 깔던 스킬 7종(python-patterns · python-testing · e2e-testing ·
 nextjs-turbopack · market-research · investor-materials · investor-outreach)은 ADR-093(#492)에서 독립 제공을 종료했다 —
-모델이 이미 아는 범용 지식이거나 검증 방식을 미리 고정했다. 두 사업용 스킬의 품질 기준은 `strategist` 에이전트로
-옮겼고, 옛 설치본에는 `update` 화면이 은퇴를 안내한다(`RETIRED_SKILL_IDS`). cherry-pick 메커니즘(`cherrypicks.lock` ·
-`sync-cherrypicks.sh`)은 대상이 0건이 되어 함께 걷어냈다.
+모델이 이미 아는 범용 지식이거나 검증 방식을 미리 고정했다. 옛 설치본에는 `update` 화면이 은퇴를 안내한다(`RETIRED_SKILL_IDS`).
+cherry-pick 메커니즘(`cherrypicks.lock` · `sync-cherrypicks.sh`)은 대상이 0건이 되어 함께 걷어냈다.
 
 ## 7. 룰 · 훅 · 스크립트 · 템플릿
 

@@ -6,7 +6,7 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 
 ---
 
-## The fourteen tracks
+## The tracks
 
 | Track | For |
 |---|---|
@@ -21,21 +21,21 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 | `data` | Python data work — DuckDB, PySide6 |
 | `tooling` | Bash + Markdown projects with no app stack (a CLI, a docs repo, this harness itself) |
 | `full` | Every dev track at once |
-| `executive` | Proposals, due diligence, decks, financial models. The document skills and the `strategist` agent install on Claude Code only; the other CLIs get the common rules and skills |
-| `project-management` | PM work. Installs the common rules and skills only; nothing PM-specific yet |
-| `growth-marketing` | Marketing work. Installs the common rules and skills only; add `marketingskills` if you want it |
+| `executive` | Proposals, due diligence, decks, financial models, and other non-development work. The document skills install on Claude Code only; the other CLIs get the common rules and skills |
 
-"Dev tracks" below means the first eleven. The last three are business tracks: they get the common rules and the all-track skills, and no development tooling.
+"Dev tracks" below means the first eleven. `executive` is the business track: it gets the common rules and the all-track skills, and no development tooling.
+
+`project-management` and `growth-marketing` are no longer offered, because neither ever installed anything of its own. For that work pick `executive`: the same common setup plus the document skills. If you already installed one of them, nothing changes: `update`, `install --track`, and `uninstall --track` still accept the name.
 
 ---
 
 ## What every track gets
 
-| | Dev tracks | Business tracks |
+| | Dev tracks | Business track |
 |---|---|---|
 | **Rules** | git policy · change management · doc governance · test policy · ship checklist (+ CLI development on `tooling` and `full`; + UI components — build React/Next.js UI with shadcn/ui and check it with `@shadcn/lint` — on `csr-*`, `ssr-*`, and `full`) | git policy · change management · doc governance |
 | **Hooks** | session start · protect files | same |
-| **Agents** | `reviewer` · `implementer` (+ `data-analyst` on `data`/`full`, `strategist` on `executive`/`full`) | `reviewer` (+ `strategist` on `executive`) |
+| **Agents** | `reviewer` · `implementer` (+ `data-analyst` on `data`/`full`) | `reviewer` |
 | **Skills on every track** | `north-star` · `objective-brief` · `gh-issue-workflow` · `audit-harness-fit` · `compaction-handoff` · `multi-persona-review` | same |
 | **Method skills** | `user-centered-explanation` · `audit-service-gaps` · `recurrence-prevention` · `self-hosted-github-runner` · `model-orchestration` · `external-model-consult` · `natural-korean` · `multi-model-debate` | — |
 | **CI scaffold** | GitHub Actions fill-in templates under `.github/workflows/`, written only when the file does not exist yet (see [below](#workflow-bundles)) | — |
@@ -111,8 +111,6 @@ One more skill ships inside the harness and follows the track, not the catalog �
 | `finance-skills` | Financial analyst, SaaS metrics, investment advisor (3 skills) | opt-in |
 | `marketingskills` | CRO, copywriting, SEO / AI-SEO, ads, growth | opt-in |
 
-The `project-management` and `growth-marketing` tracks pre-check no external asset of their own; add `marketingskills` if you want it.
-
 ### Dev tools, understanding, visual
 
 All opt-in, on any track: `security-guidance` · `claude-security` (security review) — `ast-grep` (structural search and lint rules; needs the ast-grep CLI) — `agent-browser` · `claude-video` · `understand-anything` (understanding) — `frontend-slides` · `marp-slide` · `gsap-skills` · `remotion` · `ppt-master` · `hyperframes` (visual & media; `hyperframes` renders HTML to MP4 and is a Claude Code plugin) — `game-engine`. One-line descriptions for each are in the [compatibility matrix](COMPATIBILITY.md).
@@ -134,8 +132,8 @@ Both opt-in. [WORKFLOWS.md](WORKFLOWS.md) compares them and says when you don't 
 
 No track is built for this work. These are opt-in assets you add on top of a track — tick them at step 3 or pass `--with <id>`.
 
-- **Video made with code** (React or HTML rendered to MP4) is development work. Pick a dev track — `base` if there is no stack yet, a `csr-*` track or `ssr-nextjs` for a React app — so your agent also gets the dev rules and `implementer`. A business track does not install them.
-- **Marketing work**: `growth-marketing`, or any other track, plus `marketingskills`.
+- **Video made with code** (React or HTML rendered to MP4) is development work. Pick a dev track — `base` if there is no stack yet, a `csr-*` track or `ssr-nextjs` for a React app — so your agent also gets the dev rules and `implementer`. `executive` does not install them.
+- **Marketing work**: `executive`, or any other track, plus `marketingskills`.
 
 | You want to | Add | Reaches | Also needed |
 |---|---|---|---|

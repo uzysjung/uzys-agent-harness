@@ -168,7 +168,8 @@ describe("#807 트랙 밖 옛 하네스 파일의 displaced 기록", () => {
     const mentioned = [
       ...(report.displaced ?? []),
       ...(report.displacedSame ?? []),
-      ...(report.displacedRestored ?? []).map((d) => d.path),
+      // 줄이 빈 것은 기록만 조용히 뺀 것이다 — 화면에 안 나온다
+      ...(report.displacedRestored ?? []).filter((d) => d.line !== "").map((d) => d.path),
     ];
     expect(mentioned).not.toContain(STRATEGIST);
     expect(mentioned).not.toContain(DATA_ANALYST);
@@ -195,7 +196,8 @@ describe("#807 트랙 밖 옛 하네스 파일의 displaced 기록", () => {
 
     const text = uninstall();
 
-    expect(read(BAD_BACKUP)).toBe("# my strategist\n");
+    const kept = [BAD_BACKUP, STRATEGIST].filter((p) => existsSync(abs(p))).map((p) => read(p));
+    expect(kept).toContain("# my strategist\n");
     // 되돌렸든(put back) 자리가 막혔든(your earlier file is at) — 설치자 파일을 말한다
     expect(text).toMatch(
       /your earlier file is at \.claude\/agents\/strategist\.md\.backup-|put back {2}\.claude\/agents\/strategist\.md/,

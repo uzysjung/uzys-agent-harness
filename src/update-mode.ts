@@ -101,6 +101,7 @@ import {
   writeSettingsShared,
 } from "./install-writes.js";
 import { judge, LINES, type Recorded, withBackup } from "./judge.js";
+import { isLegacyHarnessFile } from "./legacy-fingerprints.js";
 import { refreshLinkedSkillBodies } from "./linked-skill-bodies.js";
 import {
   type AssetEntry,
@@ -1263,12 +1264,20 @@ function staleSkillDirs(
  * 읽으므로 다음 은퇴에서 이 함수가 뒤처지지 않는다.
  */
 function staleAgentFiles(claudeDir: string): string[] {
-  const dir = join(claudeDir, "agents");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith(".md"))
-    .map((e) => basename(e.name, ".md"))
-    .filter((id) => RETIRED_AGENT_IDS.includes(id));
+  return harnessAgentsOnDisk(claudeDir, RETIRED_AGENT_IDS);
+}
+
+/**
+ * `ids` 중 디스크에 **하네스가 배포한 바이트 그대로** 남아 있는 에이전트. 이름만 보면 설치자가 같은 이름으로 쓴 자기 파일
+ * (방금 제자리로 되돌려 준 것 포함)에 "지워도 된다" 고 말하게 된다(#1128). 여기까지 남은 파일은 기록에 없는 것뿐이고 — 기록에
+ * 있으면 `pruneOrphans` 가 치웠다 — 기록 없이 깔던 판의 바이트는 지문이 다 안다(ADR-111).
+ */
+function harnessAgentsOnDisk(claudeDir: string, ids: ReadonlyArray<string>): string[] {
+  return ids.filter((id) => {
+    const file = join(claudeDir, "agents", `${id}.md`);
+    if (lstatSync(file, { throwIfNoEntry: false })?.isFile() !== true) return false;
+    return isLegacyHarnessFile(`.claude/agents/${id}.md`, hashContent(readFileSync(file, "utf8")));
+  });
 }
 
 /**
@@ -1283,15 +1292,11 @@ function staleAgentFiles(claudeDir: string): string[] {
  */
 function demotedAgentFiles(claudeDir: string, tracks: ReadonlyArray<Track>): string[] {
   if (tracks.length === 0) return [];
-  const dir = join(claudeDir, "agents");
-  if (!existsSync(dir)) return [];
-  const demoted = TRACK_AGENTS.filter(([, pattern]) => !anyTrack(tracks, pattern)).map(
-    ([id]) => id,
+  const demoted = TRACK_AGENTS.filter(([, pattern]) => !anyTrack(tracks, pattern));
+  return harnessAgentsOnDisk(
+    claudeDir,
+    demoted.map(([id]) => id),
   );
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith(".md"))
-    .map((e) => basename(e.name, ".md"))
-    .filter((id) => demoted.includes(id));
 }
 
 /** update 가 이번에 쓸 하네스 파일 하나 — 판정은 writer(`judge`)가 한다. */
@@ -2552,7 +2557,7 @@ function pruneOrphans(
           ctx.projectDir,
           path,
           "retired from the harness",
-          { line, recorded: rec.state },
+          { line: rec.state === "no-sha" ? LINES.retiredRemoved : line, recorded: rec.state },
           backupAbs,
         ),
       );

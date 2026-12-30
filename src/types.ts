@@ -20,6 +20,12 @@ export const TRACKS = [
 ] as const;
 export type Track = (typeof TRACKS)[number];
 
+/**
+ * 고르는 화면에 내지 않는 트랙 — 전용 구성이 없어 `executive` 를 고르면 같은 공통 구성에 문서 스킬까지 받는다(#1128 · ADR-129).
+ * `TRACKS` 에서 지우지 않는다: 이미 고른 설치본의 update · 복구 명령(`--track`) · `uninstall --track` 이 이 이름으로 돈다.
+ */
+export const UNLISTED_TRACKS: ReadonlyArray<Track> = ["project-management", "growth-marketing"];
+
 export function isTrack(value: unknown): value is Track {
   return typeof value === "string" && (TRACKS as readonly string[]).includes(value);
 }

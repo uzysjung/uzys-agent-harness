@@ -430,7 +430,6 @@ describe("#543 uninstall --track — 판정 기준", () => {
 describe("#543 uninstall --track — 검증 보고 §6 장면", () => {
   it("T1 · 비-dev 트랙이 남으면 dev 전용 룰 · 에이전트 · 스킬 · 상시 스킬이 빠지고 AGENTS.md 안내에서도 빠진다 · update 조용", () => {
     install(["tooling", "executive"], ["claude", "codex"]);
-    expect(has(".claude/agents/strategist.md")).toBe(true); // executive 대조군
     expect(read("AGENTS.md")).toContain("user-centered-explanation"); // 상시 안내 대조군
 
     const out = uninstall({ track: "tooling" });
@@ -440,7 +439,7 @@ describe("#543 uninstall --track — 검증 보고 §6 장면", () => {
     expect(has(".claude/agents/implementer.md")).toBe(false);
     expect(has(".claude/skills/user-centered-explanation")).toBe(false);
     expect(has(".agents/skills/user-centered-explanation")).toBe(false);
-    expect(has(".claude/agents/strategist.md")).toBe(true);
+    expect(has(".claude/agents/reviewer.md")).toBe(true);
     expect(has(".claude/rules/git-policy.md")).toBe(true);
     expect(has(".claude/hooks/session-start.sh")).toBe(true);
     expect(has("CLAUDE-uzys-harness.md")).toBe(true);
@@ -467,7 +466,6 @@ describe("#543 uninstall --track — 검증 보고 §6 장면", () => {
       ".claude/rules/ui-components.md",
       ".claude/skills/ui-visual-review",
       ".claude/agents/data-analyst.md",
-      ".claude/agents/strategist.md",
     ]) {
       expect(has(p), p).toBe(false);
     }

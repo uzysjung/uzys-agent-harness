@@ -153,7 +153,7 @@ const CSR_SSR_NEXTJS_FULL: Track[] = [
 /**
  * v0.8.1 — executive-style Track SSOT (reviewer MEDIUM-3 fix).
  *
- * 3 Track 모두 dev/UI baseline 미적용 — `.claude/agents/strategist` + project-claude/<track>.md만.
+ * 3 Track 모두 dev/UI baseline 미적용 — 공통 룰 · 스킬만.
  * `track-match.ts:hasDevTrack()` 의 negation domain. 사용처:
  *   - `shouldInstallAsset` `has-dev-track` 분기 코멘트 (L458)
  *   - `tests/external-assets.test.ts` invariant

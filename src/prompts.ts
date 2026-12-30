@@ -35,6 +35,7 @@ import {
   type OptionFlags,
   TRACKS,
   type Track,
+  UNLISTED_TRACKS,
   UPDATE_GROUPS,
   type UpdateGroup,
 } from "./types.js";
@@ -130,7 +131,8 @@ export const TRACK_LABELS: Record<Track, string> = {
   "ssr-htmx-hono": "ssr-htmx-hono — htmx + Hono (TypeScript) + daisyUI",
   "ssr-nextjs": "ssr-nextjs — Next.js (App Router)",
   data: "data — Python data / DuckDB / PySide6",
-  executive: "executive — proposals / DD / pitch (document skills: Claude Code only)",
+  executive:
+    "executive — proposals / DD / pitch, other non-dev work (document skills: Claude Code only)",
   full: "full — all dev capabilities",
   "project-management": "project-management — PM work (common rules & skills only)",
   "growth-marketing": "growth-marketing — marketing work (common rules & skills only)",
@@ -374,12 +376,15 @@ export const defaultPrompts: Prompts = {
   selectTracks: async (initial, step, installed = []) => {
     // v26.65.0 — step indicator SSOT (wizard-steps.ts). 5-step (1 tracks · 2 cli · 3 targets · 4 confirm · 5 installing — #560 Scope 단계 삭제).
     const locked = new Set<Track>(installed);
+    // 목록에서 내린 트랙(ADR-129)은 이미 깔렸거나 골라 둔 설치자에게만 보인다
+    const shown = (t: Track): boolean =>
+      !UNLISTED_TRACKS.includes(t) || locked.has(t) || initial?.includes(t) === true;
     const result = await multiselect({
       message:
         locked.size > 0
           ? `${stepLabel(step, "Tracks")}   (● installed = already here, locked · check a new one to add its rules · agents · skills)`
           : stepLabel(step, "Select Track(s)"),
-      options: TRACKS.map((t) => ({
+      options: TRACKS.filter(shown).map((t) => ({
         value: t,
         label: locked.has(t) ? `${TRACK_LABELS[t]}   ● installed` : TRACK_LABELS[t],
       })),
