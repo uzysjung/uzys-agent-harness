@@ -1,8 +1,8 @@
 # ADR-129: `strategist` 에이전트를 은퇴시키고, 전용 구성이 없는 PM · 마케팅 트랙을 고르는 목록에서 내린다
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-30
-- PR: #PRNUM
+- PR: #1145
 - Issue: #1128
 - Amends: ADR-090(도메인 에이전트 둘을 트랙 조건부로 내린 결정 — `strategist` 는 은퇴, `data-analyst` 는 그대로) · ADR-093(사업용 스킬의
   품질 기준을 `strategist` 로 옮긴 결정 — 그 기준도 함께 빠진다)
