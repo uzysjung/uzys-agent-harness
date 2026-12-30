@@ -59,8 +59,8 @@ textarea::placeholder{color:var(--soft)}
 #bar>div{max-width:1040px;margin:0 auto;display:flex;gap:16px;align-items:center;justify-content:space-between}
 #msg b{display:block}#msg{line-height:1.45;font-size:15px}#bar button{flex:none}
 #bar :focus-visible{outline-color:var(--bg)}
-#fall{display:none;margin-top:20px;background:var(--card);border-radius:14px;padding:20px}#fall.on{display:block}
-#fall pre{white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:10px;padding:14px;user-select:all}
+#fall,#prev{display:none;margin-top:20px;background:var(--card);border-radius:14px;padding:20px}#fall.on,#prev.on{display:block}
+#fall pre,#prev pre{white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:10px;padding:14px;user-select:all}
 @media(max-width:860px){ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){main{padding-top:28px}.ab{grid-template-columns:1fr}.rows>div{grid-template-columns:1fr}.q{padding:18px}
 .t3,.t3 tbody{display:block}.t3 td:nth-child(n){width:auto}.t3 thead{display:none}.t3 tr{display:block;border-top:1px solid var(--line);padding:10px 14px}.t3 td{display:block;border:0;padding:1px 0}.t3 td+td{color:var(--soft)}.t3 td+td[data-h]::before{content:attr(data-h) " · ";color:var(--ink);font-weight:600}}
@@ -76,12 +76,12 @@ const KO={now:'지금',then:'바꾸면',recAll:'추천대로 고르기',ask:'정
  after:'답을 보내신 뒤 대화창에 “보낸 답대로 진행해”라고 한마디 적어 주시면 시작합니다. 보낸 뒤에도 고쳐서 다시 보내실 수 있습니다.',afterFile:'다 고르셨으면 “답 복사하기”를 눌러 대화창에 붙여 넣어 주세요.',
  copy:'답 복사하기',copied:'복사했습니다',copyHand:'글을 선택해 복사해 주세요',send:'답 보내기',again:'다시 보내기',head:'"{t}"의 답',open:'(아직 안 정함)',add:'덧붙임',rest:'그 밖에',
  sent:'답을 보냈습니다',sentSub:'대화창에서 받은 답을 확인해 주시면 바로 시작합니다',count:'{n}가지 중 {m}가지 고르셨습니다',part:'일부만 주셔도 됩니다. 나머지는 답을 기다리겠습니다',all:'보내기를 눌러 주세요',allFile:'답을 복사해 대화창에 붙여 넣어 주세요',sending:'보내는 중입니다',
- failed:'바로 전달되지 않았습니다. 아래 답을 복사해 대화창에 붙여 넣어 주세요.',file:'아래 답을 대화창에 붙여 넣어 주세요.'};
+ failed:'바로 전달되지 않았습니다. 아래 답을 복사해 대화창에 붙여 넣어 주세요.',file:'아래 답을 대화창에 붙여 넣어 주세요.',prev:'내용이 바뀌어 고르신 답을 비웠습니다. 전에 적으신 답은 이렇습니다.'};
 const EN={now:'Now',then:'After',recAll:'Pick all recommendations',ask:'{n} to decide',pick:'Choose',rec:'Recommended',noteFor:'Note for {n}',note:'Anything different, or a note to add',ifnot:'If you leave it open: ',more:'Anything else',moreHint:'Leave blank if nothing',
  after:'After you send, write “go ahead with my answers” in the chat and work starts. You can change your answers and send again.',afterFile:'When you are done, press “Copy answers” and paste them into the chat.',
  copy:'Copy answers',copied:'Copied',copyHand:'Select the text and copy it',send:'Send answers',again:'Send again',head:'Answers to "{t}"',open:'(not decided yet)',add:'Note',rest:'Anything else',
  sent:'Answers sent',sentSub:'Confirm them in the chat and work starts',count:'{m} of {n} picked',part:'You can answer only some. The rest will wait for you',all:'Press send',allFile:'Copy your answers and paste them into the chat',sending:'Sending',
- failed:'The answers did not go through. Copy them below and paste them into the chat.',file:'Paste the answers below into the chat.'};
+ failed:'The answers did not go through. Copy them below and paste them into the chat.',file:'Paste the answers below into the chat.',prev:'This page has changed, so your choices were cleared. This is what you had entered.'};
 const S=window.SHEET,L=S.lang||'ko',T={...(L==='ko'?KO:EN),...S.ui},F=(k,v)=>T[k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
 document.documentElement.lang=L;
 const $=i=>document.getElementById(i), e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -98,41 +98,43 @@ const block=b=>{const h=(b.text?`<p>${rich(b.text)}</p>`:'')+(B[b.type]?B[b.type
 const Q=S.questions;
 $('app').innerHTML=`<h1>${rich(S.title)}</h1><p class="lead">${rich(S.lead)}</p><p style="margin-top:20px"><button type="button" class="ghost" id="rec">${e(T.recAll)}</button></p>`+
  S.sections.map(s=>`<section><h2>${rich(s.title)}</h2>${s.blocks.map(block).join('')}</section>`).join('')+
- `<section id="qs"><h2>${e(F('ask',{n:Q.length}))}</h2>${Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${rich(q.title)}</h3>${q.why?`<p>${rich(q.why)}</p>`:''}${q.before?ab(q):''}<fieldset><legend>${e(T.pick)}</legend>${q.options.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span><b>${rich(o.label)}</b>${o.rec?`<i>${e(T.rec)}</i>`:''}${o.tag?`<i>${e(o.tag)}</i>`:''}${o.desc?`<small>${rich(o.desc)}</small>`:''}</span></label>`).join('')}</fieldset><textarea id="q${i}-n" rows="1" aria-label="${e(F('noteFor',{n:i+1}))}" placeholder="${e(T.note)}"></textarea>${q.ifnot?`<p class="ifnot">${e(T.ifnot)}${rich(q.ifnot)}</p>`:''}</div>`).join('')}</section>
+ `<section id="qs"><h2>${e(F('ask',{n:Q.length}))}</h2><div id="prev"><p>${e(T.prev)}</p><pre id="prev-t"></pre></div>${Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${rich(q.title)}</h3>${q.why?`<p>${rich(q.why)}</p>`:''}${q.before?ab(q):''}<fieldset><legend>${e(T.pick)}</legend>${q.options.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span><b>${rich(o.label)}</b>${o.rec?`<i>${e(T.rec)}</i>`:''}${o.tag?`<i>${e(o.tag)}</i>`:''}${o.desc?`<small>${rich(o.desc)}</small>`:''}</span></label>`).join('')}</fieldset><textarea id="q${i}-n" rows="1" aria-label="${e(F('noteFor',{n:i+1}))}" placeholder="${e(T.note)}"></textarea>${q.ifnot?`<p class="ifnot">${e(T.ifnot)}${rich(q.ifnot)}</p>`:''}</div>`).join('')}</section>
  <section><h2>${e(T.more)}</h2><textarea id="all-n" rows="3" aria-label="${e(T.more)}" placeholder="${e(T.moreHint)}"></textarea><p id="spot" class="ifnot">${e(T.afterFile)}</p>
  <div id="fall"><p id="why"></p><pre id="out"></pre><button id="copy" type="button">${e(T.copy)}</button></div></section>`;
-let db=null,cm=null,sent='',copied='',touched={},timer=0,loaded=false;
+let db=null,cm=null,sent='',kept='',prev='',touched={},timer=0,loaded=false;
 const val=i=>{const r=document.querySelector(`input[name="q${i}"]:checked`);return {c:r?+r.value:-1,n:$(`q${i}-n`).value.trim()}};
 const extra=()=>$('all-n').value.trim();
-// 답은 결정 이름(id) 하나에 한 묶음으로 둔다. 이름이 같을 때만, 같은 제목의 질문에 되살린다
-const key=i=>Q[i].title+'#'+Q.slice(0,i).filter(q=>q.title===Q[i].title).length;
-const state=()=>({id:S.id||'',sent,all:extra(),a:Q.map((q,i)=>{const v=val(i);return{k:key(i),o:v.c<0?'':q.options[v.c].label,n:v.n}})});
-const restore=(s,own)=>{if(!s||s.id!==(S.id||''))return;sent=sent||s.sent||'';
- if(s.all&&!touched.all){$('all-n').value=s.all;if(own)touched.all=1}
- (s.a||[]).forEach(r=>{const i=Q.findIndex((_,i)=>key(i)===r.k);if(i<0||touched['q'+i])return;$(`q${i}-n`).value=r.n||'';const j=Q[i].options.findIndex(o=>o.label===r.o);if(j>=0)$(`q${i}-${j}`).checked=true;if(own&&(r.o||r.n))touched['q'+i]=1})};
+// 페이지 내용이 그대로일 때만 고르던 답을 되살린다. 한 글자라도 바뀌었으면 비우고, 전에 적은 답은 글로 보인다
+const FP=(s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)+'-'+s.length})(JSON.stringify(S));
+const state=()=>({f:FP,t:done()||extra()?text():'',sent,prev,all:extra(),a:Q.map((_,i)=>val(i))});
+const restore=s=>{if(!s?.f)return;
+ if(s.f!==FP){prev=s.t&&s.t===s.sent?'':[s.prev,s.t].filter(Boolean).join('\n\n');return}
+ sent=s.sent||'';prev=s.prev||'';if(!touched.all)$('all-n').value=s.all||'';
+ s.a.forEach((v,i)=>{if(touched['q'+i])return;$(`q${i}-n`).value=v.n;if(v.c>=0)$(`q${i}-${v.c}`).checked=true})};
 const done=()=>Q.filter((_,i)=>{const v=val(i);return v.c>=0||v.n}).length;
 const text=()=>[F('head',{t:S.title}),...Q.map((q,i)=>{const v=val(i);return `${i+1}. ${q.title}: ${v.c<0?T.open:q.options[v.c].label}${v.n?` / ${T.add}: `+v.n:''}`}),...(extra()?[T.rest+': '+extra()]:[])].join('\n');
 const say=(a,b)=>$('msg').replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),b||'');
-const paint=()=>{const n=done(),t=text();$('send').disabled=!n&&!extra();
+const paint=()=>{const n=done(),t=text();$('prev').classList.toggle('on',!!prev&&t!==sent);$('prev-t').textContent=prev;$('send').disabled=!n&&!extra();
  if($('out').textContent!==t){$('out').textContent=t;$('copy').textContent=T.copy}
  if(sent&&sent===t){say(T.sent,T.sentSub);$('send').textContent=T.again}
  else{say(F('count',{n:Q.length,m:n}),n<Q.length?T.part:cm?T.all:T.allFile);$('send').textContent=cm?T.send:T.copy}};
-const store=()=>{if(db&&loaded&&S.id)db.doc('answers/current').set({...state(),at:new Date().toISOString()}).catch(()=>{})};
+const store=()=>{if(!db||!loaded)return;const t=text();db.doc('answers/current').set({...state(),at:new Date().toISOString()}).then(()=>{kept=t},()=>{})};
 const save=k=>{touched[k]=1;clearTimeout(timer);timer=setTimeout(store,600)};
-// 저장되지 않는 곳에서 답을 두고 닫으려 하면 브라우저가 먼저 묻는다
-addEventListener('beforeunload',e=>{const t=text();if(!(db&&S.id)&&(done()||extra())&&t!==sent&&t!==copied)e.preventDefault()});
+// 보내거나 복사하거나 저장하지 않은 답을 두고 닫으려 하면 브라우저가 먼저 묻는다
+addEventListener('beforeunload',e=>{if((done()||extra())&&text()!==kept)e.preventDefault()});
 Q.forEach((q,i)=>{q.options.forEach((_,j)=>$(`q${i}-${j}`).addEventListener('change',()=>{paint();save('q'+i)}));$(`q${i}-n`).addEventListener('input',()=>{paint();save('q'+i)})});
 $('all-n').addEventListener('input',()=>{paint();save('all')});
 $('rec').addEventListener('click',()=>{Q.forEach((q,i)=>{const j=q.options.findIndex(o=>o.rec);if(j>=0&&val(i).c<0){$(`q${i}-${j}`).checked=true;save('q'+i)}});paint();$('qs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const fall=w=>{$('fall').classList.add('on');$('out').textContent=text();$('why').textContent=w;$('fall').scrollIntoView({block:'center'})};
 $('send').addEventListener('click',async()=>{const t=text();if(!cm){fall(T.file);copy();return}$('send').disabled=true;say(T.sending,'');
- try{if(new TextEncoder().encode(t).length>4000)throw 0;const a=await cm.anchorFor($('spot'));await cm.sendToClaude({anchor:a,text:t});sent=t;$('fall').classList.remove('on');store();paint()}
+ try{if(new TextEncoder().encode(t).length>4000)throw 0;const a=await cm.anchorFor($('spot'));await cm.sendToClaude({anchor:a,text:t});sent=kept=t;$('fall').classList.remove('on');store();paint()}
  catch(x){paint();fall(T.failed)}$('send').disabled=false});
-const copy=()=>{const t=text(),say=k=>{$('copy').textContent=T[k]};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{copied=t;say('copied')},()=>say('copyHand')):say('copyHand')};
+const copy=()=>{const t=text(),say=k=>{$('copy').textContent=T[k]};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{kept=t;say('copied')},()=>say('copyHand')):say('copyHand')};
 $('copy').addEventListener('click',copy);
 const C=window.claude,hot=C?.hot;hot?.snapshot?.(state);
-const boot=d=>{restore(d,1);paint()};
+let got=false;const boot=d=>{restore(d);got=!!(d?.t||d?.sent||d?.prev);if(sent===text())kept=sent;paint()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
-if(C?.use){C.use('comments').then(c=>{cm=c;if(c)$('spot').textContent=T.after;paint()});C.use('db').then(d=>{db=d;if(!d)return;d.collection('answers').get().then(s=>{if(!sent)restore(s.docs.find(x=>x.id==='current')?.data())}).catch(()=>{}).then(()=>{loaded=true;if(Object.keys(touched).length)store();paint()})})}
+if(C?.use){C.use('comments').then(c=>{cm=c;if(c)$('spot').textContent=T.after;paint()});
+ C.use('db').then(async d=>{if(!d)return;db=d;const s=await d.collection('answers').get();if(!got&&!sent)restore(s.docs.find(x=>x.id==='current')?.data());loaded=true;if(got||Object.keys(touched).length)store();else kept=text();paint()}).catch(()=>{})}
 }
 </script></body></html>
