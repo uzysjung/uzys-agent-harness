@@ -31,7 +31,7 @@ uzys-agent-harness에 들어 있는 직접 만든 스킬입니다. 이름을 외
 | `compaction-handoff` | 대화가 길어져 압축되거나 새 세션으로 넘어가기 전에, 어디까지 했고 다음에 무엇을 할지 `.handoff/CURRENT.md`에 적습니다. | "핸드오프 준비해 줘" |
 | `recurrence-prevention` | 같은 실수가 정말 되풀이됐는지 기록으로 확인합니다. 막지 못한 방법을 고치거나 바꿉니다. | "같은 실수 또 했네" |
 | `model-orchestration` | 어떤 모델에 어느 정도로 맡길지, 직접 할지 나눌지 정합니다. | "이 일은 어떤 모델이 맞아?" |
-| `audit-harness-fit` | 에이전트가 읽는 지침에서 서로 어긋나거나 필요 없어진 것을 찾습니다. 코드를 읽고 `CLAUDE.md`와 `AGENTS.md`의 프로젝트 설명도 채웁니다. | "지침 점검해 줘" |
+| `audit-harness-fit` | 에이전트가 읽는 지침에서 서로 어긋나거나 필요 없어진 것을 찾습니다. 코드를 읽고 `CLAUDE.md`와 `AGENTS.md`의 프로젝트 설명도 채웁니다. Claude Code에서 전체를 점검할 때는 `/doctor`로 설정부터 살핍니다. | "지침 점검해 줘" |
 | `self-hosted-github-runner` | GitHub Actions가 결제나 사용량, 장애로 멈췄을 때 같은 워크플로를 내 컴퓨터의 Docker에서 돌립니다. | "CI가 멈췄어" |
 
 ## 글과 화면을 다듬을 때
