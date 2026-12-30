@@ -54,6 +54,8 @@ Coverage starts from instruction and execution entry points — instruction file
 rules, hooks, and the principles they state, with their loading conditions and
 triggers. Installed skills are the user's chosen tools: audit them where they
 connect to those entry points, not body by body (Audit § Establish coverage).
+On Claude Code, a full audit starts with the `/doctor` checkup; which of its
+proposals to settle first is in [Audit](references/audit.md#claude-code-run-doctor-first).
 
 
 1. Questions, research, and rechecks: useful triggers, evidence reuse, and stop conditions.

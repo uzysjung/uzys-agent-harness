@@ -31,7 +31,7 @@ Dev tracks come with 14 of them pre-checked (`ui-visual-review` is added on the 
 | `compaction-handoff` | Before a long conversation is compacted or work moves to a new session, writes where things stand and what comes next in `.handoff/CURRENT.md`. | "Prepare a handoff" |
 | `recurrence-prevention` | Confirms from the record that a mistake really is a repeat, then repairs or replaces whatever failed to prevent it. | "This happened again" |
 | `model-orchestration` | Decides which model to use and how hard it should think, and whether to do the work directly or split it. | "Which model fits this task?" |
-| `audit-harness-fit` | Finds instructions that conflict or are no longer needed in what your agent reads. Also reads the code and fills in the project sections of `CLAUDE.md` and `AGENTS.md`. | "Check our agent instructions" |
+| `audit-harness-fit` | Finds instructions that conflict or are no longer needed in what your agent reads. Also reads the code and fills in the project sections of `CLAUDE.md` and `AGENTS.md`. In Claude Code, a full check starts with `/doctor` for the setup. | "Check our agent instructions" |
 | `self-hosted-github-runner` | When GitHub Actions stops because of billing, usage limits, or an outage, runs the same workflows in Docker on your machine. | "CI is down" |
 
 ## Polishing text and screens

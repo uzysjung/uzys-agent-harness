@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Claude Code: run doctor first](#claude-code-run-doctor-first)
 - [Establish coverage](#establish-coverage)
 - [Questions and rechecks](#questions-and-rechecks)
 - [Conflicts and changed decisions](#conflicts-and-changed-decisions)
@@ -10,6 +11,24 @@
 - [Rationale and history](#rationale-and-history)
 - [Testing and delegation](#testing-and-delegation)
 - [Report and stop](#report-and-stop)
+
+## Claude Code: run doctor first
+
+On Claude Code, start a **full** audit with the bundled `/doctor` checkup, so the
+audit does not spend effort on setup faults. Skip it for a focused request and on
+other clients. Start it as a skill; if it cannot be started, ask the user to type
+`/doctor`, or record it as not run and continue.
+
+Sort its proposals instead of accepting its cleanup as one bundle:
+
+| `/doctor` proposes | Handling |
+|---|---|
+| Repairs to broken settings, installations, or agent / skill definitions; disabling unused skills, plugins, and MCP servers | Settle these first, once the user confirms them, then audit what remains |
+| Slow hooks | Pass on as a warning; changing a hook is a separate request |
+| Trimming, deduplicating, or moving `CLAUDE.md` content | Do not apply. Take each as a candidate finding: `/doctor` asks whether the code already shows it, this audit asks whether it serves the outcome |
+| Auto mode as the default, permission allow rules | Keep out of this audit; agreeing to a cleanup is not agreeing to wider permissions |
+
+When the audit is read-only, take the findings and apply nothing.
 
 ## Establish coverage
 
