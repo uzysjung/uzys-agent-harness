@@ -155,13 +155,15 @@ export function recordedRetiredSpots(log: InstallLog): string[] {
   return retiredTrackTargets(log.spec.tracks.filter(isTrack));
 }
 
+/** 은퇴한 트랙 에이전트의 자리면 그 항목 — 이 설치본의 트랙이 깔았는지는 묻지 않는다(그것은 `recordedRetiredSpots`). */
+const retiredTrackAgent = (path: string) =>
+  RETIRED_TRACK_AGENTS.find((a) => path === `.claude/agents/${a.id}.md`);
+
 /** 하네스가 그 자리에 배포한 적 있는 바이트인가 — 옛 판 지문 + 은퇴한 에이전트의 그 뒤 판. */
 export function isShippedBytes(path: string, sha256: string): boolean {
   return (
     isLegacyHarnessFile(path, sha256) ||
-    RETIRED_TRACK_AGENTS.some(
-      (a) => path === `.claude/agents/${a.id}.md` && a.laterBytes.includes(sha256),
-    )
+    retiredTrackAgent(path)?.laterBytes.includes(sha256) === true
   );
 }
 
@@ -204,10 +206,9 @@ export function recorded(
   const isTarget = opts.isTarget ?? ((p: string) => isRecordedTrackTarget(log, p));
   // 같은 이름이 다시 배포되면(대상이면) 은퇴가 아니다 — 그때는 보통 대상으로 읽는다
   const retired = () => isRetiredPath(path) && !isTarget(path);
-  const retiredTrack = recordedRetiredSpots(log).includes(path);
   const legacyOwned = () =>
     clis.includes("claude") &&
-    (isTarget(path) || retired() || retiredTrack) &&
+    (isTarget(path) || retired() || recordedRetiredSpots(log).includes(path)) &&
     !isExcludedPath(path, excluded);
 
   const external = log.externalFiles?.find((f) => f.path === path);
@@ -222,12 +223,16 @@ export function recorded(
       ? log.policyFiles?.find((f) => f.path === path.slice(CLAUDE_DIR.length))
       : undefined;
   if (scanned) {
-    // 은퇴 경로 — 옛 스캔 sha 는 하네스 내용의 증거가 아니다(설치자 동명 파일일 수 있다). 치우되 백업을 남긴다
-    if (retired()) return legacyOwned() ? { state: "no-sha" } : { state: "none" };
-    // ADR-129 — 옛 판(v26.133~161)은 설치 뒤 디스크를 다시 훑어, 설치자가 고친 바이트의 체크섬을 하네스 것으로 적기도 했다. 배포한 판이
-    // 아니면 하네스 내용의 증거가 아니다 — 백업하고 치운다
-    if (retiredTrack && !isShippedBytes(path, scanned.sha256))
-      return legacyOwned() ? { state: "no-sha" } : { state: "none" };
+    // 은퇴 경로 — 기록 형식과 무관하게 소유(claude · 깔던 트랙 · 뺀 것 아님)부터 묻는다. 새 형식 기록도 옛 항목을 이어받으므로
+    // (`--without` · 트랙 덮어쓰기 뒤에도 남는다) 항목이 있다는 것만으로는 하네스 것이 아니다. 옛 스캔 sha 도 하네스 내용의 증거가
+    // 아니다(v26.132~161 은 설치 뒤 디스크를 다시 훑어 설치자의 바이트를 적기도 했다) — 배포한 바이트를 다 아는 은퇴 에이전트(ADR-129)만
+    // 그 바이트일 때 sha 로 읽고, 나머지는 치우되 백업을 남긴다
+    if (retired() || retiredTrackAgent(path)) {
+      if (!legacyOwned()) return { state: "none" };
+      return retiredTrackAgent(path) && isShippedBytes(path, scanned.sha256)
+        ? { state: "sha", sha256: scanned.sha256 }
+        : { state: "no-sha" };
+    }
     if (writer || legacyOwned()) return { state: "sha", sha256: scanned.sha256 };
     return { state: "none" }; // 필터에 걸린 옛 항목 — 기록 없음(지우지 않는 쪽)
   }
@@ -283,7 +288,7 @@ function scanFieldOf(log: InstallLog, path: string): "present" | "absent" | "out
       (f) =>
         f.path.startsWith(`${policy.dir}/`) &&
         !RETIRED_PATHS.includes(f.path) &&
-        !recordedRetiredSpots(log).includes(`${CLAUDE_DIR}${f.path}`),
+        !retiredTrackAgent(`${CLAUDE_DIR}${f.path}`),
     ),
   );
 }

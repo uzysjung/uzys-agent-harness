@@ -187,6 +187,23 @@ describe("파일을 열거하지 않던 기록(v26.125 이하) — 백업하고 
   });
 });
 
+describe("항목은 남아 있지만 하네스 것이 아닌 새 형식 기록 — 설치자 것이다", () => {
+  it.each([
+    ["`--without` 으로 뺀 뒤 자기 에이전트를 썼다", ["executive"], ["baseline:agents/strategist"]],
+    ["깔던 트랙이 기록에 없다(v26.163 이하는 트랙을 덮어썼다)", ["tooling"], undefined],
+  ] as const)("%s — update · uninstall 이 그대로 둔다", (_, tracks, excluded) => {
+    installed([...tracks], MINE, { recordSha: hashContent(SHIPPED) });
+    const log = readInstallLog(dir);
+    if (log === null) throw new Error("설치 기록이 없다");
+    writeInstallLog(dir, excluded ? { ...log, excluded: [...excluded] } : log);
+    expect(update().retiredAgents).toEqual([]);
+    expect(read(AGENT)).toBe(MINE);
+    uninstall({});
+    expect(read(AGENT)).toBe(MINE);
+    expect(backups()).toEqual([]);
+  });
+});
+
 describe("깐 적 없는 트랙의 설치본 — 설치자 것이다", () => {
   it("옛 스캔 기록이 적어 둔 자기 에이전트를 update 가 건드리지도, 지우라고 하지도 않는다", () => {
     installed(["tooling"], MINE, { scanned: true });
