@@ -101,7 +101,6 @@ import {
   writeSettingsShared,
 } from "./install-writes.js";
 import { judge, LINES, type Recorded, withBackup } from "./judge.js";
-import { isLegacyHarnessFile } from "./legacy-fingerprints.js";
 import { refreshLinkedSkillBodies } from "./linked-skill-bodies.js";
 import {
   type AssetEntry,
@@ -123,7 +122,13 @@ import {
   type OutsideLink,
 } from "./outside-project.js";
 import { HARNESS_ANCHOR_FILE, upsertHarnessImport } from "./project-claude-merge.js";
-import { excludedIds, recorded, recordedOwner, recordedTrackTargets } from "./recorded.js";
+import {
+  excludedIds,
+  isShippedBytes,
+  recorded,
+  recordedOwner,
+  recordedTrackTargets,
+} from "./recorded.js";
 import { claudeRecorded, claudeTargets, memoTargets } from "./track-heal.js";
 import { anyTrack } from "./track-match.js";
 import {
@@ -1269,18 +1274,14 @@ function staleAgentFiles(projectDir: string): string[] {
 
 /**
  * `ids` 중 디스크에 **하네스가 배포한 바이트 그대로** 남아 있는 에이전트. 이름만 보면 설치자가 같은 이름으로 쓴 자기 파일
- * (방금 제자리로 되돌려 준 것 포함)에 "지워도 된다" 고 말하게 된다(#1128). 하네스 바이트인지는 기록의 체크섬이나 옛 판의
- * 지문(ADR-111 — 기록 없이 깔던 판)이 안다. 기록에 있는데 남은 것은 `pruneOrphans` 가 건너뛴 자리다(폴더를 링크로 둔 설치본).
+ * (방금 제자리로 되돌려 준 것 포함)에 "지워도 된다" 고 말하게 된다(#1128).
  */
 function harnessAgentsOnDisk(projectDir: string, ids: ReadonlyArray<string>): string[] {
-  const log = readInstallLog(projectDir);
   return ids.filter((id) => {
     const path = `.claude/agents/${id}.md`;
     const file = join(projectDir, path);
     if (lstatSync(file, { throwIfNoEntry: false })?.isFile() !== true) return false;
-    const sha256 = hashContent(readFileSync(file, "utf8"));
-    const rec = recorded(log, path);
-    return (rec.state === "sha" && rec.sha256 === sha256) || isLegacyHarnessFile(path, sha256);
+    return isShippedBytes(path, hashContent(readFileSync(file, "utf8")));
   });
 }
 

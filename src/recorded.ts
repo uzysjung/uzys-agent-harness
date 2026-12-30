@@ -36,7 +36,13 @@ import { linksToProjectSharedSkill } from "./foreign-slot.js";
 import { listFilesRecursive } from "./fs-ops.js";
 import { type InstallLog, installedClis, POLICY_DIRS } from "./install-log.js";
 import type { FileKind, Recorded } from "./judge.js";
-import { buildManifest, RETIRED_PATHS, retiredTrackTargets } from "./manifest.js";
+import { isLegacyHarnessFile } from "./legacy-fingerprints.js";
+import {
+  buildManifest,
+  RETIRED_PATHS,
+  RETIRED_TRACK_AGENTS,
+  retiredTrackTargets,
+} from "./manifest.js";
 import { CLI_BASES, type CliBase, isTrack } from "./types.js";
 
 export type { Recorded } from "./judge.js";
@@ -111,9 +117,7 @@ export function recordedTrackTargets(log: InstallLog): (path: string) => boolean
   // manifest 는 모든 항목을 `applies` 술어와 함께 낸다 — 기록 트랙에 걸리는 것만 대상이다
   const entries = buildManifest(spec).filter((e) => e.applies(spec));
   const templates = join(resolveBundleRoot(), "templates");
-  const retired = retiredTrackTargets(spec.tracks); // 은퇴했어도 그 트랙이 깔던 자리다(ADR-129)
   return (path) =>
-    retired.includes(path) ||
     entries.some((e) =>
       e.type === "dir"
         ? path.startsWith(`${e.target}/`) &&
@@ -134,7 +138,7 @@ export function recordedTrackSpots(log: InstallLog): string[] {
     selectedInternalSkills: INTERNAL_BUNDLED_SKILL_IDS,
   };
   const templates = join(resolveBundleRoot(), "templates");
-  const out: string[] = retiredTrackTargets(spec.tracks);
+  const out: string[] = [];
   for (const e of buildManifest(spec)) {
     if (!e.applies(spec) || !e.target.startsWith(CLAUDE_DIR)) continue;
     if (e.type === "file") out.push(e.target);
@@ -143,7 +147,22 @@ export function recordedTrackSpots(log: InstallLog): string[] {
         out.push(`${e.target}/${rel}`);
   }
   for (const p of RETIRED_PATHS) out.push(`${CLAUDE_DIR}${p}`);
-  return out;
+  return [...out, ...recordedRetiredSpots(log)];
+}
+
+/** 기록 트랙이 예전에 깔던 은퇴한 자리(ADR-129) — "지금 까는 자리"(`recordedTrackTargets`)와 섞지 않는다. */
+export function recordedRetiredSpots(log: InstallLog): string[] {
+  return retiredTrackTargets(log.spec.tracks.filter(isTrack));
+}
+
+/** 하네스가 그 자리에 배포한 적 있는 바이트인가 — 옛 판 지문 + 은퇴한 에이전트의 그 뒤 판. */
+export function isShippedBytes(path: string, sha256: string): boolean {
+  return (
+    isLegacyHarnessFile(path, sha256) ||
+    RETIRED_TRACK_AGENTS.some(
+      (a) => path === `.claude/agents/${a.id}.md` && a.laterBytes.includes(sha256),
+    )
+  );
 }
 
 /** 하네스가 배포했다가 은퇴시킨 `.claude/` 정책 파일인가(`RETIRED_PATHS` 는 `.claude/` 상대). */
@@ -185,8 +204,11 @@ export function recorded(
   const isTarget = opts.isTarget ?? ((p: string) => isRecordedTrackTarget(log, p));
   // 같은 이름이 다시 배포되면(대상이면) 은퇴가 아니다 — 그때는 보통 대상으로 읽는다
   const retired = () => isRetiredPath(path) && !isTarget(path);
+  const retiredTrack = recordedRetiredSpots(log).includes(path);
   const legacyOwned = () =>
-    clis.includes("claude") && (isTarget(path) || retired()) && !isExcludedPath(path, excluded);
+    clis.includes("claude") &&
+    (isTarget(path) || retired() || retiredTrack) &&
+    !isExcludedPath(path, excluded);
 
   const external = log.externalFiles?.find((f) => f.path === path);
   if (external) return { state: "sha", sha256: external.sha256 };
@@ -202,6 +224,10 @@ export function recorded(
   if (scanned) {
     // 은퇴 경로 — 옛 스캔 sha 는 하네스 내용의 증거가 아니다(설치자 동명 파일일 수 있다). 치우되 백업을 남긴다
     if (retired()) return legacyOwned() ? { state: "no-sha" } : { state: "none" };
+    // ADR-129 — 옛 판(v26.133~161)은 설치 뒤 디스크를 다시 훑어, 설치자가 고친 바이트의 체크섬을 하네스 것으로 적기도 했다. 배포한 판이
+    // 아니면 하네스 내용의 증거가 아니다 — 백업하고 치운다
+    if (retiredTrack && !isShippedBytes(path, scanned.sha256))
+      return legacyOwned() ? { state: "no-sha" } : { state: "none" };
     if (writer || legacyOwned()) return { state: "sha", sha256: scanned.sha256 };
     return { state: "none" }; // 필터에 걸린 옛 항목 — 기록 없음(지우지 않는 쪽)
   }
@@ -254,7 +280,10 @@ function scanFieldOf(log: InstallLog, path: string): "present" | "absent" | "out
   if (policy === undefined) return "outside";
   return present(
     (log.policyFiles ?? []).some(
-      (f) => f.path.startsWith(`${policy.dir}/`) && !RETIRED_PATHS.includes(f.path),
+      (f) =>
+        f.path.startsWith(`${policy.dir}/`) &&
+        !RETIRED_PATHS.includes(f.path) &&
+        !recordedRetiredSpots(log).includes(`${CLAUDE_DIR}${f.path}`),
     ),
   );
 }

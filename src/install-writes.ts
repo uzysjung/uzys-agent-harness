@@ -41,7 +41,7 @@ import { type McpJson, toClaudeServer } from "./mcp-merge.js";
 import { PRIOR_MCP_SERVERS, priorMcpValues, retiredMcpNames } from "./mcp-prior.js";
 import { createOutsideGuard, type OutsideLink } from "./outside-project.js";
 import { HARNESS_ANCHOR_FILE } from "./project-claude-merge.js";
-import { excludedIds, type RecordedOptions, recorded } from "./recorded.js";
+import { excludedIds, type RecordedOptions, recorded, recordedRetiredSpots } from "./recorded.js";
 import type { InstallSpec } from "./types.js";
 
 const CLAUDE_DIR = ".claude/";
@@ -603,7 +603,7 @@ export function inheritScanned(
 }
 
 /**
- * 옛 로그가 기록으로 읽는데(`recorded()` 가 `none` 이 아니다) 필드에 적혀 있지 않은 은퇴 자리(`RETIRED_PATHS`) 중 디스크에 있는 것.
+ * 옛 로그가 기록으로 읽는데(`recorded()` 가 `none` 이 아니다) 필드에 적혀 있지 않은 은퇴 자리(`RETIRED_PATHS` · 은퇴한 트랙 에이전트) 중 디스크에 있는 것.
  *
  * 왜 (PR-D 재리뷰 BLOCKER-1 ②): 필드가 없던 판(v26.125.0 이하)의 은퇴 룰 · 훅 · 에이전트는 로그 수준 `no-sha` 로만 하네스 것이다
  * — 필드가 없다는 사실 자체가 근거다. 새 install(writer 기록) · update(`policyFiles` 를 지금 템플릿으로 채운다)가 필드를 쓰면 그
@@ -618,7 +618,8 @@ export function retiredClaims(
 ): InstallLogSkillFile[] {
   const have = new Set(kept.map((f) => f.path));
   const out: InstallLogSkillFile[] = [];
-  for (const p of RETIRED_PATHS) {
+  const spots = recordedRetiredSpots(previous).map((p) => p.slice(CLAUDE_DIR.length));
+  for (const p of [...RETIRED_PATHS, ...spots]) {
     if (have.has(p) || recorded(previous, `${CLAUDE_DIR}${p}`).state === "none") continue;
     const abs = join(projectDir, CLAUDE_DIR, p);
     try {

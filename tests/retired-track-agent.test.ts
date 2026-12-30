@@ -27,9 +27,11 @@ import { runUpdateMode, type UpdateModeReport } from "../src/update-mode.js";
 const ROOT = resolve(__dirname, "..");
 const AGENT = ".claude/agents/strategist.md";
 const SHIPPED = readFileSync(
-  join(__dirname, "fixtures/legacy-26.170/agents/strategist.md"),
+  join(__dirname, "fixtures/legacy-26.200/agents/strategist.md"),
   "utf8",
 );
+/** 트랙과 무관하게 에이전트를 다 깔던 판(v26.151.0 이하)의 바이트. */
+const OLDER = readFileSync(join(__dirname, "fixtures/legacy-26.125/agents/strategist.md"), "utf8");
 const MINE = "# my own strategist\n";
 
 let dir = "";
@@ -46,12 +48,7 @@ const put = (p: string, text: string): void => {
 const backups = (): string[] =>
   readdirSync(join(dir, ".claude/agents")).filter((n) => n.startsWith("strategist.md.backup-"));
 
-/** 은퇴 전 판이 남긴 설치본 — 디스크의 파일과 그 기록. `scanned` 는 디스크를 훑어 적던 옛 기록(writer 표시 없음). */
-function installed(
-  tracks: Track[],
-  live: string,
-  o: { scanned?: boolean; aside?: string; recordSha?: string } = {},
-): void {
+function install(tracks: Track[]): void {
   runInstall({
     runExternal: null,
     harnessRoot: ROOT,
@@ -59,6 +56,27 @@ function installed(
     mode: "add",
     spec: { tracks, options: { withCodexTrust: false }, cli: ["claude"], projectDir: dir },
   });
+}
+
+function uninstall(options: { track?: string }): void {
+  uninstallAction(
+    { projectDir: dir, yes: true, ...options },
+    {
+      log: () => {},
+      err: () => {},
+      exit: () => undefined as never,
+      resolveHarnessRoot: () => ROOT,
+    },
+  );
+}
+
+/** 은퇴 전 판이 남긴 설치본 — 디스크의 파일과 그 기록. `scanned` 는 디스크를 훑어 적던 옛 기록(writer 표시 없음). */
+function installed(
+  tracks: Track[],
+  live: string,
+  o: { scanned?: boolean; aside?: string; recordSha?: string } = {},
+): void {
+  install(tracks);
   put(AGENT, live);
   const log = readInstallLog(dir);
   if (log === null) throw new Error("설치 기록이 없다");
@@ -99,6 +117,23 @@ describe("깔던 트랙이 기록된 설치본 — 하네스 것으로 치운다
     expect(report.judged?.find((j) => j.path === AGENT)?.line).toMatch(/you edited it — saved as/);
   });
 
+  it.each([
+    false,
+    true,
+  ])("옛 스캔이 고친 바이트를 하네스 것으로 적었어도 내용이 백업에 남는다 — 스캔 기록 %s", (scanned) => {
+    // v26.133~161 은 다른 CLI 를 더할 때 디스크를 다시 훑어, 고친 파일의 체크섬을 "하네스가 쓴 것" 으로 적었다
+    installed(["executive"], `${SHIPPED}\n내 편집\n`, { scanned });
+    update();
+    expect(existsSync(join(dir, AGENT))).toBe(false);
+    expect(backups().map((n) => read(`.claude/agents/${n}`))).toEqual([`${SHIPPED}\n내 편집\n`]);
+  });
+
+  it("비켜 둔 것이 설치자 파일이 아니라 더 옛 하네스 판이면 되살리지 않는다", () => {
+    installed(["tooling", "executive"], SHIPPED, { aside: OLDER });
+    update();
+    expect(existsSync(join(dir, AGENT))).toBe(false);
+  });
+
   it("비켜 둔 설치자 원본이 있으면 제자리로 돌아오고, 그것을 지우라고 하지 않는다", () => {
     installed(["executive"], SHIPPED, { aside: MINE });
     const report = update();
@@ -110,28 +145,45 @@ describe("깔던 트랙이 기록된 설치본 — 하네스 것으로 치운다
 
   it("`uninstall --track executive` 도 치우고 원본을 되돌린다", () => {
     installed(["executive", "tooling"], SHIPPED, { aside: MINE });
-    uninstallAction(
-      { projectDir: dir, yes: true, track: "executive" },
-      {
-        log: () => {},
-        err: () => {},
-        exit: () => undefined as never,
-        resolveHarnessRoot: () => ROOT,
-      },
-    );
+    uninstall({ track: "executive" });
     expect(read(AGENT)).toBe(MINE);
     expect(readInstallLog(dir)?.spec.tracks).toEqual(["tooling"]);
   });
 
   it("에이전트 폴더를 링크로 둔 설치본은 치우지 않는 대신 지워도 된다고 말한다", () => {
-    // 옛 판의 지문에 없는 바이트(v26.170 이후) — 하네스 것이라는 근거가 기록의 체크섬뿐이다
-    const later = `${SHIPPED}\n<!-- later release -->\n`;
-    installed(["executive"], later);
+    installed(["executive"], SHIPPED);
     renameSync(join(dir, ".claude/agents"), join(dir, "shared-agents"));
     symlinkSync(join(dir, "shared-agents"), join(dir, ".claude/agents"));
     const report = update();
-    expect(read(AGENT)).toBe(later);
+    expect(read(AGENT)).toBe(SHIPPED);
     expect(report.retiredAgents).toEqual(["strategist"]);
+  });
+});
+
+describe("파일을 열거하지 않던 기록(v26.125 이하) — 백업하고 치운다", () => {
+  const fieldless = (): void => {
+    installed(["executive"], OLDER, { scanned: true });
+    const log = readInstallLog(dir);
+    if (log === null) throw new Error("설치 기록이 없다");
+    delete log.policyFiles;
+    delete log.skillFiles;
+    delete log.externalFiles;
+    writeInstallLog(dir, log);
+  };
+
+  it("바로 `uninstall` 해도 라이브에 남지 않고 바이트는 백업에 있다", () => {
+    fieldless();
+    uninstall({});
+    expect(existsSync(join(dir, AGENT))).toBe(false);
+    expect(backups().map((n) => read(`.claude/agents/${n}`))).toEqual([OLDER]);
+  });
+
+  it("`install` 을 먼저 해도 다음 `update` 가 치운다 — 소유 근거를 이어받는다", () => {
+    fieldless();
+    install(["executive"]);
+    update();
+    expect(existsSync(join(dir, AGENT))).toBe(false);
+    expect(read(".claude/agents/reviewer.md")).not.toBe("");
   });
 });
 

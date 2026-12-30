@@ -321,18 +321,28 @@ export const RETIRED_HOOK_WIRING_REFS: ReadonlyArray<string> = [
 ];
 
 /**
- * 은퇴한 트랙 에이전트와 **깔던 트랙** (ADR-129). 새로 깔지 않지만, 기록은 깔던 때와 똑같이 읽는다 — 그 트랙이 기록된 설치본의 이 자리는
- * 하네스 것이고(`update` · `uninstall` · `uninstall --track` 이 기록의 체크섬대로 치운다), 그 밖의 설치본에 있는 같은 이름의 파일은
- * 하네스가 깐 적 없는 설치자 것이다. 트랙을 버리고 이름만 남기면 둘을 가를 수 없다.
+ * 은퇴한 트랙 에이전트 (ADR-129) — 이름만 남기지 않고 둘을 함께 적는다.
+ *
+ * - `tracks`: 깔던 트랙. 그 트랙이 기록된 설치본의 이 자리만 하네스 것이다. 그 밖의 설치본에 있는 같은 이름의 파일은 설치자 것이다.
+ * - `laterBytes`: 옛 판 지문(`legacy-fingerprints.ts`, ~v26.169.0) 뒤에 배포한 판의 sha256. 둘을 합치면 배포한 판 전부다 — 은퇴했으니 더
+ *   늘지 않는다. 기록의 체크섬이 여기에 없으면 옛 스캔이 적은 설치자의 바이트라, 백업하고 치운다.
  */
-const RETIRED_TRACK_AGENTS: ReadonlyArray<readonly [string, string]> = [
-  ["strategist", "executive|full"],
+export const RETIRED_TRACK_AGENTS: ReadonlyArray<{
+  id: string;
+  tracks: string;
+  laterBytes: ReadonlyArray<string>;
+}> = [
+  {
+    id: "strategist",
+    tracks: "executive|full",
+    laterBytes: ["84ca97c3a7112dca91707504e6fe2f489c793a8667a4c0ff5940c83d1859988a"], // v26.200.0
+  },
 ];
 
-/** 이 트랙들이 예전에 깔았고 지금은 은퇴한 자리(프로젝트 상대) — manifest 로 "기록 트랙의 대상" 을 유도하는 곳이 함께 읽는다. */
+/** 이 트랙들이 예전에 깔던 은퇴한 자리(프로젝트 상대). "지금 까는 자리" 가 아니다 — 그것은 manifest 가 말한다. */
 export function retiredTrackTargets(tracks: ReadonlyArray<Track>): string[] {
-  return RETIRED_TRACK_AGENTS.filter(([, pattern]) => anyTrack(tracks, pattern)).map(
-    ([id]) => `.claude/agents/${id}.md`,
+  return RETIRED_TRACK_AGENTS.filter((a) => anyTrack(tracks, a.tracks)).map(
+    (a) => `.claude/agents/${a.id}.md`,
   );
 }
 
@@ -344,7 +354,7 @@ export const RETIRED_AGENT_IDS: ReadonlyArray<string> = [
   ...RETIRED_PATHS.filter((p) => p.startsWith("agents/")).map((p) =>
     p.slice("agents/".length).replace(/\.md$/, ""),
   ),
-  ...RETIRED_TRACK_AGENTS.map(([id]) => id),
+  ...RETIRED_TRACK_AGENTS.map((a) => a.id),
 ];
 
 /**
