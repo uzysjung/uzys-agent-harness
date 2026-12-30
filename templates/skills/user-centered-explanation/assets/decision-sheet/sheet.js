@@ -8,6 +8,7 @@
 // questions[]  title · why · before/after/labels/eq(선택) · options[{label,desc,rec,tag}] · ifnot(답이 없을 때)
 //   추천은 rec:true. 의견이 갈리면 rec 없이 tag 로 누구 의견인지 적는다
 // 글에는 `코드` 와 **굵게** 만 쓸 수 있다. 그림은 이 폴더에 두고 함께 올린다
+// 그림을 바꾸면 파일 이름도 바꾼다. 이름이 같으면 고르던 답이 비워지지 않는다
 window.SHEET={
  lang:"ko",
  title:"주문 목록을 이렇게 바꾸겠습니다",
