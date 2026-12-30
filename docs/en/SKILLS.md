@@ -4,13 +4,14 @@
 
 These are the skills we wrote ourselves and ship in uzys-agent-harness. You don't need to memorize the names. Ask in your own words and the agent picks the right one. In Claude Code you can also call one directly, like `/north-star`.
 
-Dev tracks come with 14 of them pre-checked (`ui-visual-review` is added on the React and Next.js tracks only). Leave out any you don't need on the install screen or with `--without <id>`. The `executive` track gets six: `north-star`, `objective-brief`, `gh-issue-workflow`, `multi-persona-review`, `compaction-handoff`, and `audit-harness-fit`.
+Dev tracks come with 15 of them pre-checked (`ui-visual-review` is added on the React and Next.js tracks only). Leave out any you don't need on the install screen or with `--without <id>`. The `executive` track gets six: `north-star`, `objective-brief`, `gh-issue-workflow`, `multi-persona-review`, `compaction-handoff`, and `audit-harness-fit`.
 
 ## Setting direction and handing over work
 
 | Skill | What it does | Try saying |
 |---|---|---|
 | `north-star` | Asks who it's for, what to achieve and how you'll know, and what not to do, then puts it on one page in `docs/NORTH_STAR.md`. Checks the work against that page at design time, midway, and at the end. | "Let's set the north star", "Does this feature fit our direction?" |
+| `market-ready` | Takes a service to its first launch in eight steps. It finds what successful services share, gets your approval on a clickable prototype and the launch criteria, then builds. Also for adding a feature after launch, re-planning when direction changes, and checking screens and copy before you see them. | "Let's get ready to launch", "Let's add this feature", "Check this screen" |
 | `objective-brief` | Turns a request into a brief: goal, context, what's in and out of scope, and what counts as done. Separates what the agent decides from what it should ask. Not for one-line questions or small edits. | "Turn this into a brief" |
 | `gh-issue-workflow` | Splits work into GitHub issues, groups them, and puts them in order. Decisions stay in the issue body with the reason. It creates or edits issues only when you ask. | "File this as an issue", "Let's reprioritize" |
 

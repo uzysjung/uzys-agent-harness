@@ -27,6 +27,7 @@ The aim: you hand over work, it doesn't come back to be redone or rolled back, a
 | When | How it helps |
 |---|---|
 | **You're setting direction** | Asks who it's for, what to achieve, and what not to do, and puts it on one page. Checks the work against that page along the way. (`north-star`) |
+| **You're heading for launch** | Takes the work through eight steps: what similar services share, a prototype, launch criteria, milestones, and the build. It checks with you at each key step. (`market-ready`) |
 | **You're handing over a task** | Turns it into a brief: goal, context, what's in and out of scope, and what counts as done. Separates what the agent decides from what it should ask you. (`objective-brief`) |
 | **The to-do list grows** | Splits it into GitHub issues and puts them in order. Decisions and their reasons stay on record. (`gh-issue-workflow`) |
 | **You have to decide** | Explains in plain words what would change, what the options are, and which one it recommends. (`user-centered-explanation`) |
@@ -44,7 +45,7 @@ Choose what you're building at install, and the setup follows. **Always** items 
 
 | Stack | Always | Recommended |
 |---|---|---|
-| **Common**<br>`base` | Working principles, 5 rules (Git, change management, docs, testing, release), builder and reviewer agents\*, no edits to `.env`, lock files, or certificates\* | 14 uzys skills, current library docs (`context7`), GitHub Actions templates |
+| **Common**<br>`base` | Working principles, 5 rules (Git, change management, docs, testing, release), builder and reviewer agents\*, no edits to `.env`, lock files, or certificates\* | 15 uzys skills, current library docs (`context7`), GitHub Actions templates |
 | **React + Supabase**<br>`csr-supabase` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, Supabase and Postgres skills\*, connections (Supabase, Railway, Chrome) |
 | **React + Fastify or FastAPI**<br>`csr-fastify`<br>`csr-fastapi` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connections (Railway, Chrome) |
 | **Next.js**<br>`ssr-nextjs` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connection (Chrome) |

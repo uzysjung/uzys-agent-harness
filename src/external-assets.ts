@@ -59,6 +59,8 @@ export type ExternalAssetMethod =
         | "genspark-delegate"
         // #971 — 성능 · 속도 주장 전 측정 점검(pstack benchmark-checklist 각색 · MIT). opt-in.
         | "benchmark-checklist"
+        // 서비스를 첫 출시까지 끌고 가는 여덟 단계와 화면 · 글 · 출시 조건의 기준.
+        | "market-ready"
         // 위임·설계·다단계 작업의 요청을 canonical 브리프 형태로 정규화.
         | "objective-brief"
         // 설치된 상주 조종층(앵커·룰·훅·permissions·descriptor)의 밥값 감사 — 자기유지 루프.
@@ -303,6 +305,17 @@ export const EXTERNAL_ASSETS: ReadonlyArray<ExternalAsset> = [
     // 이 카탈로그에 "always" kind 가 없어 전 트랙 나열로 같은 도달 범위를 표현한다.
     condition: { kind: "any-track", tracks: [...TRACKS] },
     method: { kind: "internal", key: "north-star" },
+  },
+  {
+    // 북극성이 지금 가장 우선하는 "서비스를 만드는 일"을 처음부터 출시까지 잇는 스킬이 없었다(#1152).
+    id: "market-ready",
+    tier: "official", // uzys 자사 스킬
+    description:
+      "Market ready — take a service from north star to launch in eight steps with user checkpoints; also for adding a feature after launch, re-planning when direction changes, and checking screens, copy, and launch criteria",
+    category: "workflow",
+    source: "uzys",
+    condition: { kind: "has-dev-track" },
+    method: { kind: "internal", key: "market-ready" },
   },
   {
     id: "audit-service-gaps",
@@ -1200,6 +1213,7 @@ export const INTERNAL_BUNDLED_SKILL_IDS: ReadonlyArray<string> = [
   "genspark-delegate",
   // #971 — opt-in. condition 이 설치를 가른다.
   "benchmark-checklist",
+  "market-ready",
 ];
 
 /**
