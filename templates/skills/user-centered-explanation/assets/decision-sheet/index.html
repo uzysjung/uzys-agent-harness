@@ -101,14 +101,15 @@ $('app').innerHTML=`<h1>${rich(S.title)}</h1><p class="lead">${rich(S.lead)}</p>
  `<section id="qs"><h2>${e(F('ask',{n:Q.length}))}</h2>${Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${rich(q.title)}</h3>${q.why?`<p>${rich(q.why)}</p>`:''}${q.before?ab(q):''}<fieldset><legend>${e(T.pick)}</legend>${q.options.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span><b>${rich(o.label)}</b>${o.rec?`<i>${e(T.rec)}</i>`:''}${o.tag?`<i>${e(o.tag)}</i>`:''}${o.desc?`<small>${rich(o.desc)}</small>`:''}</span></label>`).join('')}</fieldset><textarea id="q${i}-n" rows="1" aria-label="${e(F('noteFor',{n:i+1}))}" placeholder="${e(T.note)}"></textarea>${q.ifnot?`<p class="ifnot">${e(T.ifnot)}${rich(q.ifnot)}</p>`:''}</div>`).join('')}</section>
  <section><h2>${e(T.more)}</h2><textarea id="all-n" rows="3" aria-label="${e(T.more)}" placeholder="${e(T.moreHint)}"></textarea><p id="spot" class="ifnot">${e(T.afterFile)}</p>
  <div id="fall"><p id="why"></p><pre id="out"></pre><button id="copy" type="button">${e(T.copy)}</button></div></section>`;
-let db=null,cm=null,sent='',touched={},timer={};
+let db=null,cm=null,sent='',copied='',touched={},timer=0,loaded=false;
 const val=i=>{const r=document.querySelector(`input[name="q${i}"]:checked`);return {c:r?+r.value:-1,n:$(`q${i}-n`).value.trim()}};
 const extra=()=>$('all-n').value.trim();
-// 답은 순서가 아니라 질문과 선택지의 글로 기억한다. 질문이 바뀐 자리에 옛 답이 붙지 않는다
-const sig=k=>k==='all'?S.title:[S.title,Q[+k.slice(1)].title,...Q[+k.slice(1)].options.map(o=>o.label)].join('\n');
-const id=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return 'a'+h.toString(36)};
-const keys=[...Q.map((_,i)=>'q'+i),'all'];
-const rec=k=>{if(k==='all')return{s:sig(k),n:extra()};const v=val(k.slice(1));return{s:sig(k),o:v.c<0?'':Q[+k.slice(1)].options[v.c].label,n:v.n}};
+// 답은 결정 이름(id) 하나에 한 묶음으로 둔다. 이름이 같을 때만, 같은 제목의 질문에 되살린다
+const key=i=>Q[i].title+'#'+Q.slice(0,i).filter(q=>q.title===Q[i].title).length;
+const state=()=>({id:S.id||'',sent,all:extra(),a:Q.map((q,i)=>{const v=val(i);return{k:key(i),o:v.c<0?'':q.options[v.c].label,n:v.n}})});
+const restore=(s,own)=>{if(!s||s.id!==(S.id||''))return;sent=sent||s.sent||'';
+ if(s.all&&!touched.all){$('all-n').value=s.all;if(own)touched.all=1}
+ (s.a||[]).forEach(r=>{const i=Q.findIndex((_,i)=>key(i)===r.k);if(i<0||touched['q'+i])return;$(`q${i}-n`).value=r.n||'';const j=Q[i].options.findIndex(o=>o.label===r.o);if(j>=0)$(`q${i}-${j}`).checked=true;if(own&&(r.o||r.n))touched['q'+i]=1})};
 const done=()=>Q.filter((_,i)=>{const v=val(i);return v.c>=0||v.n}).length;
 const text=()=>[F('head',{t:S.title}),...Q.map((q,i)=>{const v=val(i);return `${i+1}. ${q.title}: ${v.c<0?T.open:q.options[v.c].label}${v.n?` / ${T.add}: `+v.n:''}`}),...(extra()?[T.rest+': '+extra()]:[])].join('\n');
 const say=(a,b)=>$('msg').replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),b||'');
@@ -116,24 +117,22 @@ const paint=()=>{const n=done(),t=text();$('send').disabled=!n&&!extra();
  if($('out').textContent!==t){$('out').textContent=t;$('copy').textContent=T.copy}
  if(sent&&sent===t){say(T.sent,T.sentSub);$('send').textContent=T.again}
  else{say(F('count',{n:Q.length,m:n}),n<Q.length?T.part:cm?T.all:T.allFile);$('send').textContent=cm?T.send:T.copy}};
-// 저장 기능이 없으면 이 브라우저에 남긴다
-const keep=(d,v)=>{if(db){db.doc('answers/'+d).set(v).catch(()=>{});return}try{localStorage.setItem('decision-sheet/'+d,JSON.stringify(v))}catch{}};
-const save=k=>{touched[k]=1;clearTimeout(timer[k]);timer[k]=setTimeout(()=>keep(id(sig(k)),{...rec(k),at:new Date().toISOString()}),600)};
+const store=()=>{if(db&&loaded&&S.id)db.doc('answers/current').set({...state(),at:new Date().toISOString()}).catch(()=>{})};
+const save=k=>{touched[k]=1;clearTimeout(timer);timer=setTimeout(store,600)};
+// 저장되지 않는 곳에서 답을 두고 닫으려 하면 브라우저가 먼저 묻는다
+addEventListener('beforeunload',e=>{const t=text();if(!(db&&S.id)&&(done()||extra())&&t!==sent&&t!==copied)e.preventDefault()});
 Q.forEach((q,i)=>{q.options.forEach((_,j)=>$(`q${i}-${j}`).addEventListener('change',()=>{paint();save('q'+i)}));$(`q${i}-n`).addEventListener('input',()=>{paint();save('q'+i)})});
 $('all-n').addEventListener('input',()=>{paint();save('all')});
 $('rec').addEventListener('click',()=>{Q.forEach((q,i)=>{const j=q.options.findIndex(o=>o.rec);if(j>=0&&val(i).c<0){$(`q${i}-${j}`).checked=true;save('q'+i)}});paint();$('qs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const fall=w=>{$('fall').classList.add('on');$('out').textContent=text();$('why').textContent=w;$('fall').scrollIntoView({block:'center'})};
 $('send').addEventListener('click',async()=>{const t=text();if(!cm){fall(T.file);copy();return}$('send').disabled=true;say(T.sending,'');
- try{if(new TextEncoder().encode(t).length>4000)throw 0;const a=await cm.anchorFor($('spot'));await cm.sendToClaude({anchor:a,text:t});sent=t;$('fall').classList.remove('on');keep('sent'+id(S.title),{t,at:new Date().toISOString()});paint()}
+ try{if(new TextEncoder().encode(t).length>4000)throw 0;const a=await cm.anchorFor($('spot'));await cm.sendToClaude({anchor:a,text:t});sent=t;$('fall').classList.remove('on');store();paint()}
  catch(x){paint();fall(T.failed)}$('send').disabled=false});
-const copy=()=>{const say=k=>{$('copy').textContent=T[k]};navigator.clipboard?navigator.clipboard.writeText(text()).then(()=>say('copied'),()=>say('copyHand')):say('copyHand')};
+const copy=()=>{const t=text(),say=k=>{$('copy').textContent=T[k]};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{copied=t;say('copied')},()=>say('copyHand')):say('copyHand')};
 $('copy').addEventListener('click',copy);
-const put=(r,own)=>{const k=r&&keys.find(k=>sig(k)===r.s&&(k==='all')===!('o' in r));if(!k||touched[k])return;$(k==='all'?'all-n':k+'-n').value=r.n||'';
- const j=k==='all'?-1:Q[+k.slice(1)].options.findIndex(o=>o.label===r.o);if(j>=0)$(`${k}-${j}`).checked=true;if(own&&(r.n||r.o))touched[k]=1};
-const C=window.claude,hot=C?.hot;hot?.snapshot?.(()=>({a:keys.map(rec),sent}));
-const local=()=>{try{[...keys.map(k=>id(sig(k))),'sent'+id(S.title)].forEach(d=>{const v=JSON.parse(localStorage.getItem('decision-sheet/'+d)||'null');if(v)d.startsWith('sent')?sent=v.t:put(v)})}catch{}paint()};
-const boot=d=>{(d?.a||[]).forEach(r=>put(r,1));sent=d?.sent||sent;paint()};
+const C=window.claude,hot=C?.hot;hot?.snapshot?.(state);
+const boot=d=>{restore(d,1);paint()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
-if(C?.use){C.use('comments').then(c=>{cm=c;if(c)$('spot').textContent=T.after;paint()});C.use('db').then(d=>{db=d;if(!d){local();return}Object.keys(touched).forEach(save);d.collection('answers').get().then(s=>{s.docs.forEach(x=>{const v=x.data()||{};if(x.id==='sent'+id(S.title))sent=sent||v.t;else put(v)});paint()}).catch(()=>{})})}else local();
+if(C?.use){C.use('comments').then(c=>{cm=c;if(c)$('spot').textContent=T.after;paint()});C.use('db').then(d=>{db=d;if(!d)return;d.collection('answers').get().then(s=>{if(!sent)restore(s.docs.find(x=>x.id==='current')?.data())}).catch(()=>{}).then(()=>{loaded=true;if(Object.keys(touched).length)store();paint()})})}
 }
 </script></body></html>
