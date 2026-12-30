@@ -20,38 +20,40 @@ npx -y @uzysjung/agent-harness
 [![CI](https://github.com/uzysjung/uzys-agent-harness/actions/workflows/test.yml/badge.svg)](https://github.com/uzysjung/uzys-agent-harness/actions)
 · [English](./README.md)
 
-## 왜 쓰나요
+## uzys 스킬
 
-맡긴 일을 다시 시키거나 되돌리지 않고, 남은 증거만 보고 다음 일로 넘어가는 것이 목표입니다. 그래서 직접 만든 스킬이 일의 처음부터 끝까지 필요한 순간에 붙습니다.
+맡긴 일을 다시 시키거나 되돌리지 않고, 남은 증거만 보고 다음 일로 넘어가는 것이 목표입니다. 그래서 직접 만들어 쓰면서 다듬은 스킬이 일의 처음부터 끝까지 필요한 순간에 붙습니다. 이름을 외우지 않아도 상황에 맞으면 에이전트가 불러 씁니다.
 
 | 이럴 때 | 이렇게 돕습니다 |
 |---|---|
 | **방향을 정할 때** | 누구를 위해 무엇을 이루고 무엇은 하지 않을지 물어 한 장으로 정리합니다. 만드는 중에도 이 기준에 맞는지 살핍니다. (`north-star`) |
-| **기술 스택을 정할 때** | 설치할 때 무엇을 만드는지 고르면 그 스택의 스킬, 규칙, 도구가 함께 들어옵니다. |
 | **일을 맡길 때** | 목표와 맥락, 할 일과 하지 않을 일, 완료 기준을 작업 지시서로 정리합니다. 스스로 정할 일과 물어볼 일도 나눕니다. (`objective-brief`) |
 | **할 일이 많아질 때** | GitHub 이슈로 나누고 순서를 정합니다. 결정한 내용과 이유도 이력으로 남습니다. (`gh-issue-workflow`) |
 | **내가 결정해야 할 때** | 무엇이 달라지는지, 어떤 선택지가 있고 무엇을 추천하는지 알기 쉽게 설명합니다. (`user-centered-explanation`) |
 | **빠진 것이 없나 볼 때** | 비슷한 서비스와 견주어 보고, 여러 사용자와 여러 AI 모델의 눈으로 검토합니다. (`audit-service-gaps` · `multi-persona-review` · `multi-model-debate`) |
-| **끝났는지 확인할 때** | 테스트와 실행 결과로 판단합니다. DB, 보안, 핵심 로직이 바뀌면 코드를 쓰지 않은 별도 에이전트가 다시 봅니다.\* (`reviewer`) |
+| **끝났는지 확인할 때** | 테스트와 실행 결과로 판단합니다. Claude Code에서는 DB, 보안, 핵심 로직이 바뀌면 코드를 쓰지 않은 별도 에이전트가 다시 봅니다. (`reviewer`) |
 | **세션이 바뀔 때** | 어디까지 했고 다음에 무엇을 할지 넘깁니다. 같은 설명을 되풀이하지 않아도 됩니다. (`compaction-handoff`) |
 | **같은 실수가 또 났을 때** | 정말 되풀이된 실수인지 확인하고, 다시 나지 않도록 막는 방법을 고칩니다. (`recurrence-prevention`) |
 | **지침이 불어났거나 모델을 바꿨을 때** | 서로 어긋나거나 필요 없어진 지침을 골라냅니다. (`audit-harness-fit`) |
 
-`.env`, 잠금 파일, 인증서는 에이전트가 편집 도구로 고치지 못하게 막습니다.\*
+스킬마다 무엇을 하고 어떻게 부르는지는 [uzys 스킬 안내](docs/SKILLS.md)에 있습니다.
 
-### 스택별로 함께 깔리는 것
+## 스택별 구성
 
-| 만드는 것 | 함께 깔리는 것 |
-|---|---|
-| React · Next.js | React 성능과 컴포넌트 패턴(Vercel), shadcn/ui, 화면을 캡처해 비교하는 검토 |
-| Supabase | 접근 권한(RLS), 인증, 서버 함수, Postgres 스키마와 쿼리(Supabase 공식) |
-| htmx (FastAPI · Fastify · Hono) | 서버가 그리는 화면의 작성 규칙, 화면을 캡처해 비교하는 검토 |
-| Python 데이터 | 시각화와 SQL 탐색(Anthropic 공식) |
-| 제안서 · 발표 자료 | pptx · docx · xlsx · pdf 작성(Anthropic 공식)\* |
+설치할 때 무엇을 만드는지 고르면 구성이 정해집니다. **필수**는 항상 깔리고, **추천**은 미리 체크돼 있어 원하면 뺄 수 있습니다.
 
-개발 트랙에는 라이브러리의 최신 문서를 찾아보는 `context7`도 들어갑니다.
+| 스택 | 필수 | 추천 |
+|---|---|---|
+| **공통** `base` | 작업 원칙, 규칙 5종(Git · 변경 관리 · 문서 · 테스트 · 배포), 구현 · 검토 에이전트\*, `.env` · 잠금 파일 · 인증서 편집 차단\* | uzys 스킬 14종, 최신 라이브러리 문서 조회(`context7`), GitHub Actions 틀 |
+| **React + Supabase** `csr-supabase` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, Supabase · Postgres 스킬\*, 연결 도구(Supabase · Railway · Chrome) |
+| **React + Fastify · FastAPI** `csr-fastify` `csr-fastapi` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Railway · Chrome) |
+| **Next.js** `ssr-nextjs` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Chrome) |
+| **htmx + FastAPI · Fastify · Hono** `ssr-htmx` `ssr-htmx-fastify` `ssr-htmx-hono` | 공통 + 백엔드에 맞춘 htmx · daisyUI 화면 규칙 | 화면 디자인, 연결 도구(Railway · Chrome) |
+| **Python 데이터** `data` | 공통 + 데이터 분석 에이전트\* | 시각화 · SQL 탐색 스킬\* |
+| **CLI · 스크립트** `tooling` | 공통 + macOS와 Linux에서 함께 도는 스크립트 규칙 | 공통과 같음 |
+| **제안서 · 발표 자료** `executive` | 작업 원칙, 규칙 3종(Git · 변경 관리 · 문서), 검토 에이전트\*, 파일 편집 차단\* | uzys 스킬 6종, `context7`, pptx · docx · xlsx · pdf 스킬\* |
 
-\* Claude Code에만 깔립니다. 위 스킬은 개발 트랙 기준이고, 전체 목록은 [여기](docs/TRACKS.md)에 있습니다.
+\* Claude Code에만 깔립니다. 여러 스택을 함께 골라도 됩니다. 개발 스택을 한꺼번에 까는 `full`과 더할 수 있는 항목은 [트랙 안내](docs/TRACKS.md)(영문)에 있습니다.
 
 ## 얼마나 달라지나요
 
@@ -110,26 +112,6 @@ CI처럼 질문에 답할 수 없는 곳에서는 [이렇게 설치하세요](do
 </details>
 
 <details>
-<summary><b>어떤 트랙을 고르나요?</b></summary>
-
-트랙은 만드는 것에 맞춰 미리 골라 둔 구성입니다. 작업 원칙과 핵심 스킬은 어느 트랙이나 같습니다. 여러 개를 골라도 되고, 항목은 나중에 바꿀 수 있습니다([자세히](docs/TRACKS.md)).
-
-| 만드는 것 | 트랙 |
-|---|---|
-| 아직 정하지 않았거나 어떤 스택이든 | `base` |
-| React SPA (Supabase · Fastify · FastAPI) | `csr-supabase` · `csr-fastify` · `csr-fastapi` |
-| Next.js (App Router) | `ssr-nextjs` |
-| 서버 렌더링 htmx (FastAPI · Fastify · Hono) | `ssr-htmx` · `ssr-htmx-fastify` · `ssr-htmx-hono` |
-| Python 데이터 작업 (DuckDB, PySide6) | `data` |
-| Bash와 Markdown 도구 | `tooling` |
-| 위 개발 트랙 전부 | `full` |
-| 제안서 · 발표 자료 등 개발 외 업무 | `executive` |
-
-`executive`의 문서 스킬은 Claude Code에만 깔리고, Python · LibreOffice · Poppler가 따로 필요합니다.
-
-</details>
-
-<details>
 <summary><b>내 파일과 설정은 어떻게 되나요?</b></summary>
 
 ```
@@ -161,6 +143,6 @@ npx skills add uzysjung/uzys-agent-harness --list    # 전체 보기
 
 ## 더 보기
 
-[사용 안내](docs/USAGE.md)(영문) · [도구별 지원](docs/COMPATIBILITY.md)(영문) · [보안](SECURITY.md)(영문) · [방향](docs/NORTH_STAR.md) · [측정 기록](docs/METRICS.md) · [다른 워크플로와 비교](docs/WORKFLOWS.md) · [설계 결정](docs/decisions/)
+[uzys 스킬 안내](docs/SKILLS.md) · [사용 안내](docs/USAGE.md)(영문) · [도구별 지원](docs/COMPATIBILITY.md)(영문) · [보안](SECURITY.md)(영문) · [방향](docs/NORTH_STAR.md) · [측정 기록](docs/METRICS.md) · [다른 워크플로와 비교](docs/WORKFLOWS.md) · [설계 결정](docs/decisions/)
 
 버그 제보와 제안은 [이슈](https://github.com/uzysjung/uzys-agent-harness/issues)로 받습니다. MIT 라이선스입니다.

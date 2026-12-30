@@ -33,7 +33,7 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 
 | | Dev tracks | Business track |
 |---|---|---|
-| **Rules** | git policy · change management · doc governance · test policy · ship checklist (+ CLI development on `tooling` and `full`; + UI components — build React/Next.js UI with shadcn/ui and check it with `@shadcn/lint` — on `csr-*`, `ssr-*`, and `full`) | git policy · change management · doc governance |
+| **Rules** | git policy · change management · doc governance · test policy · ship checklist (+ CLI development on `tooling` and `full`; + UI components — build React/Next.js UI with shadcn/ui and check it with `@shadcn/lint` — on `csr-*`, `ssr-nextjs`, and `full`; + the htmx UI rule for your backend on `ssr-htmx*`) | git policy · change management · doc governance |
 | **Hooks** | session start · protect files | same |
 | **Agents** | `reviewer` · `implementer` (+ `data-analyst` on `data`/`full`) | `reviewer` |
 | **Skills on every track** | `north-star` · `objective-brief` · `gh-issue-workflow` · `audit-harness-fit` · `compaction-handoff` · `multi-persona-review` | same |
@@ -44,22 +44,7 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 
 The method skills are built into this repo — written and maintained here, bundled as templates, no separate download. They install as native skills on all four CLIs: Claude Code reads `.claude/skills/`, and Codex, OpenCode, and Antigravity read the same `.agents/skills/<id>/`. Each can be dropped with `--without <id>` — or installed alone, without the harness, with `npx skills add uzysjung/uzys-agent-harness --skill <id> -a claude-code` ([how](USAGE.md#one-skill-without-the-harness)).
 
-| Skill | What it does |
-|---|---|
-| `north-star` | A short product direction — one sentence, users, priorities, current strategy, non-goals — checked against work in progress, including the basics similar services offer. Metrics and roadmap on request |
-| `objective-brief` | Normalizes work about to be delegated, designed, or carried out in several steps into one brief: objective, inputs, invariants, success criteria, boundaries, autonomy, verification. One-line questions and routine edits get no brief |
-| `gh-issue-workflow` | GitHub Issues as the async backlog and decision channel, with read-only, draft, and remote-write stages kept apart |
-| `audit-harness-fit` | Checks whether the instructions and skills your agent loads still fit: needless questions and repeated checks, contradicting decisions, missing context, procedures a better model no longer needs. Fills your `CLAUDE.md` / `AGENTS.md` project sections from repository evidence. Read-only unless you ask it to apply |
-| `user-centered-explanation` | Explains problems, changes, and choices as what the user does and sees, in the user's language; an approval request arrives as context → problem → options → recommendation, with before/after for screens and flows |
-| `audit-service-gaps` | Lists gaps against the north-star baseline through three lenses, then checks how a reference service closed each before proposing a fix |
-| `multi-persona-review` | Reviews one artifact through independent personas in parallel and returns deduplicated, severity-ranked findings |
-| `recurrence-prevention` | When the same defect comes back: confirm it really recurred, decide whether it was a simple slip or a harness problem, then repair or replace the countermeasure — a note, a rule, or a structural gate — based on evidence |
-| `compaction-handoff` | Before the agent's context is compacted (its working memory trimmed) or the work moves to a new session: save durable state, a git snapshot, and one resume point |
-| `self-hosted-github-runner` | When hosted runners stop (billing, quota, outage): run the repo's existing workflow files on a Docker self-hosted runner instead of copying CI steps into a script |
-| `model-orchestration` | Which model, how much reasoning effort, and when to delegate — reuse context first, add workers or independent review only when their contribution justifies the cost |
-| `external-model-consult` | Ask a non-Claude model (Gemini via `agy`, or Codex) for natural Korean phrasing, a second opinion, concise restructuring, or image generation. Installing it always succeeds; at run time it needs that provider's CLI and login, and tells you so when they are missing |
-| `natural-korean` | Write, answer, translate, and revise in Korean that reads as Korean — keeps meaning and register, removes translationese. Sibling of `user-centered-explanation`: that one decides *what* to say, this one *how the Korean is written*. If you never write Korean, drop it with `--without natural-korean` |
-| `multi-model-debate` | Has two or three different real models answer independently, then cross-examines only the disagreements that change the decision and checks them against sources, calculations, or tests. Uses whichever routes you have — `external-model-consult`'s CLIs alone give two different models; a missing route is reported, not faked |
+What each one does and how to ask for it: [uzys skills](en/SKILLS.md).
 
 Three more built-in skills are **opt-in on every track**: `gemini-delegate` · `chatgpt-delegate` · `genspark-delegate` hand work to Gemini, ChatGPT, or Genspark on the web through your own logged-in Chrome (Genspark also generates images). Installing them only copies files; running them needs a browser tool in your CLI — Claude Code with Claude in Chrome, or the Codex app; the Codex CLI has no browser — and your signed-in account. Add them at step 3 or with `--with <id>`.
 
@@ -100,7 +85,7 @@ Pre-checked on top of the set above. Rows marked **opt-in** are never pre-checke
 
 ### Bundled stack skill
 
-One more skill ships inside the harness and follows the track, not the catalog — it does not appear at step 3 and has no `--with` id: `ui-visual-review` on `csr-*` · `ssr-*` · `full` (screenshot capture, baseline diff, and a review gate for UI changes).
+One more skill ships inside the harness: `ui-visual-review`, pre-checked on `csr-*` · `ssr-nextjs` · `full` (screenshot capture, baseline diff, and a review gate for UI changes).
 
 ### Data and business
 

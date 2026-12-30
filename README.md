@@ -20,38 +20,40 @@ npx -y @uzysjung/agent-harness
 [![CI](https://github.com/uzysjung/uzys-agent-harness/actions/workflows/test.yml/badge.svg)](https://github.com/uzysjung/uzys-agent-harness/actions)
 · [한국어](./README.ko.md)
 
-## Why use it
+## uzys skills
 
-The aim: you hand over work, it doesn't come back to be redone or rolled back, and you move on after reading the evidence. So skills we wrote ourselves step in at the moments that matter, from start to finish.
+The aim: you hand over work, it doesn't come back to be redone or rolled back, and you move on after reading the evidence. So skills we wrote and refined in our own work step in at the moments that matter, from start to finish. You don't need to memorize the names; the agent calls the one that fits.
 
 | When | How it helps |
 |---|---|
 | **You're setting direction** | Asks who it's for, what to achieve, and what not to do, and puts it on one page. Checks the work against that page along the way. (`north-star`) |
-| **You're picking a tech stack** | Choose what you're building at install, and that stack's skills, rules, and tools come with it. |
 | **You're handing over a task** | Turns it into a brief: goal, context, what's in and out of scope, and what counts as done. Separates what the agent decides from what it should ask you. (`objective-brief`) |
 | **The to-do list grows** | Splits it into GitHub issues and puts them in order. Decisions and their reasons stay on record. (`gh-issue-workflow`) |
 | **You have to decide** | Explains in plain words what would change, what the options are, and which one it recommends. (`user-centered-explanation`) |
 | **You wonder what's missing** | Compares with similar services and reviews through the eyes of several users and several AI models. (`audit-service-gaps` · `multi-persona-review` · `multi-model-debate`) |
-| **You need to know it's done** | Judges by tests and real output. When the database, security, or critical logic changes, a separate agent that didn't write the code checks again.\* (`reviewer`) |
+| **You need to know it's done** | Judges by tests and real output. In Claude Code, when the database, security, or critical logic changes, a separate agent that didn't write the code checks again. (`reviewer`) |
 | **The session changes** | Passes on where things stand and what comes next, so you don't explain it all again. (`compaction-handoff`) |
 | **The same mistake comes back** | Confirms it really is a repeat, then fixes whatever was supposed to prevent it. (`recurrence-prevention`) |
 | **Instructions piled up, or you switched models** | Finds the ones that conflict or are no longer needed. (`audit-harness-fit`) |
 
-The agent's edit tools can't change `.env`, lock files, or certificates.\*
+What each skill does and how to ask for it is in the [uzys skills guide](docs/en/SKILLS.md).
 
-### What each stack brings
+## What each stack gets
 
-| You're building | What comes along |
-|---|---|
-| React, Next.js | React performance and component patterns (Vercel), shadcn/ui, review by comparing screenshots |
-| Supabase | Access rules (RLS), auth, edge functions, Postgres schema and queries (official Supabase) |
-| htmx (FastAPI, Fastify, Hono) | Rules for writing server-rendered UI, review by comparing screenshots |
-| Python data work | Visualization and SQL exploration (official Anthropic) |
-| Proposals and decks | pptx, docx, xlsx, and pdf authoring (official Anthropic)\* |
+Choose what you're building at install, and the setup follows. **Always** items can't be left out. **Recommended** items are pre-checked, and you can uncheck them.
 
-Dev tracks also get `context7`, which looks up current library docs.
+| Stack | Always | Recommended |
+|---|---|---|
+| **Common** `base` | Working principles, 5 rules (Git, change management, docs, testing, release), builder and reviewer agents\*, no edits to `.env`, lock files, or certificates\* | 14 uzys skills, current library docs (`context7`), GitHub Actions templates |
+| **React + Supabase** `csr-supabase` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, Supabase and Postgres skills\*, connections (Supabase, Railway, Chrome) |
+| **React + Fastify or FastAPI** `csr-fastify` `csr-fastapi` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connections (Railway, Chrome) |
+| **Next.js** `ssr-nextjs` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connection (Chrome) |
+| **htmx + FastAPI, Fastify, or Hono** `ssr-htmx` `ssr-htmx-fastify` `ssr-htmx-hono` | Common + an htmx and daisyUI rule for your backend | UI design, connections (Railway, Chrome) |
+| **Python data** `data` | Common + a data analyst agent\* | Visualization and SQL exploration skills\* |
+| **CLI and scripts** `tooling` | Common + a rule for scripts that run on both macOS and Linux | Same as common |
+| **Proposals and decks** `executive` | Working principles, 3 rules (Git, change management, docs), reviewer agent\*, protected files\* | 6 uzys skills, `context7`, pptx, docx, xlsx, and pdf skills\* |
 
-\* Claude Code only. The skills above are for dev tracks; the full list is [here](docs/TRACKS.md).
+\* Claude Code only. You can pick more than one stack. `full`, which installs the dev stacks at once, and everything you can add are in the [track guide](docs/TRACKS.md).
 
 ## How much changes
 
@@ -110,26 +112,6 @@ About 6,000 tokens on the `tooling` track. You see the number for your setup bef
 </details>
 
 <details>
-<summary><b>Which track should I pick?</b></summary>
-
-A track is a preset for what you're building. The working principles and core skills are the same in every track. You can pick more than one and change items later ([details](docs/TRACKS.md)).
-
-| You're building | Track |
-|---|---|
-| Nothing specific yet, or any stack | `base` |
-| React SPA (Supabase, Fastify, FastAPI) | `csr-supabase` · `csr-fastify` · `csr-fastapi` |
-| Next.js (App Router) | `ssr-nextjs` |
-| Server-rendered htmx (FastAPI, Fastify, Hono) | `ssr-htmx` · `ssr-htmx-fastify` · `ssr-htmx-hono` |
-| Python data work (DuckDB, PySide6) | `data` |
-| Bash and Markdown tooling | `tooling` |
-| All of the dev tracks above | `full` |
-| Proposals, decks, and other non-development work | `executive` |
-
-The document skills in `executive` are Claude Code only and need Python, LibreOffice, and Poppler.
-
-</details>
-
-<details>
 <summary><b>What happens to my files and settings?</b></summary>
 
 ```
@@ -161,6 +143,6 @@ This uses the open-source [skills CLI](https://github.com/vercel-labs/skills). `
 
 ## More
 
-[Usage](docs/USAGE.md) · [Tool support](docs/COMPATIBILITY.md) · [Security](SECURITY.md) · [North Star](docs/en/NORTH_STAR.md) · [Measurements](docs/en/METRICS.md) · [Compared with other workflows](docs/WORKFLOWS.md) (in Korean) · [Decisions](docs/decisions/) (in Korean)
+[uzys skills](docs/en/SKILLS.md) · [Usage](docs/USAGE.md) · [Tool support](docs/COMPATIBILITY.md) · [Security](SECURITY.md) · [North Star](docs/en/NORTH_STAR.md) · [Measurements](docs/en/METRICS.md) · [Compared with other workflows](docs/WORKFLOWS.md) (in Korean) · [Decisions](docs/decisions/) (in Korean)
 
 Bug reports and ideas are welcome in [issues](https://github.com/uzysjung/uzys-agent-harness/issues). MIT licensed.
