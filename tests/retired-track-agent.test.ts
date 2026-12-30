@@ -171,8 +171,8 @@ describe("깔던 트랙이 기록된 설치본 — 하네스 것으로 치운다
 });
 
 describe("파일을 열거하지 않던 기록(v26.125 이하) — 백업하고 치운다", () => {
-  const fieldless = (): void => {
-    installed(["executive"], OLDER, { scanned: true });
+  const fieldless = (live = OLDER): void => {
+    installed(["executive"], live, { scanned: true });
     const log = readInstallLog(dir);
     if (log === null) throw new Error("설치 기록이 없다");
     delete log.policyFiles;
@@ -186,6 +186,19 @@ describe("파일을 열거하지 않던 기록(v26.125 이하) — 백업하고 
     uninstall({});
     expect(existsSync(join(dir, AGENT))).toBe(false);
     expect(backups().map((n) => read(`.claude/agents/${n}`))).toEqual([OLDER]);
+  });
+
+  it.each([
+    "update",
+    "uninstall",
+  ])("고친 파일은 `install` 을 먼저 해도 다음 `%s` 뒤 백업에 남는다", (last) => {
+    const edited = `${OLDER}\n내 편집\n`;
+    fieldless(edited);
+    install(["executive"]);
+    if (last === "update") update();
+    else uninstall({});
+    expect(existsSync(join(dir, AGENT))).toBe(false);
+    expect(backups().map((n) => read(`.claude/agents/${n}`))).toEqual([edited]);
   });
 
   it("`install` 을 먼저 해도 다음 `update` 가 치운다 — 소유 근거를 이어받는다", () => {
