@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>정할 것</title>
+<meta name="claude:search" content="결정 한 장. 지금과 바꾼 뒤를 나란히 보고, 항목마다 고르고 의견을 적어 한 번에 답을 보내는 페이지. 결정 요청, 전후 비교, 승인 시트.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1117);--ink:light-dark(#191919,#f0f6fc);--soft:light-dark(#59636e,#9da7b1);--card:light-dark(#fff,#1a212b);--line:light-dark(#c9d1d9,#3d444d);--hot:light-dark(#1b64be,#6aabf1);--hotbg:light-dark(#e6f0fc,#12304f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:120px}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 0}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.2;letter-spacing:-.03em;margin:0 0 12px}
+h2{font-size:24px;line-height:1.35;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:18px;line-height:1.45;margin:0 0 8px}
+p{margin:0 0 12px}section{margin-top:56px}
+.lead{font-size:18px;max-width:42em}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 20px;border:0;border-radius:10px;background:var(--hot);color:light-dark(#fff,#07203c);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ab>div{background:var(--card);border-radius:14px;padding:20px}
+.ab>div+div{box-shadow:inset 0 0 0 2.5px var(--hot)}
+.ab .k{display:block;font-weight:700;margin-bottom:10px}
+.ab>div+div .k{color:var(--hot)}.eq>div+div{box-shadow:none}.eq>div+div .k{color:inherit}
+.ab img{width:100%;display:block;border-radius:8px;border:1px solid var(--line)}
+.ab ul{margin:0;padding-left:1.15em}.ab li{margin:4px 0}.ab+.ab,.ab+.rows{margin-top:16px}.rows+p,.ab+p{margin-top:28px}.steps+.rows,.nums+.rows,table+.rows{margin-top:16px}
+.say{border-left:3px solid var(--line);padding-left:12px;color:var(--soft);margin:0 0 12px}
+code{font:500 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:light-dark(#eaeef2,#2a323d);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere}
+.cmds{display:grid;gap:12px;margin:0}.cmds div{display:grid;gap:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:24px}
+.nums b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.04em}.nums .hot b{color:var(--hot)}
+.rows{background:var(--card);border-radius:14px;padding:4px 20px}
+.rows>div{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 24px}
+.rows>div:first-child{border-top:0}.rows span{color:var(--soft);font-size:15px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.steps li b::before{content:counter(s) ". "}
+.steps li span{font-size:15px;line-height:1.55;color:var(--soft)}
+.steps li em{font-style:normal;font-weight:700;font-size:14px;color:var(--hot);margin-top:auto;padding-top:6px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";width:1.3em;color:var(--hot);font-size:20px}details[open]>summary::before{content:"−"}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.55;background:var(--card);border-radius:14px;overflow:hidden}
+td,th{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid var(--line)}thead th{border-top:0}
+th:nth-child(1){width:28%}
+.q{background:var(--card);border-radius:16px;padding:24px;margin-top:20px}
+.q .ab{margin:12px 0 16px}.q .ab>div{background:var(--bg);padding:14px 16px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{padding:0;font-weight:700;margin-bottom:8px}
+label.o{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px}
+label.o:has(input:checked){border-color:var(--hot);background:var(--hotbg)}
+label.o input{width:20px;height:20px;margin:4px 0 0;accent-color:var(--hot)}
+label.o i{font-style:normal;font-weight:700;color:var(--hot);margin-left:8px;font-size:14px}
+label.o small{display:block;font-size:15px;line-height:1.55;color:var(--soft)}
+.ifnot{font-size:15px;color:var(--soft);margin:12px 0 0}
+textarea{width:100%;margin-top:10px;min-height:52px;font:inherit;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical;field-sizing:content}
+textarea::placeholder{color:var(--soft)}
+#bar{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+#bar>div{max-width:1040px;margin:0 auto;display:flex;gap:16px;align-items:center;justify-content:space-between}
+#msg b{display:block}#msg{line-height:1.45;font-size:15px}#bar button{flex:none}
+#bar :focus-visible{outline-color:var(--bg)}
+#fall,#prev{display:none;margin-top:20px;background:var(--card);border-radius:14px;padding:20px}#fall.on,#prev.on{display:block}
+#fall pre,#prev pre{white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:10px;padding:14px;user-select:all}
+@media(max-width:860px){ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding-top:28px}.ab{grid-template-columns:1fr}.rows>div{grid-template-columns:1fr}.q{padding:18px}
+.t3,.t3 tbody{display:block}.t3 td:nth-child(n){width:auto}.t3 thead{display:none}.t3 tr{display:block;border-top:1px solid var(--line);padding:10px 14px}.t3 td{display:block;border:0;padding:1px 0}.t3 td+td{color:var(--soft)}.t3 td+td[data-h]::before{content:attr(data-h) " · ";color:var(--ink);font-weight:600}}
+@media(max-width:420px){ol.steps{grid-template-columns:1fr}}
+</style></head><body>
+<main id="app"></main>
+<div id="bar"><div><div id="msg" role="status"></div><button id="send" type="button"></button></div></div>
+<script src="sheet.js"></script>
+<script>
+{
+// 틀이다. 내용은 sheet.js 의 SHEET 하나만 바꾼다. 쓰는 법은 그 파일 머리에 있다.
+const KO={now:'지금',then:'바꾸면',recAll:'추천대로 고르기',ask:'정하실 것 {n}가지',pick:'고르기',rec:'추천',noteFor:'{n}번에 덧붙일 말',note:'다르게 하고 싶거나 덧붙일 말',ifnot:'답을 안 주시면: ',more:'그 밖에 하실 말씀',moreHint:'없으면 비워 두세요',
+ after:'답을 보내신 뒤 대화창에 “보낸 답대로 진행해”라고 한마디 적어 주시면 시작합니다. 보낸 뒤에도 고쳐서 다시 보내실 수 있습니다.',afterFile:'다 고르셨으면 “답 복사하기”를 눌러 대화창에 붙여 넣어 주세요.',
+ copy:'답 복사하기',copied:'복사했습니다',copyHand:'글을 선택해 복사해 주세요',send:'답 보내기',again:'다시 보내기',head:'"{t}"의 답',open:'(아직 안 정함)',add:'덧붙임',rest:'그 밖에',
+ sent:'답을 보냈습니다',sentSub:'대화창에서 받은 답을 확인해 주시면 바로 시작합니다',count:'{n}가지 중 {m}가지 고르셨습니다',part:'일부만 주셔도 됩니다. 나머지는 답을 기다리겠습니다',all:'보내기를 눌러 주세요',allFile:'답을 복사해 대화창에 붙여 넣어 주세요',sending:'보내는 중입니다',
+ failed:'바로 전달되지 않았습니다. 아래 답을 복사해 대화창에 붙여 넣어 주세요.',file:'아래 답을 대화창에 붙여 넣어 주세요.',prev:'내용이 바뀌어 고르신 답을 비웠습니다. 전에 적으신 답은 이렇습니다.'};
+const EN={now:'Now',then:'After',recAll:'Pick all recommendations',ask:'{n} to decide',pick:'Choose',rec:'Recommended',noteFor:'Note for {n}',note:'Anything different, or a note to add',ifnot:'If you leave it open: ',more:'Anything else',moreHint:'Leave blank if nothing',
+ after:'After you send, write “go ahead with my answers” in the chat and work starts. You can change your answers and send again.',afterFile:'When you are done, press “Copy answers” and paste them into the chat.',
+ copy:'Copy answers',copied:'Copied',copyHand:'Select the text and copy it',send:'Send answers',again:'Send again',head:'Answers to "{t}"',open:'(not decided yet)',add:'Note',rest:'Anything else',
+ sent:'Answers sent',sentSub:'Confirm them in the chat and work starts',count:'{m} of {n} picked',part:'You can answer only some. The rest will wait for you',all:'Press send',allFile:'Copy your answers and paste them into the chat',sending:'Sending',
+ failed:'The answers did not go through. Copy them below and paste them into the chat.',file:'Paste the answers below into the chat.',prev:'This page has changed, so your choices were cleared. This is what you had entered.'};
+const S=window.SHEET,L=S.lang||'ko',T={...(L==='ko'?KO:EN),...S.ui},F=(k,v)=>T[k].replace(/\{(\w)\}/g,(_,x)=>v[x]);
+document.documentElement.lang=L;
+const $=i=>document.getElementById(i), e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>e(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+document.title=S.title;
+const side=(x,k)=>`<div><span class="k">${e(k)}${x.title?': '+rich(x.title):''}</span>${x.img?`<img src="${e(x.img)}" alt="${e(x.alt||x.title||k)}">`:''}${x.quote?`<p class="say">${rich(x.quote)}</p>`:''}${x.text?`<p>${rich(x.text)}</p>`:''}${x.items?`<ul>${x.items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`:''}${x.cmds?`<div class="cmds">${x.cmds.map(([c,d])=>`<div><span><code>${e(c)}</code></span><span>${rich(d)}</span></div>`).join('')}</div>`:''}</div>`;
+const ab=x=>`<div class="ab${x.eq?' eq':''}">${side(x.before,(x.labels||[T.now])[0])}${side(x.after,(x.labels||['',T.then])[1])}</div>`;
+const B={compare:b=>ab(b),
+ nums:b=>`<div class="nums">${b.items.map(([n,t,h])=>`<div class="${h?'hot':''}"><b>${e(n)}</b>${rich(t)}</div>`).join('')}</div>`,
+ rows:b=>`<div class="rows">${b.items.map(([a,c])=>`<div><div>${rich(a)}</div><span>${rich(c)}</span></div>`).join('')}</div>`,
+ steps:b=>`<ol class="steps" style="--c:${+b.cols||3}">${b.items.map(([t,d,s])=>`<li><b>${rich(t)}</b><span>${rich(d)}</span>${s?`<em>${e(s)}</em>`:''}</li>`).join('')}</ol>`,
+ table:b=>`<table class="t3"><thead><tr>${b.head.map(h=>`<th>${e(h)}</th>`).join('')}</tr></thead><tbody>${b.items.map(r=>`<tr>${r.map((c,i)=>`<td${b.head[i]?` data-h="${e(b.head[i])}"`:''}>${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
+const block=b=>{const h=(b.text?`<p>${rich(b.text)}</p>`:'')+(B[b.type]?B[b.type](b):'');return b.more?`<details><summary>${e(b.more)}</summary>${h}</details>`:h};
+const Q=S.questions;
+$('app').innerHTML=`<h1>${rich(S.title)}</h1><p class="lead">${rich(S.lead)}</p><p style="margin-top:20px"><button type="button" class="ghost" id="rec">${e(T.recAll)}</button></p>`+
+ S.sections.map(s=>`<section><h2>${rich(s.title)}</h2>${s.blocks.map(block).join('')}</section>`).join('')+
+ `<section id="qs"><h2>${e(F('ask',{n:Q.length}))}</h2><div id="prev"><p>${e(T.prev)}</p><pre id="prev-t"></pre></div>${Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${rich(q.title)}</h3>${q.why?`<p>${rich(q.why)}</p>`:''}${q.before?ab(q):''}<fieldset><legend>${e(T.pick)}</legend>${q.options.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span><b>${rich(o.label)}</b>${o.rec?`<i>${e(T.rec)}</i>`:''}${o.tag?`<i>${e(o.tag)}</i>`:''}${o.desc?`<small>${rich(o.desc)}</small>`:''}</span></label>`).join('')}</fieldset><textarea id="q${i}-n" rows="1" aria-label="${e(F('noteFor',{n:i+1}))}" placeholder="${e(T.note)}"></textarea>${q.ifnot?`<p class="ifnot">${e(T.ifnot)}${rich(q.ifnot)}</p>`:''}</div>`).join('')}</section>
+ <section><h2>${e(T.more)}</h2><textarea id="all-n" rows="3" aria-label="${e(T.more)}" placeholder="${e(T.moreHint)}"></textarea><p id="spot" class="ifnot">${e(T.afterFile)}</p>
+ <div id="fall"><p id="why"></p><pre id="out"></pre><button id="copy" type="button">${e(T.copy)}</button></div></section>`;
+let db=null,cm=null,sent='',kept='',prev='',touched={},timer=0,loaded=false;
+const val=i=>{const r=document.querySelector(`input[name="q${i}"]:checked`);return {c:r?+r.value:-1,n:$(`q${i}-n`).value.trim()}};
+const extra=()=>$('all-n').value.trim();
+// 페이지 내용이 그대로일 때만 고르던 답을 되살린다. 한 글자라도 바뀌었으면 비우고, 전에 적은 답은 글로 보인다
+const FP=(s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)+'-'+s.length})(JSON.stringify(S));
+const state=()=>({f:FP,t:done()||extra()?text():'',sent,prev,all:extra(),a:Q.map((_,i)=>val(i))});
+const restore=s=>{if(!s?.f)return;
+ if(s.f!==FP){prev=s.t&&s.t===s.sent?'':[s.prev,s.t].filter(Boolean).join('\n\n');return}
+ sent=s.sent||'';prev=s.prev||'';if(!touched.all)$('all-n').value=s.all||'';
+ s.a.forEach((v,i)=>{if(touched['q'+i])return;$(`q${i}-n`).value=v.n;if(v.c>=0)$(`q${i}-${v.c}`).checked=true})};
+const done=()=>Q.filter((_,i)=>{const v=val(i);return v.c>=0||v.n}).length;
+const text=()=>[F('head',{t:S.title}),...Q.map((q,i)=>{const v=val(i);return `${i+1}. ${q.title}: ${v.c<0?T.open:q.options[v.c].label}${v.n?` / ${T.add}: `+v.n:''}`}),...(extra()?[T.rest+': '+extra()]:[])].join('\n');
+const say=(a,b)=>$('msg').replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),b||'');
+const paint=()=>{const n=done(),t=text();$('prev').classList.toggle('on',!!prev&&t!==sent);$('prev-t').textContent=prev;$('send').disabled=!n&&!extra();
+ if($('out').textContent!==t){$('out').textContent=t;$('copy').textContent=T.copy}
+ if(sent&&sent===t){say(T.sent,T.sentSub);$('send').textContent=T.again}
+ else{say(F('count',{n:Q.length,m:n}),n<Q.length?T.part:cm?T.all:T.allFile);$('send').textContent=cm?T.send:T.copy}};
+const store=()=>{if(!db||!loaded)return;const t=text();db.doc('answers/current').set({...state(),at:new Date().toISOString()}).then(()=>{kept=t},()=>{})};
+const save=k=>{touched[k]=1;clearTimeout(timer);timer=setTimeout(store,600)};
+// 보내거나 복사하거나 저장하지 않은 답을 두고 닫으려 하면 브라우저가 먼저 묻는다
+addEventListener('beforeunload',e=>{if((done()||extra())&&text()!==kept)e.preventDefault()});
+Q.forEach((q,i)=>{q.options.forEach((_,j)=>$(`q${i}-${j}`).addEventListener('change',()=>{paint();save('q'+i)}));$(`q${i}-n`).addEventListener('input',()=>{paint();save('q'+i)})});
+$('all-n').addEventListener('input',()=>{paint();save('all')});
+$('rec').addEventListener('click',()=>{Q.forEach((q,i)=>{const j=q.options.findIndex(o=>o.rec);if(j>=0&&val(i).c<0){$(`q${i}-${j}`).checked=true;save('q'+i)}});paint();$('qs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+const fall=w=>{$('fall').classList.add('on');$('out').textContent=text();$('why').textContent=w;$('fall').scrollIntoView({block:'center'})};
+$('send').addEventListener('click',async()=>{const t=text();if(!cm){fall(T.file);copy();return}$('send').disabled=true;say(T.sending,'');
+ try{if(new TextEncoder().encode(t).length>4000)throw 0;const a=await cm.anchorFor($('spot'));await cm.sendToClaude({anchor:a,text:t});sent=kept=t;$('fall').classList.remove('on');store();paint()}
+ catch(x){paint();fall(T.failed)}$('send').disabled=false});
+const copy=()=>{const t=text(),say=k=>{$('copy').textContent=T[k]};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{kept=t;say('copied')},()=>say('copyHand')):say('copyHand')};
+$('copy').addEventListener('click',copy);
+const C=window.claude,hot=C?.hot;hot?.snapshot?.(state);
+let got=false;const boot=d=>{restore(d);got=!!(d?.t||d?.sent||d?.prev);if(sent===text())kept=sent;paint()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+if(C?.use){C.use('comments').then(c=>{cm=c;if(c)$('spot').textContent=T.after;paint()});
+ C.use('db').then(async d=>{if(!d)return;db=d;const s=await d.collection('answers').get();if(!got&&!sent)restore(s.docs.find(x=>x.id==='current')?.data());loaded=true;if(got||Object.keys(touched).length)store();else kept=text();paint()}).catch(()=>{})}
+}
+</script></body></html>
