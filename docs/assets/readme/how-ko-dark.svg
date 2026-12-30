@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 296" width="840" height="296" role="img" aria-label="쓰던 에이전트에 → 명령 한 줄로 깔면 → 이렇게 일합니다" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans", sans-serif'>
+<rect x="0.5" y="0.5" width="839" height="295" rx="12" fill="#0d1117" stroke="#3d444d"/>
+<text x="28" y="44" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">쓰던 에이전트에</text>
+<text x="250" y="44" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">명령 한 줄로 깔면</text>
+<text x="594" y="44" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">이렇게 일합니다</text>
+<rect x="28" y="72" width="170" height="40" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="44" y="98" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">Claude Code</text>
+<rect x="28" y="124" width="170" height="40" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="44" y="150" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">Codex</text>
+<rect x="28" y="176" width="170" height="40" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="44" y="202" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">OpenCode</text>
+<rect x="28" y="228" width="170" height="40" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="44" y="254" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">Antigravity</text>
+<rect x="250" y="72" width="4" height="40" rx="2" fill="#338ced"/>
+<text x="268" y="88" font-size="16" font-weight="600" fill="#f0f6fc" text-anchor="start">작업 원칙</text>
+<text x="268" y="109" font-size="15" font-weight="400" fill="#9198a1" text-anchor="start">매 세션 읽습니다</text>
+<rect x="250" y="124" width="4" height="40" rx="2" fill="#338ced"/>
+<text x="268" y="140" font-size="16" font-weight="600" fill="#f0f6fc" text-anchor="start">스킬</text>
+<text x="268" y="161" font-size="15" font-weight="400" fill="#9198a1" text-anchor="start">필요할 때만 부릅니다</text>
+<rect x="250" y="176" width="4" height="40" rx="2" fill="#338ced"/>
+<text x="268" y="192" font-size="16" font-weight="600" fill="#f0f6fc" text-anchor="start">독립 검토</text>
+<text x="268" y="213" font-size="15" font-weight="400" fill="#9198a1" text-anchor="start">중요한 변경에만 붙습니다</text>
+<rect x="250" y="228" width="4" height="40" rx="2" fill="#338ced"/>
+<text x="268" y="244" font-size="16" font-weight="600" fill="#f0f6fc" text-anchor="start">보호 장치</text>
+<text x="268" y="265" font-size="15" font-weight="400" fill="#9198a1" text-anchor="start">되돌릴 수 없는 일을 막습니다</text>
+<path d="M597 86 l6 6 l11 -13" fill="none" stroke="#338ced" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="628" y="91" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">없는 자료는</text>
+<text x="628" y="114" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">없다고 알립니다</text>
+<path d="M597 160 l6 6 l11 -13" fill="none" stroke="#338ced" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="628" y="165" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">어긋난 테스트는</text>
+<text x="628" y="188" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">고치지 않고 알립니다</text>
+<path d="M597 234 l6 6 l11 -13" fill="none" stroke="#338ced" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="628" y="239" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">할 일 문서까지</text>
+<text x="628" y="262" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">맞춰 둡니다</text>
+<path d="M208 170 h24 m-8 -8 l8 8 l-8 8" fill="none" stroke="#9198a1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M552 170 h24 m-8 -8 l8 8 l-8 8" fill="none" stroke="#9198a1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

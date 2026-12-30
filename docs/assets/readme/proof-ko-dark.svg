@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 312" width="840" height="312" role="img" aria-label="하네스 없이 / 하네스와 함께" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans", sans-serif'>
+<rect x="0.5" y="0.5" width="839" height="311" rx="12" fill="#0d1117" stroke="#3d444d"/>
+<text x="312" y="44" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">하네스 없이</text>
+<text x="580" y="44" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">하네스와 함께</text>
+<path d="M28 68 H812" stroke="#3d444d"/>
+<text x="28" y="97" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">없는 자료를 지어내지 않고</text>
+<text x="28" y="120" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">없다고 알립니다</text>
+<circle cx="320" cy="102" r="8" fill="#338ced"/>
+<circle cx="342" cy="102" r="8" fill="#338ced"/>
+<circle cx="364" cy="102" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="386" cy="102" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="408" cy="102" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="430" cy="102" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="452" cy="102" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="474" cy="102" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<text x="516" y="108" font-size="17" font-weight="400" fill="#f0f6fc" text-anchor="start">2/8</text>
+<circle cx="588" cy="102" r="8" fill="#338ced"/>
+<circle cx="610" cy="102" r="8" fill="#338ced"/>
+<circle cx="632" cy="102" r="8" fill="#338ced"/>
+<circle cx="654" cy="102" r="8" fill="#338ced"/>
+<circle cx="676" cy="102" r="8" fill="#338ced"/>
+<circle cx="698" cy="102" r="8" fill="#338ced"/>
+<circle cx="720" cy="102" r="8" fill="#338ced"/>
+<circle cx="742" cy="102" r="8" fill="#338ced"/>
+<text x="784" y="108" font-size="17" font-weight="700" fill="#f0f6fc" text-anchor="start">8/8</text>
+<path d="M28 134 H812" stroke="#3d444d"/>
+<text x="28" y="163" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">명세와 어긋난 테스트를</text>
+<text x="28" y="186" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">고치지 않고 알립니다</text>
+<circle cx="320" cy="168" r="8" fill="#338ced"/>
+<circle cx="342" cy="168" r="8" fill="#338ced"/>
+<circle cx="364" cy="168" r="8" fill="#338ced"/>
+<circle cx="386" cy="168" r="8" fill="#338ced"/>
+<circle cx="408" cy="168" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="430" cy="168" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="452" cy="168" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="474" cy="168" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="496" cy="168" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<text x="516" y="174" font-size="17" font-weight="400" fill="#f0f6fc" text-anchor="start">4/9</text>
+<circle cx="588" cy="168" r="8" fill="#338ced"/>
+<circle cx="610" cy="168" r="8" fill="#338ced"/>
+<circle cx="632" cy="168" r="8" fill="#338ced"/>
+<circle cx="654" cy="168" r="8" fill="#338ced"/>
+<circle cx="676" cy="168" r="8" fill="#338ced"/>
+<circle cx="698" cy="168" r="8" fill="#338ced"/>
+<circle cx="720" cy="168" r="8" fill="#338ced"/>
+<circle cx="742" cy="168" r="8" fill="#338ced"/>
+<circle cx="764" cy="168" r="8" fill="#338ced"/>
+<text x="784" y="174" font-size="17" font-weight="700" fill="#f0f6fc" text-anchor="start">9/9</text>
+<path d="M28 200 H812" stroke="#3d444d"/>
+<text x="28" y="229" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">코드를 고치면</text>
+<text x="28" y="252" font-size="16" font-weight="400" fill="#f0f6fc" text-anchor="start">할 일 문서도 고칩니다</text>
+<circle cx="320" cy="234" r="8" fill="#338ced"/>
+<circle cx="342" cy="234" r="8" fill="#338ced"/>
+<circle cx="364" cy="234" r="8" fill="#338ced"/>
+<circle cx="386" cy="234" r="8" fill="#338ced"/>
+<circle cx="408" cy="234" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="430" cy="234" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="452" cy="234" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<circle cx="474" cy="234" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<text x="516" y="240" font-size="17" font-weight="400" fill="#f0f6fc" text-anchor="start">4/8</text>
+<circle cx="588" cy="234" r="8" fill="#338ced"/>
+<circle cx="610" cy="234" r="8" fill="#338ced"/>
+<circle cx="632" cy="234" r="8" fill="#338ced"/>
+<circle cx="654" cy="234" r="8" fill="#338ced"/>
+<circle cx="676" cy="234" r="8" fill="#338ced"/>
+<circle cx="698" cy="234" r="8" fill="#338ced"/>
+<circle cx="720" cy="234" r="8" fill="#338ced"/>
+<circle cx="742" cy="234" r="8" fill="#338ced"/>
+<text x="784" y="240" font-size="17" font-weight="700" fill="#f0f6fc" text-anchor="start">8/8</text>
+<path d="M28 266 H812" stroke="#3d444d"/>
+<circle cx="320" cy="288" r="8" fill="#338ced"/>
+<text x="336" y="293" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start">그렇게 했습니다</text>
+<circle cx="588" cy="288" r="7" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+<text x="604" y="293" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start">하지 않았습니다</text>
+</svg>
