@@ -125,6 +125,7 @@ import { HARNESS_ANCHOR_FILE, upsertHarnessImport } from "./project-claude-merge
 import {
   excludedIds,
   isShippedBytes,
+  mayRetire,
   recorded,
   recordedOwner,
   recordedTrackTargets,
@@ -1447,7 +1448,14 @@ function updateHarnessFiles(args: {
     if (!claude || !wants(dir === "hooks" ? "hooks" : "rules")) continue;
     const label = `.claude/${dir}`;
     report.updated[label] = 0;
-    const ctx: PolicySyncCtx = { prefix: dir, outside, recordOf, projectDir, judged };
+    const ctx: PolicySyncCtx = {
+      prefix: dir,
+      outside,
+      recordOf,
+      mayRetire: (path) => mayRetire(log, path),
+      projectDir,
+      judged,
+    };
     report.pruned[label] = pruneOrphans(
       join(projectDir, label),
       join(templatesDir, dir),
@@ -2506,6 +2514,8 @@ interface PolicySyncCtx {
   outside: OutsideGuard;
   /** 경로(projectDir 상대) 하나의 기록 상태(`recorded()`) — 지울지·백업할지는 이것 하나로 정한다. */
   recordOf: (projectRel: string) => Recorded;
+  /** 은퇴한 트랙 에이전트의 자리면 이 설치본의 트랙이 깔던 것인가(ADR-129). */
+  mayRetire: (projectRel: string) => boolean;
   projectDir: string;
   /** #817 — 지운 파일마다 판정의 줄을 받는 곳. */
   judged: JudgedWrite[];
@@ -2546,6 +2556,7 @@ function pruneOrphans(
     if (!file.endsWith(ext) || existsSync(join(source, file))) continue;
     const targetFile = join(target, file);
     const path = `.claude/${ctx.prefix}/${file}`;
+    if (!ctx.mayRetire(path)) continue;
     const rec = ctx.recordOf(path);
     try {
       const disk = readFileSync(targetFile, "utf8");

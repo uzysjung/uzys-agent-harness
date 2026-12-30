@@ -187,20 +187,48 @@ describe("파일을 열거하지 않던 기록(v26.125 이하) — 백업하고 
   });
 });
 
-describe("항목은 남아 있지만 하네스 것이 아닌 새 형식 기록 — 설치자 것이다", () => {
-  it.each([
-    ["`--without` 으로 뺀 뒤 자기 에이전트를 썼다", ["executive"], ["baseline:agents/strategist"]],
+describe("항목은 남아 있지만 뺐거나 트랙이 빠진 새 형식 기록", () => {
+  const cases = [
+    ["`--without` 으로 뺐다", ["executive"], ["baseline:agents/strategist"]],
     ["깔던 트랙이 기록에 없다(v26.163 이하는 트랙을 덮어썼다)", ["tooling"], undefined],
-  ] as const)("%s — update · uninstall 이 그대로 둔다", (_, tracks, excluded) => {
-    installed([...tracks], MINE, { recordSha: hashContent(SHIPPED) });
+  ] as const;
+  const carried = (
+    tracks: ReadonlyArray<Track>,
+    excluded: ReadonlyArray<string> | undefined,
+    live: string,
+    o: { aside?: string; recordSha?: string } = {},
+  ): void => {
+    installed([...tracks], live, o);
     const log = readInstallLog(dir);
     if (log === null) throw new Error("설치 기록이 없다");
     writeInstallLog(dir, excluded ? { ...log, excluded: [...excluded] } : log);
+  };
+
+  it.each(
+    cases,
+  )("%s — 그 자리에 새로 쓴 자기 에이전트를 update 가 그대로 둔다", (_, tracks, excluded) => {
+    carried(tracks, excluded, MINE, { recordSha: hashContent(SHIPPED) });
     expect(update().retiredAgents).toEqual([]);
     expect(read(AGENT)).toBe(MINE);
+    expect(backups()).toEqual([]);
+  });
+
+  it.each(
+    cases,
+  )("%s — 하네스 판이 막고 있던 원본은 uninstall 이 제자리에 되돌린다", (_, tracks, excluded) => {
+    carried(tracks, excluded, SHIPPED, { aside: MINE });
+    update();
     uninstall({});
     expect(read(AGENT)).toBe(MINE);
-    expect(backups()).toEqual([]);
+  });
+
+  it.each(
+    cases,
+  )("%s — 옛 스캔이 하네스 것으로 적은 고친 내용은 uninstall 뒤에도 백업에 남는다", (_, tracks, excluded) => {
+    carried(tracks, excluded, `${SHIPPED}\n내 편집\n`);
+    update();
+    uninstall({});
+    expect(backups().map((n) => read(`.claude/agents/${n}`))).toEqual([`${SHIPPED}\n내 편집\n`]);
   });
 });
 
