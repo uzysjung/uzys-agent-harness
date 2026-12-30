@@ -44,14 +44,14 @@ npx -y @uzysjung/agent-harness
 
 | 스택 | 필수 | 추천 |
 |---|---|---|
-| **공통** `base` | 작업 원칙, 규칙 5종(Git · 변경 관리 · 문서 · 테스트 · 배포), 구현 · 검토 에이전트\*, `.env` · 잠금 파일 · 인증서 편집 차단\* | uzys 스킬 14종, 최신 라이브러리 문서 조회(`context7`), GitHub Actions 틀 |
-| **React + Supabase** `csr-supabase` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, Supabase · Postgres 스킬\*, 연결 도구(Supabase · Railway · Chrome) |
-| **React + Fastify · FastAPI** `csr-fastify` `csr-fastapi` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Railway · Chrome) |
-| **Next.js** `ssr-nextjs` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Chrome) |
-| **htmx + FastAPI · Fastify · Hono** `ssr-htmx` `ssr-htmx-fastify` `ssr-htmx-hono` | 공통 + 백엔드에 맞춘 htmx · daisyUI 화면 규칙 | 화면 디자인, 연결 도구(Railway · Chrome) |
-| **Python 데이터** `data` | 공통 + 데이터 분석 에이전트\* | 시각화 · SQL 탐색 스킬\* |
-| **CLI · 스크립트** `tooling` | 공통 + macOS와 Linux에서 함께 도는 스크립트 규칙 | 공통과 같음 |
-| **제안서 · 발표 자료** `executive` | 작업 원칙, 규칙 3종(Git · 변경 관리 · 문서), 검토 에이전트\*, 파일 편집 차단\* | uzys 스킬 6종, `context7`, pptx · docx · xlsx · pdf 스킬\* |
+| **공통**<br>`base` | 작업 원칙, 규칙 5종(Git · 변경 관리 · 문서 · 테스트 · 배포), 구현 · 검토 에이전트\*, `.env` · 잠금 파일 · 인증서 편집 차단\* | uzys 스킬 14종, 최신 라이브러리 문서 조회(`context7`), GitHub Actions 틀 |
+| **React + Supabase**<br>`csr-supabase` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, Supabase · Postgres 스킬\*, 연결 도구(Supabase · Railway · Chrome) |
+| **React + Fastify · FastAPI**<br>`csr-fastify`<br>`csr-fastapi` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Railway · Chrome) |
+| **Next.js**<br>`ssr-nextjs` | 공통 + shadcn/ui로 화면을 만들고 검사하는 규칙 | React 패턴, shadcn/ui, 화면 디자인, 화면 전후 비교, 연결 도구(Chrome) |
+| **htmx + FastAPI · Fastify · Hono**<br>`ssr-htmx`<br>`ssr-htmx-fastify`<br>`ssr-htmx-hono` | 공통 + 백엔드에 맞춘 htmx · daisyUI 화면 규칙 | 화면 디자인, 연결 도구(Railway · Chrome) |
+| **Python 데이터**<br>`data` | 공통 + 데이터 분석 에이전트\* | 시각화 · SQL 탐색 스킬\* |
+| **CLI · 스크립트**<br>`tooling` | 공통 + macOS와 Linux에서 함께 도는 스크립트 규칙 | 공통과 같음 |
+| **제안서 · 발표 자료**<br>`executive` | 작업 원칙, 규칙 3종(Git · 변경 관리 · 문서), 검토 에이전트\*, 파일 편집 차단\* | uzys 스킬 6종, `context7`, pptx · docx · xlsx · pdf 스킬\* |
 
 \* Claude Code에만 깔립니다. 여러 스택을 함께 골라도 됩니다. 개발 스택을 한꺼번에 까는 `full`과 더할 수 있는 항목은 [트랙 안내](docs/TRACKS.md)(영문)에 있습니다.
 

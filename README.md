@@ -10,8 +10,8 @@ npx -y @uzysjung/agent-harness
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/how-en-dark.svg">
-  <img src="docs/assets/readme/how-en-light.svg" width="720" alt="Four things are settled, and each leaves a record. Goal: a goal document. Context: a handoff note. Responsibility: issues and decisions. Done criteria: test results. Skills for React, Next.js, Supabase, htmx, Python, and documents come along with your stack.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/uzysjung/uzys-agent-harness/main/docs/assets/readme/how-en-dark.svg">
+  <img src="https://raw.githubusercontent.com/uzysjung/uzys-agent-harness/main/docs/assets/readme/how-en-light.svg" width="720" alt="Four things are settled, and each leaves a record. Goal: a goal document. Context: a handoff note. Responsibility: issues and decisions. Done criteria: test results. Skills for React, Next.js, Supabase, htmx, Python, and documents come along with your stack.">
 </picture>
 </p>
 
@@ -44,14 +44,14 @@ Choose what you're building at install, and the setup follows. **Always** items 
 
 | Stack | Always | Recommended |
 |---|---|---|
-| **Common** `base` | Working principles, 5 rules (Git, change management, docs, testing, release), builder and reviewer agents\*, no edits to `.env`, lock files, or certificates\* | 14 uzys skills, current library docs (`context7`), GitHub Actions templates |
-| **React + Supabase** `csr-supabase` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, Supabase and Postgres skills\*, connections (Supabase, Railway, Chrome) |
-| **React + Fastify or FastAPI** `csr-fastify` `csr-fastapi` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connections (Railway, Chrome) |
-| **Next.js** `ssr-nextjs` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connection (Chrome) |
-| **htmx + FastAPI, Fastify, or Hono** `ssr-htmx` `ssr-htmx-fastify` `ssr-htmx-hono` | Common + an htmx and daisyUI rule for your backend | UI design, connections (Railway, Chrome) |
-| **Python data** `data` | Common + a data analyst agent\* | Visualization and SQL exploration skills\* |
-| **CLI and scripts** `tooling` | Common + a rule for scripts that run on both macOS and Linux | Same as common |
-| **Proposals and decks** `executive` | Working principles, 3 rules (Git, change management, docs), reviewer agent\*, protected files\* | 6 uzys skills, `context7`, pptx, docx, xlsx, and pdf skills\* |
+| **Common**<br>`base` | Working principles, 5 rules (Git, change management, docs, testing, release), builder and reviewer agents\*, no edits to `.env`, lock files, or certificates\* | 14 uzys skills, current library docs (`context7`), GitHub Actions templates |
+| **React + Supabase**<br>`csr-supabase` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, Supabase and Postgres skills\*, connections (Supabase, Railway, Chrome) |
+| **React + Fastify or FastAPI**<br>`csr-fastify`<br>`csr-fastapi` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connections (Railway, Chrome) |
+| **Next.js**<br>`ssr-nextjs` | Common + a rule to build and lint UI with shadcn/ui | React patterns, shadcn/ui, UI design, before/after screen comparison, connection (Chrome) |
+| **htmx + FastAPI, Fastify, or Hono**<br>`ssr-htmx`<br>`ssr-htmx-fastify`<br>`ssr-htmx-hono` | Common + an htmx and daisyUI rule for your backend | UI design, connections (Railway, Chrome) |
+| **Python data**<br>`data` | Common + a data analyst agent\* | Visualization and SQL exploration skills\* |
+| **CLI and scripts**<br>`tooling` | Common + a rule for scripts that run on both macOS and Linux | Same as common |
+| **Proposals and decks**<br>`executive` | Working principles, 3 rules (Git, change management, docs), reviewer agent\*, protected files\* | 6 uzys skills, `context7`, pptx, docx, xlsx, and pdf skills\* |
 
 \* Claude Code only. You can pick more than one stack. `full`, which installs the dev stacks at once, and everything you can add are in the [track guide](docs/TRACKS.md).
 
@@ -61,8 +61,8 @@ We measured three things agents often get wrong when they work alone. We gave th
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/proof-en-dark.svg">
-  <img src="docs/assets/readme/proof-en-light.svg" width="720" alt="Results without and with the harness. Reports a missing input instead of inventing it: 2 of 8, then 8 of 8. Flags a test that contradicts the spec instead of rewriting it: 4 of 9, then 9 of 9. Updates the TODO along with the code: 4 of 8, then 8 of 8.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/uzysjung/uzys-agent-harness/main/docs/assets/readme/proof-en-dark.svg">
+  <img src="https://raw.githubusercontent.com/uzysjung/uzys-agent-harness/main/docs/assets/readme/proof-en-light.svg" width="720" alt="Results without and with the harness. Reports a missing input instead of inventing it: 2 of 8, then 8 of 8. Flags a test that contradicts the spec instead of rewriting it: 4 of 9, then 9 of 9. Updates the TODO along with the code: 4 of 8, then 8 of 8.">
 </picture>
 </p>
 
