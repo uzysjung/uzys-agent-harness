@@ -8,10 +8,12 @@ It adds working standards to the agent you already use: Claude Code, Codex, Open
 npx -y @uzysjung/agent-harness
 ```
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/how-en-dark.svg">
   <img src="docs/assets/readme/how-en-light.svg" width="840" alt="One command adds working principles, skills, independent review, and guards to the agent you use. After that the agent tells you when an input is missing, flags a wrong test instead of rewriting it, and keeps your TODO in step with the code.">
 </picture>
+</p>
 
 Files you edited are backed up before they change. `uninstall` removes only what the harness wrote and puts your files back.
 
@@ -24,10 +26,12 @@ Files you edited are backed up before they change. `uninstall` removes only what
 
 Three things agents often get wrong when they work alone. We gave the same tasks 8 or 9 times without the harness and with it. Each dot is one run.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/proof-en-dark.svg">
   <img src="docs/assets/readme/proof-en-light.svg" width="840" alt="Results without and with the harness. Reports a missing input instead of inventing it: 2 of 8, then 8 of 8. Flags a test that contradicts the spec instead of rewriting it: 4 of 9, then 9 of 9. Updates the TODO along with the code: 4 of 8, then 8 of 8.">
 </picture>
+</p>
 
 These are small runs with GLM-5.4 in Claude Code. A stronger model, Claude Opus 5.5, rarely got the first two wrong even without the harness, so expect a smaller difference there. Every result, including the ones where nothing changed, is in the [measurements](docs/en/METRICS.md).
 
@@ -35,12 +39,10 @@ These are small runs with GLM-5.4 in Claude Code. A stronger model, Claude Opus 
 
 Just enough, and no more. When models improve and an instruction is no longer needed, `update` takes it out.
 
-| | When | What it does |
-|---|---|---|
-| **Working principles** | Every session | Set the goal, the finish line, and the limits. They don't prescribe steps; the agent makes routine calls itself |
-| **Skills** | When a task needs one | Help with planning, review, and handoffs. Skills for your stack (React, Supabase, and others) come along |
-| **Independent review** \* | Database, security, or critical logic changes | A separate agent that didn't write the code re-runs the tests itself |
-| **Guards** \* | Right before a file edit | Stop the agent's edit tools from changing `.env`, lock files, and certificates |
+- **Working principles** are read every session. They set the goal, the finish line, and the limits. They don't prescribe steps; the agent makes routine calls itself.
+- **Skills** load only when a task needs one: planning, review, handoffs. Skills for your stack (React, Supabase, and others) come along.
+- **Independent review**\* joins when the database, security, or critical logic changes. A separate agent that didn't write the code re-runs the tests itself.
+- **Guards**\* stop the agent's edit tools from changing `.env`, lock files, and certificates.
 
 \* Claude Code only. To block force-pushes and deletion on your GitHub default branch, run `bash .uzys-agent-harness/protect-branch.sh` once.
 
@@ -57,7 +59,7 @@ Just enough, and no more. When models improve and an instruction is no longer ne
 Starting something new? Send this too. It asks what the work is for and what counts as done, then writes it down.
 
 ```text
-Use the north-star skill to ask me what this project is for and how we will know we got there, then write it down.
+Use the north-star skill to ask me what this project is for and when it's done, then write it down.
 ```
 
 ## Know before you install

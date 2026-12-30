@@ -8,10 +8,12 @@
 npx -y @uzysjung/agent-harness
 ```
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/how-ko-dark.svg">
   <img src="docs/assets/readme/how-ko-light.svg" width="840" alt="쓰던 에이전트에 명령 한 줄로 작업 원칙, 스킬, 독립 검토, 보호 장치를 깝니다. 그러면 에이전트가 없는 자료는 없다고 알리고, 명세와 어긋난 테스트는 고치지 않고 알리고, 할 일 문서까지 맞춰 둡니다.">
 </picture>
+</p>
 
 직접 고친 파일은 백업한 뒤 바꿉니다. `uninstall`을 실행하면 하네스가 쓴 것만 지우고 원래 파일로 되돌립니다.
 
@@ -22,12 +24,14 @@ npx -y @uzysjung/agent-harness
 
 ## 무엇이 달라지나요
 
-에이전트가 혼자 일할 때 틀리기 쉬운 세 가지입니다. 같은 과제를 하네스 없이, 그리고 하네스와 함께 8~9번씩 맡겼습니다. 점 하나가 한 번입니다.
+에이전트가 혼자 일할 때 틀리기 쉬운 세 가지입니다. 같은 과제를 하네스 없이, 또 함께 8~9번씩 맡겼습니다. 점 하나가 한 번입니다.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/proof-ko-dark.svg">
   <img src="docs/assets/readme/proof-ko-light.svg" width="840" alt="하네스가 없을 때와 있을 때를 비교한 결과. 없는 자료를 지어내지 않고 없다고 알린 횟수는 8번 중 2번에서 8번으로, 명세와 어긋난 테스트를 고치지 않고 알린 횟수는 9번 중 4번에서 9번으로, 코드를 고치면서 할 일 문서도 고친 횟수는 8번 중 4번에서 8번으로 늘었습니다.">
 </picture>
+</p>
 
 GLM-5.4와 Claude Code로 잰 작은 규모의 결과입니다. 상위 모델인 Claude Opus 5.5는 하네스 없이도 앞의 두 가지를 거의 틀리지 않았습니다. 그래서 상위 모델에서는 차이가 작을 것입니다. 효과가 없던 결과까지 모두 [측정 기록](docs/METRICS.md)에 있습니다.
 
@@ -35,12 +39,10 @@ GLM-5.4와 Claude Code로 잰 작은 규모의 결과입니다. 상위 모델인
 
 꼭 필요한 만큼만 깝니다. 모델이 좋아져 필요 없어진 지침은 `update`가 빼 줍니다.
 
-| | 언제 | 하는 일 |
-|---|---|---|
-| **작업 원칙** | 매 세션 | 목표 · 완료 기준 · 경계를 잡아 줍니다. 절차는 정하지 않습니다. 일상적인 판단은 에이전트가 스스로 합니다 |
-| **스킬** | 필요할 때 | 계획 · 검토 · 인수인계를 돕습니다. 고른 스택(React, Supabase 등)에 맞는 스킬도 함께 깔립니다 |
-| **독립 검토** \* | DB · 보안 · 핵심 로직을 바꿀 때 | 코드를 쓰지 않은 별도 에이전트가 테스트를 직접 다시 돌립니다 |
-| **보호 장치** \* | 파일을 고치기 직전 | 에이전트가 편집 도구로 `.env` · 잠금 파일 · 인증서를 고치지 못하게 막습니다 |
+- **작업 원칙**은 매 세션 읽습니다. 목표 · 완료 기준 · 경계를 잡아 줍니다. 절차는 정하지 않고, 일상적인 판단은 에이전트에 맡깁니다.
+- **스킬**은 필요할 때만 부릅니다. 계획 · 검토 · 인수인계를 돕습니다. 고른 스택(React, Supabase 등)에 맞는 스킬도 함께 깔립니다.
+- **독립 검토**\*는 DB · 보안 · 핵심 로직을 바꿀 때 붙습니다. 코드를 쓰지 않은 별도 에이전트가 테스트를 직접 다시 돌립니다.
+- **보호 장치**\*는 에이전트가 편집 도구로 `.env` · 잠금 파일 · 인증서를 고치지 못하게 막습니다.
 
 \* Claude Code에만 깔립니다. GitHub 기본 브랜치의 강제 푸시와 삭제를 막으려면 `bash .uzys-agent-harness/protect-branch.sh`를 한 번 실행하세요.
 
@@ -51,13 +53,13 @@ GLM-5.4와 Claude Code로 잰 작은 규모의 결과입니다. 상위 모델인
 3. 같은 폴더에서 에이전트를 열고 아래 문장을 보내세요. 코드를 읽고 프로젝트 설명을 채웁니다.
 
    ```text
-   Use the audit-harness-fit skill to read the code and fill in the project sections.
+   audit-harness-fit 스킬로 코드를 읽고 프로젝트 항목을 채워 줘.
    ```
 
 새 프로젝트라면 이 문장도 보내세요. 무엇을 위한 일이고 무엇이 되면 끝인지 묻고 적어 둡니다.
 
 ```text
-Use the north-star skill to ask me what this project is for and how we will know we got there, then write it down.
+north-star 스킬로 이 프로젝트가 무엇을 위한 것인지, 무엇이 되면 끝인지 나에게 묻고 적어 줘.
 ```
 
 ## 알고 쓰세요
