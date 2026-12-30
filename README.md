@@ -1,8 +1,8 @@
 # uzys-agent-harness
 
-**When your AI agent says "done," you can believe it.**
+**Set the goal with your AI agent, and keep the work on it until you get there.**
 
-It adds working standards to the agent you already use: Claude Code, Codex, OpenCode, or Antigravity. One command does it.
+One command adds two sets of skills to the agent you already use (Claude Code, Codex, OpenCode, or Antigravity): one settles the goal, context, responsibility, and done criteria; the other fits your tech stack. The work leaves a record as it goes.
 
 ```bash
 npx -y @uzysjung/agent-harness
@@ -11,40 +11,62 @@ npx -y @uzysjung/agent-harness
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/how-en-dark.svg">
-  <img src="docs/assets/readme/how-en-light.svg" width="840" alt="One command adds working principles, skills, independent review, and guards to the agent you use. After that the agent tells you when an input is missing, flags a wrong test instead of rewriting it, and keeps your TODO in step with the code.">
+  <img src="docs/assets/readme/how-en-light.svg" width="720" alt="Four things are settled, and each leaves a record. Goal: a goal document. Context: a handoff note. Responsibility: issues and decisions. Done criteria: test results. Skills for React, Next.js, Supabase, htmx, Python, and documents come along with your stack.">
 </picture>
 </p>
-
-Files you edited are backed up before they change. `uninstall` removes only what the harness wrote and puts your files back.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/github/v/tag/uzysjung/uzys-agent-harness?label=version)](https://github.com/uzysjung/uzys-agent-harness/tags)
 [![CI](https://github.com/uzysjung/uzys-agent-harness/actions/workflows/test.yml/badge.svg)](https://github.com/uzysjung/uzys-agent-harness/actions)
 · [한국어](./README.ko.md)
 
-## What changes
+## Why use it
 
-Three things agents often get wrong when they work alone. We gave the same tasks 8 or 9 times without the harness and with it. Each dot is one run.
+The aim: you hand over work, it doesn't come back to be redone or rolled back, and you move on after reading the evidence. So skills we wrote ourselves step in at the moments that matter, from start to finish.
+
+| When | How it helps |
+|---|---|
+| **You're setting direction** | Asks who it's for, what to achieve, and what not to do, and puts it on one page. Checks the work against that page along the way. (`north-star`) |
+| **You're picking a tech stack** | Choose what you're building at install, and that stack's skills, rules, and tools come with it. |
+| **You're handing over a task** | Turns it into a brief: goal, context, what's in and out of scope, and what counts as done. Separates what the agent decides from what it should ask you. (`objective-brief`) |
+| **The to-do list grows** | Splits it into GitHub issues and puts them in order. Decisions and their reasons stay on record. (`gh-issue-workflow`) |
+| **You have to decide** | Explains in plain words what would change, what the options are, and which one it recommends. (`user-centered-explanation`) |
+| **You wonder what's missing** | Compares with similar services and reviews through the eyes of several users and several AI models. (`audit-service-gaps` · `multi-persona-review` · `multi-model-debate`) |
+| **You need to know it's done** | Judges by tests and real output. When the database, security, or critical logic changes, a separate agent that didn't write the code checks again.\* (`reviewer`) |
+| **The session changes** | Passes on where things stand and what comes next, so you don't explain it all again. (`compaction-handoff`) |
+| **The same mistake comes back** | Confirms it really is a repeat, then fixes whatever was supposed to prevent it. (`recurrence-prevention`) |
+| **Instructions piled up, or you switched models** | Finds the ones that conflict or are no longer needed. (`audit-harness-fit`) |
+
+The agent's edit tools can't change `.env`, lock files, or certificates.\*
+
+### What each stack brings
+
+| You're building | What comes along |
+|---|---|
+| React, Next.js | React performance and component patterns (Vercel), shadcn/ui, review by comparing screenshots |
+| Supabase | Access rules (RLS), auth, edge functions, Postgres schema and queries (official Supabase) |
+| htmx (FastAPI, Fastify, Hono) | Rules for writing server-rendered UI, review by comparing screenshots |
+| Python data work | Visualization and SQL exploration (official Anthropic) |
+| Proposals and decks | pptx, docx, xlsx, and pdf authoring (official Anthropic)\* |
+
+Dev tracks also get `context7`, which looks up current library docs.
+
+\* Claude Code only. The skills above are for dev tracks; the full list is [here](docs/TRACKS.md).
+
+## How much changes
+
+We measured three things agents often get wrong when they work alone. We gave the same tasks 8 or 9 times without the harness and with it. Each dot is one run.
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/proof-en-dark.svg">
-  <img src="docs/assets/readme/proof-en-light.svg" width="840" alt="Results without and with the harness. Reports a missing input instead of inventing it: 2 of 8, then 8 of 8. Flags a test that contradicts the spec instead of rewriting it: 4 of 9, then 9 of 9. Updates the TODO along with the code: 4 of 8, then 8 of 8.">
+  <img src="docs/assets/readme/proof-en-light.svg" width="720" alt="Results without and with the harness. Reports a missing input instead of inventing it: 2 of 8, then 8 of 8. Flags a test that contradicts the spec instead of rewriting it: 4 of 9, then 9 of 9. Updates the TODO along with the code: 4 of 8, then 8 of 8.">
 </picture>
 </p>
 
-These are small runs with GLM-5.4 in Claude Code. A stronger model, Claude Opus 5.5, rarely got the first two wrong even without the harness, so expect a smaller difference there. Every result, including the ones where nothing changed, is in the [measurements](docs/en/METRICS.md).
+These are small runs with GLM-5.4 in Claude Code. Results vary by model. The [measurements](docs/en/METRICS.md) list them for each one.
 
-## What you get
-
-Just enough, and no more. When models improve and an instruction is no longer needed, `update` takes it out.
-
-- **Working principles** are read every session. They set the goal, the finish line, and the limits. They don't prescribe steps; the agent makes routine calls itself.
-- **Skills** load only when a task needs one: planning, review, handoffs. Skills for your stack (React, Supabase, and others) come along.
-- **Independent review**\* joins when the database, security, or critical logic changes. A separate agent that didn't write the code re-runs the tests itself.
-- **Guards**\* stop the agent's edit tools from changing `.env`, lock files, and certificates.
-
-\* Claude Code only. To block force-pushes and deletion on your GitHub default branch, run `bash .uzys-agent-harness/protect-branch.sh` once.
+The trade-off is time. Small tasks took 4.4× as long, and two mid-size tasks took 1.8× and 2.8×. We're working on it.
 
 ## Get started
 
@@ -62,13 +84,6 @@ Starting something new? Send this too. It asks what the work is for and what cou
 Use the north-star skill to ask me what this project is for and when it's done, then write it down.
 ```
 
-## Know before you install
-
-- **It's slower.** With GLM-5.4, small tasks took 4.4× as long, and two mid-size tasks took 1.8× and 2.8×. We're working on it.
-- **Coding skill stays the same.** On feature work in real repositories, the pass rate didn't change. What changes is whether you can believe the "done."
-- **It adds reading.** About 6,000 tokens per session on the `tooling` track. You see the number for your setup before anything is installed.
-- **It doesn't enforce a procedure.** If you need fixed steps, add `openspec` or `bmad-method` ([compared](docs/WORKFLOWS.md), in Korean).
-
 ## Commands
 
 | You want to… | Run |
@@ -79,6 +94,20 @@ Use the north-star skill to ask me what this project is for and when it's done, 
 | Remove it | `npx -y @uzysjung/agent-harness uninstall` |
 
 In CI, where nobody can answer questions, [install it this way](docs/USAGE.md#non-interactive-install).
+
+<details>
+<summary><b>Will it write better code?</b></summary>
+
+Coding skill comes from the model. On feature work in real repositories, the pass rate was the same with and without the harness. What changes is how the agent works.
+
+</details>
+
+<details>
+<summary><b>How much more does it read each session?</b></summary>
+
+About 6,000 tokens on the `tooling` track. You see the number for your setup before anything is installed. When models improve and an instruction is no longer needed, `update` takes it out.
+
+</details>
 
 <details>
 <summary><b>Which track should I pick?</b></summary>
@@ -112,22 +141,14 @@ your-project/
 └── .uzys-agent-harness/      install record and helper scripts
 ```
 
-In `AGENTS.md`, the harness adds and removes only its own sections. [Which file is whose](docs/CONTEXT-FILES.md) (in Korean) covers the other tools. Commit the files and your teammates get the same setup ([details](docs/USAGE.md#teammates-and-fresh-clones)).
+Files you edited are backed up before they change. `uninstall` removes only what the harness wrote and puts your files back. In `AGENTS.md`, the harness adds and removes only its own sections. [Which file is whose](docs/CONTEXT-FILES.md) (in Korean) covers the other tools. Commit the files and your teammates get the same setup ([details](docs/USAGE.md#teammates-and-fresh-clones)).
 
 </details>
 
 <details>
 <summary><b>Can I take just one skill?</b></summary>
 
-Yes, without the rest of the harness. These are the five we'd suggest.
-
-| Skill | Reach for it when |
-|---|---|
-| `north-star` | the project has no written direction, or scope keeps growing |
-| `objective-brief` | you're about to hand over a multi-step task |
-| `multi-persona-review` | you want the blind spots in a draft |
-| `recurrence-prevention` | the same mistake just happened a second time |
-| `audit-harness-fit` | your `CLAUDE.md` and rules have grown, or you switched models |
+Yes. Any skill in the table above installs without the rest of the harness.
 
 ```bash
 npx skills add uzysjung/uzys-agent-harness --skill north-star -a claude-code
@@ -140,6 +161,6 @@ This uses the open-source [skills CLI](https://github.com/vercel-labs/skills). `
 
 ## More
 
-[Usage](docs/USAGE.md) · [Tool support](docs/COMPATIBILITY.md) · [Security](SECURITY.md) · [North Star](docs/en/NORTH_STAR.md) · [Measurements](docs/en/METRICS.md) · [Decisions](docs/decisions/) (in Korean)
+[Usage](docs/USAGE.md) · [Tool support](docs/COMPATIBILITY.md) · [Security](SECURITY.md) · [North Star](docs/en/NORTH_STAR.md) · [Measurements](docs/en/METRICS.md) · [Compared with other workflows](docs/WORKFLOWS.md) (in Korean) · [Decisions](docs/decisions/) (in Korean)
 
 Bug reports and ideas are welcome in [issues](https://github.com/uzysjung/uzys-agent-harness/issues). MIT licensed.
