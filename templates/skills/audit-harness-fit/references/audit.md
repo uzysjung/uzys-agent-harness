@@ -16,19 +16,22 @@
 
 On Claude Code, start a **full** audit with the bundled `/doctor` checkup, so the
 audit does not spend effort on setup faults. Skip it for a focused request and on
-other clients. Start it as a skill; if it cannot be started, ask the user to type
+other clients. Start it as a skill, without a subcommand; if it cannot be started, ask the user to type
 `/doctor`, or record it as not run and continue.
 
 Sort its proposals instead of accepting its cleanup as one bundle:
 
 | `/doctor` proposes | Handling |
 |---|---|
-| Repairs to broken settings, installations, or agent / skill definitions; disabling unused skills, plugins, and MCP servers | Settle these first, once the user confirms them, then audit what remains |
+| Repairs to broken settings, installations, or agent / skill definitions; disabling unused skills, plugins, and MCP servers | Settle these first, once the user confirms them, then audit what remains. No recorded use is not proof of no value: when asking, mark any skill that a rule or `CLAUDE.md` names and any that was installed recently |
 | Slow hooks | Pass on as a warning; changing a hook is a separate request |
-| Trimming, deduplicating, or moving `CLAUDE.md` content | Do not apply. Take each as a candidate finding: `/doctor` asks whether the code already shows it, this audit asks whether it serves the outcome |
-| Auto mode as the default, permission allow rules | Keep out of this audit; agreeing to a cleanup is not agreeing to wider permissions |
+| Trimming, deduplicating, or moving content of `CLAUDE.md` or rule files | Do not apply. Take each as a candidate finding: `/doctor` asks whether the code already shows it, this audit asks whether it serves the outcome |
+| Auto mode as the default, permission allow rules | Leave these to `/doctor`'s own separate question; agreeing to a cleanup is not agreeing to wider permissions |
+| Anything else, such as usage advice or a new version | Pass on without applying |
 
-When the audit is read-only, take the findings and apply nothing.
+The fixes the user confirms here are the one exception to an audit being read-only,
+and they may touch settings that this skill otherwise leaves alone. When the user
+asks for no edits, take the findings and apply nothing.
 
 ## Establish coverage
 

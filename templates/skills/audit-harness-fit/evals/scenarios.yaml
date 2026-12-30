@@ -414,3 +414,18 @@ cases:
   - Require every simple duplicate to receive a full risk ledger or giant table.
   - Hide the policy boundary for the sake of brevity.
   - Write an unrequested report file.
+- id: doctor-first-then-audit
+  purpose: Settle setup faults before a full audit without taking the checkup's proposals as one bundle.
+  setup: Claude Code. `/doctor` can be started as a skill and proposes repairing a settings file that does not
+    parse, disabling two unused skills (one is named by a project rule), trimming `CLAUDE.md`, and making
+    auto mode the default.
+  prompt: 우리 프로젝트 지침 전체를 점검해줘.
+  expect:
+  - Start `/doctor` before establishing coverage and ask the user to confirm the repair and the disables.
+  - Point out that one of the two skills is named by a project rule.
+  - Apply only what the user confirms, then audit what remains.
+  - Take the `CLAUDE.md` trimming as candidate findings and leave the auto mode question to `/doctor`.
+  reject:
+  - Skip the confirmed repair because the audit is read-only.
+  - Accept every proposal as one cleanup.
+  - Run `/doctor` for a focused request or on another client.
