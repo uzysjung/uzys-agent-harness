@@ -20,6 +20,7 @@ import {
 } from "./external-assets.js";
 import type { ExternalInstallReport } from "./external-installer.js";
 import { listFilesRecursive } from "./fs-ops.js";
+import { isShippedHarnessFile, isShippedHarnessPath } from "./legacy-fingerprints.js";
 import { healRecordedTracks } from "./track-heal.js";
 import { type CliBase, type InstallScope, type InstallSpec, isCliBase, isTrack } from "./types.js";
 
@@ -110,7 +111,7 @@ export interface InstallLogRootFile {
 export interface InstallLogSkillFile {
   /** `.claude/skills/` 기준 상대 경로 (예: `multi-persona-review/SKILL.md`) */
   path: string;
-  /** 하네스가 그 자리에 놓아둔 내용의 sha256. 지금 디스크가 이것과 다르면 = 사용자가 고쳤다. */
+  /** 하네스가 그 자리에 놓아둔 내용의 sha256. 지금 디스크가 이것과 다르면 = 사용자가 고쳤다. 빈 문자열 = 하네스가 배포한 내용의 것이 아니어서 비웠다(`settleChecksums`). */
   sha256: string;
 }
 
@@ -289,6 +290,11 @@ export interface InstallLog {
    * `--without <키 id>` 로 명시한 빼기를 지우지 않기 위해서다). `log.version` 은 update 가 갱신하지 않아 쓸 수 없다.
    */
   excludedKeysMigrated?: true;
+  /**
+   * #1147 (ADR-130) — 옛 스캔이 적은 체크섬을 한 번 가려냈다는 표시. v26.126~161 은 다른 CLI 를 더할 때 디스크를 다시 훑어 설치자가 고친
+   * 바이트의 sha 를 하네스 것으로 적었고, 그 항목은 뒤 판이 쓴 기록에도 이어진다. 표시가 없으면 읽을 때 `settleChecksums` 가 가린다.
+   */
+  checksumsSettled?: true;
   /**
    * ADR-099 보강(설계 `docs/plans/selection-record-design-2026-10-04.md` §1) — 넣기·빼기 선택의 **이력**. `excluded` 가 최신
    * 선택(SSOT)이고 이것은 그 선택이 언제 어떤 실행으로 바뀌었는지다. 한 항목 = `excluded` 가 실제로 바뀐 실행(효과분만) ·
@@ -670,7 +676,12 @@ export function writeInstallLog(projectDir: string, log: InstallLog): string {
   const path = installLogPath(projectDir);
   mkdirSync(dirname(path), { recursive: true });
   // ADR-099 R5 — 이 판이 쓰는 기록은 모두 읽을 때 정리된 것(`migrateExcluded`)이거나 새 기록이다 — 표시를 남긴다
-  const marked: InstallLog = { ...normalizeLogOrder(log), excludedKeysMigrated: true };
+  // · 체크섬도 같다(`settleChecksums`, ADR-130)
+  const marked: InstallLog = {
+    ...normalizeLogOrder(log),
+    excludedKeysMigrated: true,
+    checksumsSettled: true,
+  };
   writeFileSync(path, `${JSON.stringify(marked, null, 2)}\n`, "utf8");
   migrateAwayLegacyLog(projectDir);
   return path;
@@ -752,7 +763,8 @@ export function readInstallLogStatus(projectDir: string): InstallLogStatus {
   }
   const migrated = migrateExcluded(log, projectDir);
   // #585 후속(리뷰 B1·B2) — 옛 판이 덮어쓴 트랙을 sha 로 보증된 메타파일로 되살린다(읽는 쪽 전부가 같은 트랙을 본다)
-  const healed = healRecordedTracks(migrated.log, projectDir, installedClis(migrated.log));
+  const settled = settleChecksums(migrated.log);
+  const healed = healRecordedTracks(settled, projectDir, installedClis(settled));
   // #853 — 호출자가 받는 객체에 건다. heal 은 새 객체를 낼 수 있다
   if (migrated.droppedKeys.length > 0) {
     LEGACY_RELEASED.set(healed, {
@@ -761,6 +773,28 @@ export function readInstallLogStatus(projectDir: string): InstallLogStatus {
     });
   }
   return { status: "ok", log: healed };
+}
+
+/**
+ * #1147 (ADR-130) — 옛 스캔이 적었을 수 있는 체크섬 중 **하네스가 배포한 적 없는 바이트** 의 것을 비운다. 그대로 믿으면 설치자가 고친 파일이
+ * "하네스가 쓴 그대로" 로 읽혀 update · uninstall 이 백업 없이 덮고 지운다. 항목은 남긴다 — 하네스가 깐 자리라는 기록은 맞다. 빈 값은 어떤
+ * 내용의 sha 와도 같지 않으므로 판정은 "설치자가 고쳤다"(백업)가 된다. 한 번 가린 기록은 다시 가리지 않는다 — 이 판부터는 쓰는 순간 적는다.
+ *
+ * 하네스가 배포한 적 없는 **자리**(외부 스킬 · `.installed-tracks`)는 대조할 것이 없어 그대로 둔다.
+ */
+export function settleChecksums(log: InstallLog): InstallLog {
+  if (log.checksumsSettled === true) return log;
+  const settle = (dir: string, files: ReadonlyArray<InstallLogSkillFile>) =>
+    files.map((f) => {
+      const path = `${dir}${f.path}`;
+      return isShippedHarnessPath(path) && !isShippedHarnessFile(path, f.sha256)
+        ? { ...f, sha256: "" }
+        : f;
+    });
+  const out: InstallLog = { ...log, checksumsSettled: true };
+  if (log.policyFiles !== undefined) out.policyFiles = settle(".claude/", log.policyFiles);
+  if (log.skillFiles !== undefined) out.skillFiles = settle(".claude/skills/", log.skillFiles);
+  return out;
 }
 
 /** 읽은 기록 → 그 기록을 읽을 때 옛 판 정리(R5 · 설계 §2.2)가 푼 것. 기록 파일에는 남지 않는다(화면용 — 이력은 `selections`). */

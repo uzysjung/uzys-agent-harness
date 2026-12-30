@@ -36,7 +36,6 @@ import { linksToProjectSharedSkill } from "./foreign-slot.js";
 import { listFilesRecursive } from "./fs-ops.js";
 import { type InstallLog, installedClis, POLICY_DIRS } from "./install-log.js";
 import type { FileKind, Recorded } from "./judge.js";
-import { isLegacyHarnessFile } from "./legacy-fingerprints.js";
 import {
   buildManifest,
   RETIRED_PATHS,
@@ -169,14 +168,6 @@ export function mayRetire(log: InstallLog, path: string): boolean {
   return recordedRetiredSpots(log).includes(path) && !isExcludedPath(path, excludedIds(log));
 }
 
-/** 하네스가 그 자리에 배포한 적 있는 바이트인가 — 옛 판 지문 + 은퇴한 에이전트의 그 뒤 판. */
-export function isShippedBytes(path: string, sha256: string): boolean {
-  return (
-    isLegacyHarnessFile(path, sha256) ||
-    retiredTrackAgent(path)?.laterBytes.includes(sha256) === true
-  );
-}
-
 /** 하네스가 배포했다가 은퇴시킨 `.claude/` 정책 파일인가(`RETIRED_PATHS` 는 `.claude/` 상대). */
 function isRetiredPath(path: string): boolean {
   return path.startsWith(CLAUDE_DIR) && RETIRED_PATHS.includes(path.slice(CLAUDE_DIR.length));
@@ -236,10 +227,6 @@ export function recorded(
     // 은퇴 경로 — 옛 스캔 sha 는 하네스 내용의 증거가 아니다(설치자 동명 파일일 수 있다). 치우되 백업을 남긴다
     if (retired()) return legacyOwned() ? { state: "no-sha" } : { state: "none" };
     if (!writer && !legacyOwned()) return { state: "none" }; // 필터에 걸린 옛 항목 — 기록 없음(지우지 않는 쪽)
-    // ADR-129 — v26.132~161 은 설치 뒤 디스크를 다시 훑어 설치자가 고친 바이트의 sha 를 적기도 했고, 새 형식 기록도 그 항목을 이어받는다.
-    // 은퇴한 에이전트는 배포한 바이트를 다 안다 — 그 바이트가 아닌 sha 는 하네스 내용의 증거가 아니다
-    if (retiredTrackAgent(path) && !isShippedBytes(path, scanned.sha256))
-      return { state: "no-sha" };
     return { state: "sha", sha256: scanned.sha256 };
   }
 

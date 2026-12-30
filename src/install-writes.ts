@@ -35,7 +35,7 @@ import {
   mergeExternalFiles,
 } from "./install-log.js";
 import { judge, type RecordEffect, type Recorded, type Verdict, withBackup } from "./judge.js";
-import { isLegacyHarnessFile } from "./legacy-fingerprints.js";
+import { isLegacyHarnessFile, isShippedHarnessFile } from "./legacy-fingerprints.js";
 import { RETIRED_PATHS } from "./manifest.js";
 import { type McpJson, toClaudeServer } from "./mcp-merge.js";
 import { PRIOR_MCP_SERVERS, priorMcpValues, retiredMcpNames } from "./mcp-prior.js";
@@ -608,8 +608,8 @@ export function inheritScanned(
  * 왜 (PR-D 재리뷰 BLOCKER-1 ②): 필드가 없던 판(v26.125.0 이하)의 은퇴 룰 · 훅 · 에이전트는 로그 수준 `no-sha` 로만 하네스 것이다
  * — 필드가 없다는 사실 자체가 근거다. 새 install(writer 기록) · update(`policyFiles` 를 지금 템플릿으로 채운다)가 필드를 쓰면 그
  * 근거가 사라져 그 뒤 uninstall 이 그 자리를 "기록 없음" 으로 읽어 라이브에 남기고, 다음 Claude Code 세션이 계속 로드한다. 그래서
- * 필드를 쓰는 두 곳이 이것을 이어 적는다. 이어받은 항목의 sha 는 하네스 내용의 증거가 아니다 — `recorded()` 는 은퇴 자리를 sha 와
- * 무관하게 `no-sha` 로 읽어 update(`pruneOrphans`) · uninstall 이 그 파일 하나를 백업하고 치운다(옛 스캔 항목과 같다).
+ * 필드를 쓰는 두 곳이 이것을 이어 적는다. `recorded()` 는 `RETIRED_PATHS` 자리를 sha 와 무관하게 `no-sha` 로
+ * 읽어 update(`pruneOrphans`) · uninstall 이 그 파일 하나를 백업하고 치운다. 은퇴한 트랙 에이전트는 sha 를 읽으므로 배포한 바이트의 것만 적는다.
  */
 export function retiredClaims(
   previous: InstallLog,
@@ -624,7 +624,12 @@ export function retiredClaims(
     const abs = join(projectDir, CLAUDE_DIR, p);
     try {
       if (!statSync(abs).isFile()) continue;
-      out.push({ path: p, sha256: hashContent(readFileSync(abs, "utf8")) });
+      const sha256 = hashContent(readFileSync(abs, "utf8"));
+      // 쓴 것이 아니라 디스크를 읽은 값이다 — 배포한 바이트가 아니면 설치자가 고친 것이라 비운다(`settleChecksums` 와 같은 규칙, ADR-130)
+      out.push({
+        path: p,
+        sha256: isShippedHarnessFile(`${CLAUDE_DIR}${p}`, sha256) ? sha256 : "",
+      });
     } catch {
       // 없다 · 읽지 못한다 — 이어받지 않는다(지우지 않는 쪽)
     }

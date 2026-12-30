@@ -101,6 +101,7 @@ import {
   writeSettingsShared,
 } from "./install-writes.js";
 import { judge, LINES, type Recorded, withBackup } from "./judge.js";
+import { isShippedHarnessFile } from "./legacy-fingerprints.js";
 import { refreshLinkedSkillBodies } from "./linked-skill-bodies.js";
 import {
   type AssetEntry,
@@ -124,7 +125,6 @@ import {
 import { HARNESS_ANCHOR_FILE, upsertHarnessImport } from "./project-claude-merge.js";
 import {
   excludedIds,
-  isShippedBytes,
   mayRetire,
   recorded,
   recordedOwner,
@@ -1282,7 +1282,7 @@ function harnessAgentsOnDisk(projectDir: string, ids: ReadonlyArray<string>): st
     const path = `.claude/agents/${id}.md`;
     const file = join(projectDir, path);
     if (lstatSync(file, { throwIfNoEntry: false })?.isFile() !== true) return false;
-    return isShippedBytes(path, hashContent(readFileSync(file, "utf8")));
+    return isShippedHarnessFile(path, hashContent(readFileSync(file, "utf8")));
   });
 }
 

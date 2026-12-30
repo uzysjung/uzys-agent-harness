@@ -19,6 +19,13 @@ import { fileURLToPath } from "node:url";
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const RANGE_FROM = "26.70.0";
 const RANGE_TO = "26.169.0";
+/**
+ * #1147 (ADR-130) — 지문 뒤에 나온 판 중 기록에 "체크섬 정리" 표시를 남기지 않던 마지막 판까지. **체크섬을 믿을지** 에만 쓴다(소유 주장도
+ * 기록 없는 자리의 회수도 아니다). 그 뒤 판은 표시를 남기므로 늘릴 필요가 없다
+ * (옛 판의 `install` 이 표시를 떨어뜨리는 저장소가 문제가 되면 LATER_TO 를 직전 판으로 올린다).
+ */
+const LATER_FROM = "26.170.0";
+const LATER_TO = "26.200.0";
 /** 마커(#503) 이전 판 — 앵커 절 · `AGENTS.md` 템플릿 절 · 머리 지문의 상한. 그 뒤 판은 마커가 하네스 몫을 말한다. */
 const PRE_MARKER_TO = "26.159.0";
 /**
@@ -87,13 +94,14 @@ const stripFrontmatter = (source) => {
 /** 주석에 싣는 헤딩 — 템플릿 리터럴 안이라 백틱 · `${` 를 무해하게. */
 const note = (s) => s.replace(/`/g, "'").replace(/\$\{/g, "$ {").replace(/\r/g, "");
 
-const versions = git("tag", "-l")
+const tagged = git("tag", "-l")
   .toString()
   .split("\n")
   .filter((t) => /^v26\.\d+\.\d+$/.test(t))
   .map((t) => t.slice(1))
-  .filter((v) => inRange(v, RANGE_FROM, RANGE_TO))
   .sort(cmp);
+const versions = tagged.filter((v) => inRange(v, RANGE_FROM, RANGE_TO));
+const laterVersions = tagged.filter((v) => inRange(v, LATER_FROM, LATER_TO));
 
 const blobSha = new Map(); // git blob id → sha256(content) — 판 사이에 같은 blob 이 대부분이라 한 번만 읽는다
 const blobText = new Map();
@@ -118,8 +126,8 @@ const namedSections = new Map(); // 하네스 이름 절(템플릿 제목 절 ·
 const hookCommands = new Set(); // 옛 템플릿 훅 핸들러의 command 원문(바이트 그대로)
 const statusLines = new Map(); // sha256(JSON.stringify(statusLine)) → 주석
 
-for (const v of versions) {
-  const tree = git("ls-tree", "-r", `v${v}`, "--", "templates")
+const treeOf = (v) =>
+  git("ls-tree", "-r", `v${v}`, "--", "templates")
     .toString()
     .split("\n")
     .filter(Boolean)
@@ -127,6 +135,9 @@ for (const v of versions) {
       const [meta, path] = l.split("\t");
       return { blob: meta.split(" ")[2], path };
     });
+
+for (const v of versions) {
+  const tree = treeOf(v);
   const pre = inRange(v, RANGE_FROM, PRE_MARKER_TO);
   let anchor = null;
   const agentsTemplates = [];
@@ -219,7 +230,22 @@ for (const v of versions) {
   }
 }
 
-const sortedFiles = [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+const later = new Map(); // 지문 뒤 판이 `.claude/` 에 깐 바이트 — 위 목록에 없는 것만
+for (const v of laterVersions)
+  for (const { blob, path } of treeOf(v))
+    for (const [src, dst] of FILE_DIRS) {
+      if (!path.startsWith(src) || !dst.startsWith(".claude/")) continue;
+      const p = dst + path.slice(src.length);
+      const s = contentSha(blob);
+      if (files.get(p)?.has(s)) continue;
+      if (!later.has(p)) later.set(p, new Set());
+      later.get(p).add(s);
+    }
+
+const byPath = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0);
+const sortedLater = [...later].sort(byPath);
+const laterPairs = sortedLater.reduce((n, [, s]) => n + s.size, 0);
+const sortedFiles = [...files].sort(byPath);
 const pairs = sortedFiles.reduce((n, [, s]) => n + s.size, 0);
 const block = (rows) => `\`\n${rows.join("\n")}\n\``;
 const keyRows = (m) => [...m].map(([k, c]) => `${k} ${note(c)}`);
@@ -265,21 +291,23 @@ function keySet(text: string): ReadonlySet<string> {
   return new Set(rows(text).map((r) => r[0] ?? ""));
 }
 
+function byPath(text: string): Map<string, Set<string>> {
+  const m = new Map<string, Set<string>>();
+  for (const [path = "", sha256 = ""] of rows(text)) {
+    const s = m.get(path) ?? new Set<string>();
+    s.add(sha256);
+    m.set(path, s);
+  }
+  return m;
+}
+
 const FILES = ${block(sortedFiles.flatMap(([p, s]) => [...s].map((x) => `${p} ${x}`)))};
 
 /**
  * 옛 판이 \`.claude/\` · \`.uzys-agent-harness/\` 아래로 **그대로 복사**해 둔 하네스 파일 — 경로(프로젝트 상대) → 그 경로가 가졌던 바이트의 sha256 전부
  * (${sortedFiles.length} 경로 · ${pairs} 쌍). \`.agents/skills/<rel>\` 은 \`isLegacyHarnessFile\` 이 \`.claude/skills/<rel>\` 로 조회한다.
  */
-export const LEGACY_HARNESS_FILES: ReadonlyMap<string, ReadonlySet<string>> = (() => {
-  const m = new Map<string, Set<string>>();
-  for (const [path = "", sha256 = ""] of rows(FILES)) {
-    const s = m.get(path) ?? new Set<string>();
-    s.add(sha256);
-    m.set(path, s);
-  }
-  return m;
-})();
+export const LEGACY_HARNESS_FILES: ReadonlyMap<string, ReadonlySet<string>> = byPath(FILES);
 
 /** 옛 codex 변환은 번들 스킬을 \`.agents/skills/<rel>\` 에 바이트 그대로 복사했다 — 같은 지문으로 본다. */
 export function isLegacyHarnessFile(path: string, sha256: string): boolean {
@@ -287,6 +315,22 @@ export function isLegacyHarnessFile(path: string, sha256: string): boolean {
     ? \`.claude/skills/\${path.slice(".agents/skills/".length)}\`
     : path;
   return LEGACY_HARNESS_FILES.get(key)?.has(sha256) === true;
+}
+
+/** v${LATER_FROM}~v${LATER_TO} 이 \`.claude/\` 에 깐 바이트 중 위 목록에 없는 것 (${sortedLater.length} 경로 · ${laterPairs} 쌍, #1147). */
+const LATER_FILES: ReadonlyMap<string, ReadonlySet<string>> = byPath(${block(sortedLater.flatMap(([p, s]) => [...s].map((x) => `${p} ${x}`)))});
+
+/**
+ * 하네스가 v${LATER_TO} 까지 그 자리에 배포한 적 있는 바이트인가 — 옛 기록의 **체크섬을 믿을지** 에만 쓴다(#1147, ADR-130). 기록이 없는
+ * 자리를 치울지는 여전히 \`isLegacyHarnessFile\` 이 가른다.
+ */
+export function isShippedHarnessFile(path: string, sha256: string): boolean {
+  return isLegacyHarnessFile(path, sha256) || LATER_FILES.get(path)?.has(sha256) === true;
+}
+
+/** 하네스가 v${LATER_TO} 까지 배포한 적 있는 자리인가 — 외부 스킬 · 트랙에서 만든 파일(\`.installed-tracks\`)은 아니다. */
+export function isShippedHarnessPath(path: string): boolean {
+  return LEGACY_HARNESS_FILES.has(path) || LATER_FILES.has(path);
 }
 
 /** 마커 이전 \`AGENTS.md.template\`(codex · opencode · antigravity)의 자리표시자 없는 \`## \` 절 (${agentsSections.size}). */

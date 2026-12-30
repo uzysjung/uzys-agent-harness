@@ -321,23 +321,13 @@ export const RETIRED_HOOK_WIRING_REFS: ReadonlyArray<string> = [
 ];
 
 /**
- * 은퇴한 트랙 에이전트 (ADR-129) — 이름만 남기지 않고 둘을 함께 적는다.
- *
- * - `tracks`: 깔던 트랙. 그 트랙이 기록된 설치본의 이 자리만 하네스 것이다. 그 밖의 설치본에 있는 같은 이름의 파일은 설치자 것이다.
- * - `laterBytes`: 옛 판 지문(`legacy-fingerprints.ts`, ~v26.169.0) 뒤에 배포한 판의 sha256. 둘을 합치면 배포한 판 전부다 — 은퇴했으니 더
- *   늘지 않는다. 기록의 체크섬이 여기에 없으면 옛 스캔이 적은 설치자의 바이트라, 백업하고 치운다.
+ * 은퇴한 트랙 에이전트 (ADR-129) — 이름만 남기지 않고 **깔던 트랙** 을 함께 적는다. 그 트랙이 기록된 설치본의 이 자리만 하네스 것이다.
+ * 그 밖의 설치본에 있는 같은 이름의 파일은 설치자 것이다.
  */
 export const RETIRED_TRACK_AGENTS: ReadonlyArray<{
   id: string;
   tracks: string;
-  laterBytes: ReadonlyArray<string>;
-}> = [
-  {
-    id: "strategist",
-    tracks: "executive|full",
-    laterBytes: ["84ca97c3a7112dca91707504e6fe2f489c793a8667a4c0ff5940c83d1859988a"], // v26.200.0
-  },
-];
+}> = [{ id: "strategist", tracks: "executive|full" }];
 
 /** 이 트랙들이 예전에 깔던 은퇴한 자리(프로젝트 상대). "지금 까는 자리" 가 아니다 — 그것은 manifest 가 말한다. */
 export function retiredTrackTargets(tracks: ReadonlyArray<Track>): string[] {

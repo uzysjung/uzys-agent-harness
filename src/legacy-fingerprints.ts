@@ -39,6 +39,16 @@ function keySet(text: string): ReadonlySet<string> {
   return new Set(rows(text).map((r) => r[0] ?? ""));
 }
 
+function byPath(text: string): Map<string, Set<string>> {
+  const m = new Map<string, Set<string>>();
+  for (const [path = "", sha256 = ""] of rows(text)) {
+    const s = m.get(path) ?? new Set<string>();
+    s.add(sha256);
+    m.set(path, s);
+  }
+  return m;
+}
+
 const FILES = `
 .claude/CLAUDE.md c8a0f19e0c84faec6fc0a999efbf205d72270a1f8bcb8d28894d564431405b52
 .claude/CLAUDE.md c833b9a2b3e762563bdf8984520257579408de387ce3021ac2c606551f39aa75
@@ -425,15 +435,7 @@ const FILES = `
  * 옛 판이 `.claude/` · `.uzys-agent-harness/` 아래로 **그대로 복사**해 둔 하네스 파일 — 경로(프로젝트 상대) → 그 경로가 가졌던 바이트의 sha256 전부
  * (155 경로 · 379 쌍). `.agents/skills/<rel>` 은 `isLegacyHarnessFile` 이 `.claude/skills/<rel>` 로 조회한다.
  */
-export const LEGACY_HARNESS_FILES: ReadonlyMap<string, ReadonlySet<string>> = (() => {
-  const m = new Map<string, Set<string>>();
-  for (const [path = "", sha256 = ""] of rows(FILES)) {
-    const s = m.get(path) ?? new Set<string>();
-    s.add(sha256);
-    m.set(path, s);
-  }
-  return m;
-})();
+export const LEGACY_HARNESS_FILES: ReadonlyMap<string, ReadonlySet<string>> = byPath(FILES);
 
 /** 옛 codex 변환은 번들 스킬을 `.agents/skills/<rel>` 에 바이트 그대로 복사했다 — 같은 지문으로 본다. */
 export function isLegacyHarnessFile(path: string, sha256: string): boolean {
@@ -441,6 +443,105 @@ export function isLegacyHarnessFile(path: string, sha256: string): boolean {
     ? `.claude/skills/${path.slice(".agents/skills/".length)}`
     : path;
   return LEGACY_HARNESS_FILES.get(key)?.has(sha256) === true;
+}
+
+/** v26.170.0~v26.200.0 이 `.claude/` 에 깐 바이트 중 위 목록에 없는 것 (40 경로 · 82 쌍, #1147). */
+const LATER_FILES: ReadonlyMap<string, ReadonlySet<string>> = byPath(`
+.claude/agents/implementer.md 9ce4ce0b4046f0ebe9be9bcc9be294bc9d999538362cf56d8e71c8dff3a6e9f6
+.claude/agents/implementer.md bfa36ef5acc21a5b45ae066d2297dbe83a151c2eeb09578bb8aa6d60a2de9fff
+.claude/agents/implementer.md e706ea3792a9ebc00ce74de58dde76c015ea8264996c99ac87d48681db8e8252
+.claude/agents/implementer.md 2271441c11408a75161138d49701f90a140967a870350c31aff8bad98ef3e350
+.claude/agents/reviewer.md 5ed2abfaa43880c4904e9900b93ff57ffe7dd759f504efcda221ba832e3ce16e
+.claude/agents/reviewer.md 23f9999d6eae26922e2449d26dba1cc9db23dd92cd930ce706eecd16e41dcdc6
+.claude/agents/reviewer.md 7e8e12bda4434ae065fe07cafdce5cf7498220ae6a5d9a2194a5d3f74bf61ea4
+.claude/agents/reviewer.md 8860f06ef35ddddbfbf65c0083cd5b44cdee9fbcfc81390e0a0526e049a8dbf1
+.claude/agents/reviewer.md 0de2866a727a46381083c969af5f291c859da855cd138dc1509bba6e2ddbed29
+.claude/agents/reviewer.md b3e8b6733ea7fdc459f91a8ff2d555c89891b2865ef5ce47ddf921e1ae6f4b32
+.claude/agents/strategist.md 84ca97c3a7112dca91707504e6fe2f489c793a8667a4c0ff5940c83d1859988a
+.claude/hooks/protect-files.sh b7a145fd49ae49dfa42fd44e2d8a21e7338dc50e2f9c63b63a69c0dbc4d3fd61
+.claude/hooks/session-start.sh da8a7539d5c47acf02bffcd0323a77f54bc9597347bf2374e4479048306646a7
+.claude/hooks/session-start.sh 9a681e6465f76540f8ae5afc29c4abb328b27eb86ea0dabb44a37a4d232822b7
+.claude/rules/git-policy.md 233f3846881347acc4c644e6e19061e03f537d3abbdd3ba1d56c7863e2573e33
+.claude/rules/htmx-fastapi-ui.md d06b1491b2e53f6feb6cb4f127e2fdba5ea1adef18777a7dfe9fd0448d307bf7
+.claude/rules/htmx-fastapi-ui.md ff1757d6b2e07e32640d7153b631d29f7b7f6f59d0430a17567864f7cb8ad3f5
+.claude/rules/htmx-fastify-ui.md a0c78e46ea59bcf2a38c3278b5e59b04316e9a0fe042a4b7eaf66e6d751cb5b4
+.claude/rules/htmx-fastify-ui.md 4553da9c71063cd709e08e28d0ff4baa9db3488c115b18dcec4cfa6abf54d9c5
+.claude/rules/htmx-hono-ui.md b5a2c938d883c140fab8ce30469cfe377f1d330ca7203eea0a42484543b0bf47
+.claude/rules/ship-checklist.md ecfe6606472e96f3ae630a2924c0a3d0bbb271e31caa248e03bd988d5d9ee12b
+.claude/rules/ship-checklist.md 153e8b85e2fc4e690d8c49169d5dfb1bf841fb7702d3793cefd46fb397f98d07
+.claude/rules/ship-checklist.md b304228c242f54fffc43d8048e7956f09eb2fc8d5c6662740c502e2943afb7ca
+.claude/rules/ship-checklist.md a0978e9dd0bb15c1b988e2942c2a1d4e422168378b13b3aa76fc9efb0dfdf19e
+.claude/rules/ship-checklist.md 87539e4170687eb918659c0c0e5efb62f2fa8f6bc52eeabf86e807ffdae56a10
+.claude/rules/test-policy.md c736525577284e50d8959912987d3052832e8eb3b31dab86e21bf9adb9269457
+.claude/rules/test-policy.md 6ea4f584f5a805ea7e1e2f3ae4c23b40e1c09a21d4e5a1d1508c3a1dca8079c8
+.claude/rules/test-policy.md e823eb692e688859a3bceb1b28dc79d3e057602797c2e8af0db6e5d1b0c3926b
+.claude/rules/test-policy.md 44d5ccf24c5df1ae1259479bfabe39df20c6bdc88de0294a80cc594f10ea7cb9
+.claude/skills/audit-harness-fit/README.md f2dedee5ceea4d91fecb230ab8a2d7d2e61034f1b4164e8fcd8b6ddf8db8ae0c
+.claude/skills/audit-harness-fit/SKILL.md 24657c4b867593f6d9382f24234dec5c451a75e245754b960f78ff9db111335c
+.claude/skills/audit-harness-fit/SKILL.md 4022d740c561df0841a2169b9ffb649ef002a6fa11a17ecde1f792fa44bf21ce
+.claude/skills/audit-harness-fit/evals/scenarios.yaml b13d783246088c155c299325ef9a17f403d4af7a35b2cab04ca8b09b544bccf3
+.claude/skills/audit-harness-fit/references/apply.md 2a1283f2bdfcbd70ff834a7dfb01a522e0a55d38f29a25ed4bac4395615d14fc
+.claude/skills/audit-harness-fit/references/apply.md b5ba447542767c7ea58024a84a687e9197454aa2a21fe3b330cc3c623eac18fd
+.claude/skills/audit-harness-fit/references/audit.md d1b7dafb3d8235d0803650e5dea38d71d700531b6b3452707835ea488989e78b
+.claude/skills/audit-harness-fit/references/audit.md e9bc803d78ef574c5c591a12c43b9c7dc8aac97939f350d2b806a9e4e80057ad
+.claude/skills/audit-harness-fit/references/verification.md 92ada034976db7ee320246fd67160d16e2b06414221afdada380bb6ddf1fcf62
+.claude/skills/audit-service-gaps/SKILL.md 87b0e93999daef21151203a8b82f416e2f97ecf3dde5cf9229b0522ae3c39859
+.claude/skills/benchmark-checklist/LICENSE 23e9d8c310d84f4586f1795df207aeb0659860c87af09658a0f2c836bc7bc719
+.claude/skills/benchmark-checklist/SKILL.md 8cc3ba7bf250a0adf1ddb21476ebbe2a92afa1fbf39f2249baae2f2d912081a2
+.claude/skills/benchmark-checklist/SKILL.md bf7763fffc261c420349a1eaf78bb3a3b91fc7cc1c8823a5e4f206571283aeb0
+.claude/skills/compaction-handoff/SKILL.md e7d156c482c23f6f2501ddb0c1527d1345c834e2d2af285fb58c2bb6f3cdeffd
+.claude/skills/external-model-consult/SKILL.md f8d76480016259d5739a9f98d626f89821dafeabe3bb13ea8fd786b41e294b26
+.claude/skills/external-model-consult/SKILL.md 2ef79441df06ac6498613595758c645f6d692ce00ce6dfe2669e2242e7950a05
+.claude/skills/external-model-consult/references/direct-calls.md d1b11b0576cffa2b21d26eb54a236fa3338bf1b380d11b82d791f25332c2d6ae
+.claude/skills/external-model-consult/references/model-evidence.md 2cb7e7767f17d6a72979e4a6ee63f4a22f26999b5f95ec987a01b74367e45a09
+.claude/skills/external-model-consult/scripts/gemini-ask.sh 1ddd64c5d6cd700d1d38d1c14aa3bf71bf41cc0ddf4ac8821e17327ac85f30e8
+.claude/skills/gh-issue-workflow/SKILL.md 0cdc09cfa01ed23278d38945b5f67ab2bf70ae8699331d6dbd59f47dfcf71263
+.claude/skills/gh-issue-workflow/SKILL.md 6fe29d762b4179696f924fe9aaa4d3927acf3c7b9353677fa58730583930e48d
+.claude/skills/gh-issue-workflow/SKILL.md 110de26a87bb7ce7d52edee3a26c075f7cb50d43b3a008e71e8e22d77eb631a9
+.claude/skills/gh-issue-workflow/references/operating-model.md 40d51f3b1027f6fe49fd56a2ae36d2b3b6da6dfcf8f657bb8a08932e9fce506c
+.claude/skills/gh-issue-workflow/references/readiness.md 90e99e609a1f7ddf7ae8549595801ffed75f3d261e258280f1ad47e26b19ad33
+.claude/skills/model-orchestration/SKILL.md fe8d2cb291140cde10da8e99563ed517433561b08967b0c833f2f64d2b92113d
+.claude/skills/model-orchestration/SKILL.md 57630d906f3d82b7b9bd02fa7b38b847ed01b9b4b2d6a25c8d9a271c9bd63443
+.claude/skills/model-orchestration/SKILL.md dfe0599b45839736f8e32e919600fe515e15487c007bb03ba9b43a607cf676ff
+.claude/skills/multi-persona-review/SKILL.md c68184ba02c3834baef4f189b77382a40ccc3fb0f3e4c297fb14c1f19292c955
+.claude/skills/natural-korean/SKILL.md dd158c9a4bb847ae694e7d4fe63ee59ebf727e50b1c110879b5cfe504e4d4233
+.claude/skills/north-star/NORTH_STAR.template.md 9f0c4d2d35612dbf814ae2c0ef2f283cc4c2b0574759d2dc412afab5a3b4d99e
+.claude/skills/north-star/NORTH_STAR.template.md e0904d62a15225ca6539a4daf0a4bb06b6b13f5cd81f46f1545385ce99f8f5f4
+.claude/skills/north-star/NORTH_STAR.template.md ea5d3cf4f5f1f1d3313d1c991f6becdf6484ae8b50826e01887f5b2576cabc31
+.claude/skills/north-star/SKILL.md 57baff193f0c66aa7a05d76175e0256397074d9a063e7aa1b6a375dfdddce77c
+.claude/skills/north-star/SKILL.md 9e6b1f87e672b6967213ebbc67beb63c0aa405115fbbb93d1f3bfa1576ac2e7d
+.claude/skills/north-star/SKILL.md 5e8452b3371060e6b3d6e67adaab48d1b05838dbdbbf3b2ed27db504e61f731d
+.claude/skills/north-star/SKILL.md bd1f69561ed67fd473d6edb4cceff948027634e4720706817a133102e8528753
+.claude/skills/north-star/references/metrics.md e45a06e5f64650a3d3f7cd705def87858f449fe9efaaa1cf8c7c8d7a249a24fc
+.claude/skills/north-star/references/metrics.md b39e1e2fee413c22abb4d22c587e7587534108c1f50cb9b5f6696be3c3331448
+.claude/skills/north-star/references/roadmap-method.md a1637b68f018aa87e93cb1248be5efcff0cd6dda48c8a2a6041077dcb0acd3bd
+.claude/skills/objective-brief/SKILL.md 86c5036d7bfc372661e06b41f65211474cb75a20cd9e05e58d39a41f9a579cef
+.claude/skills/objective-brief/SKILL.md 027b388c8625460b6b6861f1511e4ea60d066875b38d76fe919836b6354c2801
+.claude/skills/objective-brief/SKILL.md d34a4fe8dbce12e3702b69bfbb3a4045444cb5e13ec04d35c640100518a4c3e4
+.claude/skills/objective-brief/SKILL.md e066e26253ae8693d1f772875101075fd6afad9347ce70b9acd07a94edb53892
+.claude/skills/objective-brief/SKILL.md 5a24313da2506fe49ab2a8fd1c8681966a59360da1b3d9a3d2480da5bf8461d5
+.claude/skills/self-hosted-github-runner/SKILL.md e2cbb83894cf690266f2b9cd8d0b937a7b52fcede1fd01bd16d5e93691f3d8fa
+.claude/skills/self-hosted-github-runner/scripts/runner.sh 8930e0a3e397bb1651971d6d5f9a4d8b066309573fc92710a2b528422f8bfc7c
+.claude/skills/ui-visual-review/SKILL.md 93742c9f27a1f5f7c91e598ffa7bc3b7f7bac51f5c933d598a1b76022a9a29a8
+.claude/skills/ui-visual-review/SKILL.md f13fd171186d46d06d3d377f4352dd52313c4257b62d1007b7f4ffd2d01765cf
+.claude/skills/ui-visual-review/SKILL.md 446484b2c773df35604a89bcfd750c4ef553428463a9b001bd9dac03325e0067
+.claude/skills/user-centered-explanation/SKILL.md 43cbdca964327186b6bef478d82484aa534535a15c75ccfec153c3a82962d983
+.claude/skills/user-centered-explanation/SKILL.md f6d8c38c7a9602b6f1fbce793bc4909323e451844b31c2b0c83fb86426ee3782
+.claude/skills/user-centered-explanation/SKILL.md c90266d2ce3e847e76d45eff79c1018eddce3a79c2f43bbe1d4026d717220782
+.claude/skills/user-centered-explanation/SKILL.md ff5ea4b9932ec8ce0e45420bed9cd057a755dc8dbaee54d30f45938868b8c754
+`);
+
+/**
+ * 하네스가 v26.200.0 까지 그 자리에 배포한 적 있는 바이트인가 — 옛 기록의 **체크섬을 믿을지** 에만 쓴다(#1147, ADR-130). 기록이 없는
+ * 자리를 치울지는 여전히 `isLegacyHarnessFile` 이 가른다.
+ */
+export function isShippedHarnessFile(path: string, sha256: string): boolean {
+  return isLegacyHarnessFile(path, sha256) || LATER_FILES.get(path)?.has(sha256) === true;
+}
+
+/** 하네스가 v26.200.0 까지 배포한 적 있는 자리인가 — 외부 스킬 · 트랙에서 만든 파일(`.installed-tracks`)은 아니다. */
+export function isShippedHarnessPath(path: string): boolean {
+  return LEGACY_HARNESS_FILES.has(path) || LATER_FILES.has(path);
 }
 
 /** 마커 이전 `AGENTS.md.template`(codex · opencode · antigravity)의 자리표시자 없는 `## ` 절 (37). */
