@@ -103,11 +103,11 @@ Antigravity 변환에는 MCP 가 없다. 옛 `github`(`@modelcontextprotocol/ser
 개수의 SSOT 는 코드다. 이곳의 숫자와 다른 문서의 숫자가 어긋나면 코드가 우선한다. 스킬은 예외 없이
 **디렉터리 단위**로 등록한다(`tests/skill-registration-uniform.test.ts`, ADR-083).
 
-카탈로그 13종의 설치 조건과 한 줄 설명은 [TRACKS.md §What every track gets](TRACKS.md#what-every-track-gets)
+카탈로그 13종의 설치 조건은 [TRACKS.md §What every track gets](TRACKS.md#what-every-track-gets), 설명은 [SKILLS.md](SKILLS.md)
 에 있다(조건 = 전 트랙 4 · `has-dev-track` 6 · `opt-in` 3). 스킬을 옮기고 되돌린 경위는 ADR-060 · ADR-062,
 개명·은퇴는 ADR-088 · #428 · #485 — 개명 맵은 `RENAMED_SKILL_IDS`, 은퇴 목록은 `RETIRED_SKILL_IDS`.
 
-manifest 가 직접 설치하는 1종 — `ui-visual-review`(csr-* · ssr-* · full): Playwright/chrome-devtools 스크린샷 →
+manifest 가 직접 설치하는 1종 — `ui-visual-review`(csr-* · ssr-nextjs · full): Playwright/chrome-devtools 스크린샷 →
 baseline diff → 리뷰 게이트. ECC 에서 발췌해 트랙별로 깔던 스킬 7종(python-patterns · python-testing · e2e-testing ·
 nextjs-turbopack · market-research · investor-materials · investor-outreach)은 ADR-093(#492)에서 독립 제공을 종료했다 —
 모델이 이미 아는 범용 지식이거나 검증 방식을 미리 고정했다. 옛 설치본에는 `update` 화면이 은퇴를 안내한다(`RETIRED_SKILL_IDS`).

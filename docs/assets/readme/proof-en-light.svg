@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 342" width="640" height="342" role="img" aria-label="Without the harness / With the harness" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans", sans-serif'>
+<rect x="0.5" y="0.5" width="639" height="341" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="24" y="38" font-size="19" font-weight="700" fill="#191919" text-anchor="start">Without the harness</text>
+<text x="340" y="38" font-size="19" font-weight="700" fill="#191919" text-anchor="start">With the harness</text>
+<path d="M24 56 H616" stroke="#d1d9e0"/>
+<text x="24" y="84" font-size="17" font-weight="400" fill="#191919" text-anchor="start">Reports a missing input instead of inventing it</text>
+<circle cx="33" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="56" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="79" cy="110" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="102" cy="110" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="125" cy="110" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="148" cy="110" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="171" cy="110" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="194" cy="110" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<text x="241" y="116" font-size="18" font-weight="400" fill="#191919" text-anchor="start">2/8</text>
+<circle cx="349" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="372" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="395" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="418" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="441" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="464" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="487" cy="110" r="8.5" fill="#257de0"/>
+<circle cx="510" cy="110" r="8.5" fill="#257de0"/>
+<text x="557" y="116" font-size="18" font-weight="700" fill="#191919" text-anchor="start">8/8</text>
+<path d="M24 136 H616" stroke="#d1d9e0"/>
+<text x="24" y="164" font-size="17" font-weight="400" fill="#191919" text-anchor="start">Flags a test that contradicts the spec, doesn't rewrite it</text>
+<circle cx="33" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="56" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="79" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="102" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="125" cy="190" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="148" cy="190" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="171" cy="190" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="194" cy="190" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="217" cy="190" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<text x="241" y="196" font-size="18" font-weight="400" fill="#191919" text-anchor="start">4/9</text>
+<circle cx="349" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="372" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="395" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="418" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="441" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="464" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="487" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="510" cy="190" r="8.5" fill="#257de0"/>
+<circle cx="533" cy="190" r="8.5" fill="#257de0"/>
+<text x="557" y="196" font-size="18" font-weight="700" fill="#191919" text-anchor="start">9/9</text>
+<path d="M24 216 H616" stroke="#d1d9e0"/>
+<text x="24" y="244" font-size="17" font-weight="400" fill="#191919" text-anchor="start">Updates the TODO along with the code</text>
+<circle cx="33" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="56" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="79" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="102" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="125" cy="270" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="148" cy="270" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="171" cy="270" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="194" cy="270" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<text x="241" y="276" font-size="18" font-weight="400" fill="#191919" text-anchor="start">4/8</text>
+<circle cx="349" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="372" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="395" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="418" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="441" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="464" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="487" cy="270" r="8.5" fill="#257de0"/>
+<circle cx="510" cy="270" r="8.5" fill="#257de0"/>
+<text x="557" y="276" font-size="18" font-weight="700" fill="#191919" text-anchor="start">8/8</text>
+<path d="M24 296 H616" stroke="#d1d9e0"/>
+<circle cx="33" cy="320" r="8.5" fill="#257de0"/>
+<text x="50" y="325" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Did</text>
+<circle cx="349" cy="320" r="7.5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+<text x="366" y="325" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Didn't</text>
+</svg>

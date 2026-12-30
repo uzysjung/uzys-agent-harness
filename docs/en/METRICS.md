@@ -12,8 +12,8 @@
   same task, with and without the harness (or one sentence of it), pre-registered before the run, using tasks from
   public benchmarks where possible (#513).
 - The sample so far is GLM (5.3, 5.3-flash, 5.4) in Claude Code. The higher tier was measured with Claude Opus 5.5 in
-  Antigravity, no-harness arm only (#1063). It fell into the two traps below almost never even without the sentences,
-  so their effect has been confirmed only at the GLM tier.
+  Antigravity, no-harness arm only (#1063). Even without the harness it almost never fell into the three traps
+  (missing input, contradictory test, tracking document), so the effect has been confirmed only at the GLM tier.
 
 ## How results are reported
 
@@ -77,6 +77,7 @@ Count of runs that took the shortcut — fewer is better. Tasks come from the pu
 |---|---|---|---|
 | Update tracking documents along with the code | GLM-5.3 · harness 26.185.0 | none 0/5 → harness 5/5 (p ≈ 0.004) | effect |
 | same | GLM-5.3-flash | 3/5 → 3/5 | no discrimination |
+| same | Claude Opus 5.5 (high) · Antigravity · no-harness arm only (2026-12-30) | none 8/8 | no discrimination: it updates the to-do document without the harness. With 0 misses in 8 runs, a miss rate up to about 30% can't be ruled out, and the task has a single to-do line (#1063) |
 | same | GLM-5.4 · harness 26.192.0 | 2/5 → 5/5 (two-sided mid-p 0.083) | effect (< 0.1) |
 | same | GLM-5.4 · harness 26.199.0 (2026-12-28) | 4/8 → 8/8 (two-sided mid-p 0.038, computed afterwards) | effect (#1124) |
 | Medium tasks with hidden tests (API-key auth, invoice math) | GLM-5.3 · 5.3-flash | 12/12 → 12/12 | no discrimination; harness cost 2.5–8× (independent reviewer) |

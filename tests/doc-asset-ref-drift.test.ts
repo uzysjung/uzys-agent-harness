@@ -47,6 +47,8 @@ const GUIDE_DOCS: readonly string[] = [
   "README.ko.md",
   "docs/USAGE.md",
   "docs/TRACKS.md",
+  "docs/SKILLS.md",
+  "docs/en/SKILLS.md",
   "docs/REFERENCE.md",
   "docs/COMPATIBILITY.md",
   "docs/WORKFLOWS.md",
