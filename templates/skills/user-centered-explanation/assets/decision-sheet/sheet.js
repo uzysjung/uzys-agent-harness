@@ -1,5 +1,5 @@
 // 결정 한 장의 내용. 틀(index.html)은 그대로 두고 이 파일만 바꾼다. 아래는 예시다.
-// 올린 뒤 내용을 고치면 고르던 답은 비워지고, 전에 적은 답은 페이지에 글로 보인다
+// 올린 뒤 내용을 고치면 고르던 답은 비워지고, 아직 보내지 않은 답은 페이지에 글로 보인다
 // lang  화면의 언어. "ko" · "en" 은 단추 글까지 들어 있다. 다른 언어면 ui 에 단추 글을 옮겨 적는다(이름은 index.html 의 EN)
 // sections[].blocks[].type — 결정에 필요한 배경. 없으면 sections:[] 로 둔다
 //   compare  before / after 에 title · text · items · img(+alt) · quote · cmds. labels:["지금","바꾸면"] 로 이름을, eq:true 로 두 쪽을 같은 무게로
