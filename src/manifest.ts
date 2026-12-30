@@ -167,8 +167,8 @@ export function resolveRules(spec: AssetSpec): string[] {
  */
 export const ALL_RULES: ReadonlyArray<string> = resolveRules({ tracks: [...TRACKS] });
 
-// 전 트랙 에이전트. ADR-090 (#452) — `data-analyst`·`strategist` 가 여기서 빠져 트랙 조건부로
-//   내려갔다(`TRACK_AGENTS`): 도메인 관례를 싣는 descriptor 인데 tooling 설치자에게는 열릴 일이
+// 전 트랙 에이전트. ADR-090 (#452) — `data-analyst` 가 여기서 빠져 트랙 조건부로
+//   내려갔다(`TRACK_AGENTS`. 함께 내려간 `strategist` 는 ADR-129 에서 은퇴했다): 도메인 관례를 싣는 descriptor 인데 tooling 설치자에게는 열릴 일이
 //   없어 상주만 했다. ADR-089 (#445) 이후 ECC 폴백 에이전트 축은 비어 있고, ADR-090 에서
 //   dev 축 폴백 두 종(`silent-failure-hunter`·`build-error-resolver`)도 은퇴해 그 축 자체가
 //   없어졌다 — #492 에서 ECC 축(과 그 게이트)이 통째로 빠지면서 `superseded` 판정도 함께
@@ -185,8 +185,8 @@ const DEV_AGENTS = ["implementer"];
 /**
  * 트랙 조건부 에이전트 — 그 도메인을 고른 설치자에게만 간다. ADR-090 (#452).
  *
- * 전 트랙이던 두 종을 여기로 내린 이유: descriptor 는 트랙과 무관하게 매 세션 상주하는데,
- * tooling·ssr-nextjs 만 고른 설치자에게 "데이터 분석 관례"·"사업 전략" 레인은 열릴 일이 없다.
+ * 전 트랙이던 것을 여기로 내린 이유: descriptor 는 트랙과 무관하게 매 세션 상주하는데,
+ * tooling·ssr-nextjs 만 고른 설치자에게 "데이터 분석 관례" 레인은 열릴 일이 없다.
  * 트랙 패턴은 각 에이전트의 도메인과 1:1 이다.
  *
  * **export 인 이유** (#458): 강등 **전에** 깔린 설치본에는 이 파일들이 디스크에 남는다
@@ -197,7 +197,6 @@ const DEV_AGENTS = ["implementer"];
  */
 export const TRACK_AGENTS: ReadonlyArray<readonly [string, string]> = [
   ["data-analyst", "data|full"],
-  ["strategist", "executive|full"],
 ];
 
 /**
@@ -222,6 +221,11 @@ export const RETIRED_AGENTS: ReadonlyArray<{ id: string; instead: string }> = [
   { id: "plan-checker", instead: "`reviewer` 가 계획 문서도 같은 계약으로 검토한다" },
   { id: "silent-failure-hunter", instead: "Claude Code 의 `/code-review` 가 같은 일을 한다" },
   { id: "build-error-resolver", instead: "모델이 기본으로 하는 일이라 대체 자산이 없다" },
+  // ADR-129 (#1128) — 제안서 10회 동안 한 번도 불리지 않았고, 문서 스킬은 매번 세션이 직접 불렀다.
+  {
+    id: "strategist",
+    instead: "제안서 · 발표 자료 · 표는 문서 스킬이 맡는다(`--with anthropic-document-skills`)",
+  },
 ];
 
 /**
@@ -234,7 +238,8 @@ export const RETIRED_AGENTS: ReadonlyArray<{ id: string; instead: string }> = [
  * 하네스 내용의 증거가 아니므로 설치자가 같은 이름으로 쓴 파일이어도 바이트는 백업에 남는다).
  *
  * **닫힌 목록이다.** 옛 판(디스크 스캔 로그) 전용이다. 새 판이 로그를 쓰기 시작한 뒤(`records: "writer"`)의 은퇴는
- * writer 가 쓴 기록이 치우므로 여기에 더하지 않는다 — 앞으로 늘지 않는다.
+ * 여기에 더하지 않는다 — 이 목록은 트랙을 보지 않아서, 하네스가 깐 적 없는 설치자의 같은 이름 파일까지 치운다. 그 뒤의 은퇴는
+ * 깔던 트랙과 함께 `RETIRED_TRACK_AGENTS` 에 적는다(ADR-129).
  *
  * 범위 = `pruneOrphans` 가 회수하던 `.claude/{rules,agents,commands/uzys,hooks}`(확장자는 `POLICY_DIRS` 그대로).
  * 출처 = `git log --diff-filter=DR --name-status -- templates/rules templates/agents templates/hooks templates/commands`
@@ -316,12 +321,41 @@ export const RETIRED_HOOK_WIRING_REFS: ReadonlyArray<string> = [
 ];
 
 /**
- * 은퇴 판정용 에이전트 id — `RETIRED_PATHS` 에서 derive 한다(은퇴 목록이 둘로 갈라지지 않게). 대안 문구는
- * `RETIRED_AGENTS` 가 갖고, 두 목록의 id 가 같은지는 `tests/recorded.test.ts` 가 문다.
+ * 은퇴한 트랙 에이전트 (ADR-129) — 이름만 남기지 않고 둘을 함께 적는다.
+ *
+ * - `tracks`: 깔던 트랙. 그 트랙이 기록된 설치본의 이 자리만 하네스 것이다. 그 밖의 설치본에 있는 같은 이름의 파일은 설치자 것이다.
+ * - `laterBytes`: 옛 판 지문(`legacy-fingerprints.ts`, ~v26.169.0) 뒤에 배포한 판의 sha256. 둘을 합치면 배포한 판 전부다 — 은퇴했으니 더
+ *   늘지 않는다. 기록의 체크섬이 여기에 없으면 옛 스캔이 적은 설치자의 바이트라, 백업하고 치운다.
  */
-export const RETIRED_AGENT_IDS: ReadonlyArray<string> = RETIRED_PATHS.filter((p) =>
-  p.startsWith("agents/"),
-).map((p) => p.slice("agents/".length).replace(/\.md$/, ""));
+export const RETIRED_TRACK_AGENTS: ReadonlyArray<{
+  id: string;
+  tracks: string;
+  laterBytes: ReadonlyArray<string>;
+}> = [
+  {
+    id: "strategist",
+    tracks: "executive|full",
+    laterBytes: ["84ca97c3a7112dca91707504e6fe2f489c793a8667a4c0ff5940c83d1859988a"], // v26.200.0
+  },
+];
+
+/** 이 트랙들이 예전에 깔던 은퇴한 자리(프로젝트 상대). "지금 까는 자리" 가 아니다 — 그것은 manifest 가 말한다. */
+export function retiredTrackTargets(tracks: ReadonlyArray<Track>): string[] {
+  return RETIRED_TRACK_AGENTS.filter((a) => anyTrack(tracks, a.tracks)).map(
+    (a) => `.claude/agents/${a.id}.md`,
+  );
+}
+
+/**
+ * 은퇴 판정용 에이전트 id — 은퇴 목록 둘(`RETIRED_PATHS` · `RETIRED_TRACK_AGENTS`)에서 derive 한다. 대안 문구는
+ * `RETIRED_AGENTS` 가 갖고, 두 쪽의 id 가 같은지는 `tests/recorded.test.ts` 가 문다.
+ */
+export const RETIRED_AGENT_IDS: ReadonlyArray<string> = [
+  ...RETIRED_PATHS.filter((p) => p.startsWith("agents/")).map((p) =>
+    p.slice("agents/".length).replace(/\.md$/, ""),
+  ),
+  ...RETIRED_TRACK_AGENTS.map((a) => a.id),
+];
 
 /**
  * Hooks installed for every project (parity with setup-harness.sh L815-826).

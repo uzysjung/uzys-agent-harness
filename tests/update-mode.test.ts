@@ -40,6 +40,9 @@ import {
  * 대상 projectDir 에 외부 CLI 산출물이 없으므로 refresh 모드는 아무것도 쓰지 않는다.
  */
 const HARNESS_ROOT = join(__dirname, "..");
+/** 옛 판이 실제로 배포한 바이트(태그 v26.125.0) — "지워도 된다" 안내는 이 바이트에만 나간다. */
+const oldAgent = (id: string): string =>
+  readFileSync(join(__dirname, "fixtures/legacy-26.125/agents", `${id}.md`), "utf8");
 
 // 은퇴 회수(`pruneOrphans`)의 판정 단언은 `runUpdateMode` 경로로 `tests/policy-file-ownership.test.ts` 가 갖는다(#796 PR-B).
 
@@ -906,7 +909,7 @@ describe("신규 자산 설치 (#283)", () => {
     writeFileSync(join(templatesDir, "rules/git-policy.md"), "git v2\n");
     writeFileSync(join(templatesDir, "rules/cli-development.md"), "cli v1\n");
     writeFileSync(join(templatesDir, "agents/reviewer.md"), "core agent\n");
-    writeFileSync(join(templatesDir, "agents/strategist.md"), "track-gated agent\n");
+    writeFileSync(join(templatesDir, "agents/data-analyst.md"), "track-gated agent\n");
     writeFileSync(join(projectDir, ".claude/rules/git-policy.md"), "git v1\n");
     writeInstallLog(projectDir, {
       schemaVersion: 1,
@@ -983,8 +986,8 @@ describe("신규 자산 설치 (#283)", () => {
       templates: { claudeDir: ".claude" },
       assets: [],
     });
-    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), "# my own reviewer\n");
-    writeFileSync(join(projectDir, ".claude/agents/strategist.md"), "# my own strategist\n");
+    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), oldAgent("code-reviewer"));
+    writeFileSync(join(projectDir, ".claude/agents/data-analyst.md"), oldAgent("data-analyst"));
 
     const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
 
@@ -992,7 +995,7 @@ describe("신규 자산 설치 (#283)", () => {
     expect(report.retiredAgents).toEqual([]);
     expect(report.demotedAgents).toEqual([]);
     expect(readFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), "utf8")).toBe(
-      "# my own reviewer\n",
+      oldAgent("code-reviewer"),
     );
   });
 
@@ -1008,13 +1011,13 @@ describe("신규 자산 설치 (#283)", () => {
       assets: [],
       policyFiles: [{ path: "rules/git-policy.md", sha256: hashContent("git v1\n") }],
     });
-    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), "옛 릴리즈가 깐 것\n");
-    writeFileSync(join(projectDir, ".claude/agents/strategist.md"), "옛 릴리즈가 깐 것\n");
+    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), oldAgent("code-reviewer"));
+    writeFileSync(join(projectDir, ".claude/agents/data-analyst.md"), oldAgent("data-analyst"));
 
     const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
 
     expect(report.retiredAgents).toContain("code-reviewer");
-    expect(report.demotedAgents).toContain("strategist");
+    expect(report.demotedAgents).toContain("data-analyst");
   });
 
   it("#528 옛 로그가 `spec.cli: [opencode]` 여도 앵커 기록이 있으면 새 Claude 자산을 깐다", () => {
@@ -1071,13 +1074,13 @@ describe("신규 자산 설치 (#283)", () => {
   });
 
   it("이 설치의 조건에 안 맞는 자산은 들이지 않는다 — update 는 그 선택을 되묻지 않는다", () => {
-    // 표본은 `strategist`(executive|full 트랙 조건부, ADR-090 강등). tooling 설치자에게 이걸
+    // 표본은 `data-analyst`(data|full 트랙 조건부, ADR-090 강등). tooling 설치자에게 이걸
     // 깔면 그가 고른 적 없는 자산을 update 가 들이는 셈이 된다. ADR-090 이전 표본은
     // `!withEcc` 폴백 에이전트였는데 그 축에 파일 자산이 더는 없다 — 술어는 같은 `applies()` 다.
     const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
 
-    expect(existsSync(join(projectDir, ".claude/agents/strategist.md"))).toBe(false);
-    expect(report.installedNew).not.toContain(".claude/agents/strategist.md");
+    expect(existsSync(join(projectDir, ".claude/agents/data-analyst.md"))).toBe(false);
+    expect(report.installedNew).not.toContain(".claude/agents/data-analyst.md");
     // 0건 함정 방지 — 기능 자체가 꺼지면 위 두 단언은 공허하게 통과한다. 같은 실행에서
     // **걸러지지 않아야 할 것**이 실제로 깔렸는지 함께 본다.
     expect(report.installedNew).toContain(".claude/agents/reviewer.md");
@@ -1172,7 +1175,7 @@ describe("신규 자산 설치 (#283)", () => {
       records: "writer",
       policyFiles: [{ path: "rules/git-policy.md", sha256: hashContent("git v1\n") }],
     });
-    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), "옛 릴리즈가 깐 것\n");
+    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), oldAgent("code-reviewer"));
     writeFileSync(join(projectDir, ".claude/agents/reviewer.md"), "core agent\n");
 
     const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
@@ -1184,10 +1187,32 @@ describe("신규 자산 설치 (#283)", () => {
     expect(report.retiredAgents).not.toContain("reviewer");
   });
 
+  it("설치자가 같은 이름으로 쓴 자기 에이전트에는 '지워도 된다' 를 말하지 않는다 (#1128)", () => {
+    // 하네스 판을 치우고 설치자 원본을 제자리로 되돌린 바로 그 화면이 "지워도 된다" 고 하면, 따라 한 설치자는 자기 파일을 잃는다
+    const start = readInstallLog(projectDir);
+    if (start === null) throw new Error("설치 기록이 없다");
+    writeInstallLog(projectDir, {
+      ...start,
+      records: "writer",
+      policyFiles: [{ path: "rules/git-policy.md", sha256: hashContent("git v1\n") }],
+    });
+    for (const id of ["strategist", "data-analyst"])
+      writeFileSync(join(projectDir, `.claude/agents/${id}.md`), `# my own ${id}\n`);
+    writeFileSync(join(projectDir, ".claude/agents/code-reviewer.md"), oldAgent("code-reviewer"));
+
+    const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
+
+    expect(report.retiredAgents).toEqual(["code-reviewer"]); // 하네스가 깐 것만(스캔이 도는 대조군)
+    expect(report.demotedAgents).toEqual([]);
+    expect(readFileSync(join(projectDir, ".claude/agents/strategist.md"), "utf8")).toBe(
+      "# my own strategist\n",
+    );
+  });
+
   /**
    * ADR-090 (#458) — **트랙에서 강등된** 에이전트가 디스크에 남아 있으면 이름을 낸다.
    *
-   * 은퇴 행(위)이 못 덮는 구간이다: `data-analyst`·`strategist` 는 은퇴한 것이 아니라 트랙
+   * 은퇴 행(위)이 못 덮는 구간이다: `data-analyst` 는 은퇴한 것이 아니라 트랙
    * 조건부로 내려갔을 뿐이라 템플릿에 원본이 그대로 있고, 그래서 `pruneOrphans` 도 못 지운다
    * (orphan 이 아니다). v26.151.0 이하를 tooling 으로 깐 설치본에서 실제로 남은 파일이고,
    * 침묵하면 그 설치자는 안 쓰는 descriptor 를 매 세션 상주시키면서 그 사실을 영영 모른다.
@@ -1197,43 +1222,45 @@ describe("신규 자산 설치 (#283)", () => {
    */
   const writeAgents = (...ids: string[]): void => {
     for (const id of ids) {
-      writeFileSync(join(projectDir, `.claude/agents/${id}.md`), `옛 릴리즈가 깐 ${id}\n`);
+      writeFileSync(join(projectDir, `.claude/agents/${id}.md`), oldAgent(id));
     }
   };
 
   it("tooling 설치본에 남은 트랙 전용 에이전트는 이름을 낸다 (ADR-090 · #458)", () => {
-    writeAgents("data-analyst", "strategist", "implementer");
+    writeAgents("data-analyst");
+    writeFileSync(join(projectDir, ".claude/agents/implementer.md"), "implementer\n");
 
     const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
 
     expect(report.demotedAgents).toContain("data-analyst");
-    expect(report.demotedAgents).toContain("strategist");
     // 지우지 않는다 (ADR-046 · 사용자 결정 2026-09-14). 말하고 손은 사용자가.
     expect(existsSync(join(projectDir, ".claude/agents/data-analyst.md"))).toBe(true);
-    expect(existsSync(join(projectDir, ".claude/agents/strategist.md"))).toBe(true);
     // 전 트랙 자산까지 쓸어담는 스캔이면 이 단언이 빨개진다 — `implementer` 는 dev 축이라
     // tooling 설치본이 지금도 받는 자산이다.
     expect(report.demotedAgents).not.toContain("implementer");
   });
 
   it("그 트랙을 고른 설치본에는 아무 말도 하지 않는다 — 같은 파일이 트랙에 따라 갈린다", () => {
-    writeInstallLog(projectDir, {
-      schemaVersion: 1,
-      installedAt: new Date(0).toISOString(),
-      scope: "project",
-      spec: { tracks: ["data"], cli: ["claude"] },
-      templates: { claudeDir: ".claude" },
-      assets: [],
-    });
-    writeAgents("data-analyst", "strategist");
-
-    const report = runUpdateMode(projectDir, templatesDir, HARNESS_ROOT);
+    // update 가 새로 쓴 뒤에도 하네스 바이트로 남아야 "안내하지 않는다" 가 트랙 판정의 결과가 된다
+    writeFileSync(join(templatesDir, "agents/data-analyst.md"), oldAgent("data-analyst"));
+    const demotedOn = (track: string): string[] => {
+      writeInstallLog(projectDir, {
+        schemaVersion: 1,
+        installedAt: new Date(0).toISOString(),
+        scope: "project",
+        spec: { tracks: [track], cli: ["claude"] },
+        templates: { claudeDir: ".claude" },
+        assets: [],
+      });
+      writeAgents("data-analyst");
+      return runUpdateMode(projectDir, templatesDir, HARNESS_ROOT).demotedAgents;
+    };
 
     // `data` 트랙이 고른 자산이다. 여기서 "지워도 된다"고 말하면 쓰는 파일을 지우게 만든다.
-    expect(report.demotedAgents).not.toContain("data-analyst");
-    // 0건 함정 방지 — 스캔이 통째로 꺼져도 위 단언은 통과한다. 같은 실행에서 **갈려야 할
-    // 쪽**(executive|full 전용)이 실제로 잡히는지 함께 본다.
-    expect(report.demotedAgents).toContain("strategist");
+    expect(demotedOn("data")).not.toContain("data-analyst");
+    // 0건 함정 방지 — 스캔이 통째로 꺼져도 위 단언은 통과한다. 같은 파일이 안 고른 트랙에서는
+    // 실제로 잡히는지 함께 본다.
+    expect(demotedOn("base")).toContain("data-analyst");
   });
 
   it("설치 기록이 없으면 강등 판정을 하지 않는다 — 트랙을 모르는 채로 지우라고 말할 수 없다", () => {

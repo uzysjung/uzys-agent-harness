@@ -4,6 +4,7 @@
 import { trackDefaultMcpAssetIds } from "./cli-transforms.js";
 import { EXTERNAL_ASSETS, type ExternalAsset, shouldInstallAsset } from "./external-assets.js";
 import { type InstallLog, installedClis } from "./install-log.js";
+import { retiredTrackTargets } from "./manifest.js";
 import { bundlePath } from "./recorded.js";
 import { claudeTargets } from "./track-heal.js";
 import { DEFAULT_OPTIONS, isTrack, type Track } from "./types.js";
@@ -21,7 +22,11 @@ export function trackRemoval(log: InstallLog, target: Track): TrackRemoval {
   const known = log.spec.tracks.filter(isTrack);
   const remaining = known.filter((t) => t !== target);
   const stays = claudeTargets(remaining);
-  const only = [...claudeTargets(known)].filter((p) => !stays.has(p));
+  const retiredStays = retiredTrackTargets(remaining); // 은퇴했어도 그 트랙이 깔던 자리는 그 트랙과 함께 간다(ADR-129)
+  const only = [
+    ...[...claudeTargets(known)].filter((p) => !stays.has(p)),
+    ...retiredTrackTargets(known).filter((p) => !retiredStays.includes(p)),
+  ];
   const has = (path: string): boolean =>
     only.some((t) => claudeSpot(path) === t || claudeSpot(path).startsWith(`${t}/`));
   return { target, known, remaining, has };

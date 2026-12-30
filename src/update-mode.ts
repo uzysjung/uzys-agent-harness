@@ -122,7 +122,14 @@ import {
   type OutsideLink,
 } from "./outside-project.js";
 import { HARNESS_ANCHOR_FILE, upsertHarnessImport } from "./project-claude-merge.js";
-import { excludedIds, recorded, recordedOwner, recordedTrackTargets } from "./recorded.js";
+import {
+  excludedIds,
+  isShippedBytes,
+  mayRetire,
+  recorded,
+  recordedOwner,
+  recordedTrackTargets,
+} from "./recorded.js";
 import { claudeRecorded, claudeTargets, memoTargets } from "./track-heal.js";
 import { anyTrack } from "./track-match.js";
 import {
@@ -726,11 +733,11 @@ export function runUpdateMode(
   //      만든 자동 생성물이라 회수했지만, 에이전트 파일은 사용자가 고쳤을 수 있고 update 시점에
   //      그것을 판정할 기준선이 없다. 그래서 말만 한다.
   // #884 — 두 판정 모두 claude 가 깔린 집합에서만 — 아니면 그 `.claude/agents/` 는 통째로 설치자 것이다(위 앵커 · 훅 판정과 같은 게이트)
-  report.retiredAgents = claudeManaged ? staleAgentFiles(claudeDir) : [];
+  report.retiredAgents = claudeManaged ? staleAgentFiles(projectDir) : [];
   // 3.7) 트랙에서 **강등된** 에이전트 (ADR-090 · #458). 같은 자리에 두는 이유는 사용자가 할 일이
   //      같아서다(지워도 된다). 판정 근거만 다르다 — 은퇴는 목록, 강등은 **이 설치본의 트랙**이다.
   report.demotedAgents = claudeManaged
-    ? demotedAgentFiles(claudeDir, installedTracks(projectDir))
+    ? demotedAgentFiles(projectDir, installedTracks(projectDir))
     : [];
 
   // 4) 외부 CLI 산출물 — v26.134.0 (R-3j-A · ADR-049).
@@ -1262,13 +1269,21 @@ function staleSkillDirs(
  * 카탈로그를 훑어서는 안 보인다. 열거하지 않는 것도 같다: 배선 SSOT 의 `RETIRED_AGENT_IDS` 를
  * 읽으므로 다음 은퇴에서 이 함수가 뒤처지지 않는다.
  */
-function staleAgentFiles(claudeDir: string): string[] {
-  const dir = join(claudeDir, "agents");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith(".md"))
-    .map((e) => basename(e.name, ".md"))
-    .filter((id) => RETIRED_AGENT_IDS.includes(id));
+function staleAgentFiles(projectDir: string): string[] {
+  return harnessAgentsOnDisk(projectDir, RETIRED_AGENT_IDS);
+}
+
+/**
+ * `ids` 중 디스크에 **하네스가 배포한 바이트 그대로** 남아 있는 에이전트. 이름만 보면 설치자가 같은 이름으로 쓴 자기 파일
+ * (방금 제자리로 되돌려 준 것 포함)에 "지워도 된다" 고 말하게 된다(#1128).
+ */
+function harnessAgentsOnDisk(projectDir: string, ids: ReadonlyArray<string>): string[] {
+  return ids.filter((id) => {
+    const path = `.claude/agents/${id}.md`;
+    const file = join(projectDir, path);
+    if (lstatSync(file, { throwIfNoEntry: false })?.isFile() !== true) return false;
+    return isShippedBytes(path, hashContent(readFileSync(file, "utf8")));
+  });
 }
 
 /**
@@ -1281,17 +1296,13 @@ function staleAgentFiles(claudeDir: string): string[] {
  * **트랙을 모르면 아무 말도 하지 않는다.** install log 가 없는 레거시 설치본이 그쪽이고, 거기서
  * 추측으로 "지워도 된다"고 말하면 실제로 그 트랙의 자산인 파일을 지우게 만든다.
  */
-function demotedAgentFiles(claudeDir: string, tracks: ReadonlyArray<Track>): string[] {
+function demotedAgentFiles(projectDir: string, tracks: ReadonlyArray<Track>): string[] {
   if (tracks.length === 0) return [];
-  const dir = join(claudeDir, "agents");
-  if (!existsSync(dir)) return [];
-  const demoted = TRACK_AGENTS.filter(([, pattern]) => !anyTrack(tracks, pattern)).map(
-    ([id]) => id,
+  const demoted = TRACK_AGENTS.filter(([, pattern]) => !anyTrack(tracks, pattern));
+  return harnessAgentsOnDisk(
+    projectDir,
+    demoted.map(([id]) => id),
   );
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith(".md"))
-    .map((e) => basename(e.name, ".md"))
-    .filter((id) => demoted.includes(id));
 }
 
 /** update 가 이번에 쓸 하네스 파일 하나 — 판정은 writer(`judge`)가 한다. */
@@ -1437,7 +1448,14 @@ function updateHarnessFiles(args: {
     if (!claude || !wants(dir === "hooks" ? "hooks" : "rules")) continue;
     const label = `.claude/${dir}`;
     report.updated[label] = 0;
-    const ctx: PolicySyncCtx = { prefix: dir, outside, recordOf, projectDir, judged };
+    const ctx: PolicySyncCtx = {
+      prefix: dir,
+      outside,
+      recordOf,
+      mayRetire: (path) => mayRetire(log, path),
+      projectDir,
+      judged,
+    };
     report.pruned[label] = pruneOrphans(
       join(projectDir, label),
       join(templatesDir, dir),
@@ -2496,6 +2514,8 @@ interface PolicySyncCtx {
   outside: OutsideGuard;
   /** 경로(projectDir 상대) 하나의 기록 상태(`recorded()`) — 지울지·백업할지는 이것 하나로 정한다. */
   recordOf: (projectRel: string) => Recorded;
+  /** 은퇴한 트랙 에이전트의 자리면 이 설치본의 트랙이 깔던 것인가(ADR-129). */
+  mayRetire: (projectRel: string) => boolean;
   projectDir: string;
   /** #817 — 지운 파일마다 판정의 줄을 받는 곳. */
   judged: JudgedWrite[];
@@ -2536,6 +2556,7 @@ function pruneOrphans(
     if (!file.endsWith(ext) || existsSync(join(source, file))) continue;
     const targetFile = join(target, file);
     const path = `.claude/${ctx.prefix}/${file}`;
+    if (!ctx.mayRetire(path)) continue;
     const rec = ctx.recordOf(path);
     try {
       const disk = readFileSync(targetFile, "utf8");

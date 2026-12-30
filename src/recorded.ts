@@ -36,7 +36,13 @@ import { linksToProjectSharedSkill } from "./foreign-slot.js";
 import { listFilesRecursive } from "./fs-ops.js";
 import { type InstallLog, installedClis, POLICY_DIRS } from "./install-log.js";
 import type { FileKind, Recorded } from "./judge.js";
-import { buildManifest, RETIRED_PATHS } from "./manifest.js";
+import { isLegacyHarnessFile } from "./legacy-fingerprints.js";
+import {
+  buildManifest,
+  RETIRED_PATHS,
+  RETIRED_TRACK_AGENTS,
+  retiredTrackTargets,
+} from "./manifest.js";
 import { CLI_BASES, type CliBase, isTrack } from "./types.js";
 
 export type { Recorded } from "./judge.js";
@@ -141,7 +147,34 @@ export function recordedTrackSpots(log: InstallLog): string[] {
         out.push(`${e.target}/${rel}`);
   }
   for (const p of RETIRED_PATHS) out.push(`${CLAUDE_DIR}${p}`);
-  return out;
+  return [...out, ...recordedRetiredSpots(log)];
+}
+
+/** 기록 트랙이 예전에 깔던 은퇴한 자리(ADR-129) — "지금 까는 자리"(`recordedTrackTargets`)와 섞지 않는다. */
+export function recordedRetiredSpots(log: InstallLog): string[] {
+  return retiredTrackTargets(log.spec.tracks.filter(isTrack));
+}
+
+/** 은퇴한 트랙 에이전트의 자리면 그 항목 — 이 설치본의 트랙이 깔았는지는 묻지 않는다(그것은 `recordedRetiredSpots`). */
+const retiredTrackAgent = (path: string) =>
+  RETIRED_TRACK_AGENTS.find((a) => path === `.claude/agents/${a.id}.md`);
+
+/**
+ * `update` 가 이 자리를 은퇴로 회수해도 되는가 — 은퇴한 트랙 에이전트는 깔던 트랙이 기록돼 있고 설치자가 빼지 않은(`--without`)
+ * 설치본에서만(ADR-129). 그 밖의 설치본에서는 은퇴 전의 `update` 도 이 자리를 건드리지 않았고, 새 형식 기록에 이어받은 항목이 있어도
+ * 디스크의 것은 설치자가 새로 쓴 파일일 수 있다. `uninstall` 은 묻지 않는다 — 기록대로 치우고 비켜 둔 원본을 되돌린다.
+ */
+export function mayRetire(log: InstallLog, path: string): boolean {
+  if (retiredTrackAgent(path) === undefined) return true;
+  return recordedRetiredSpots(log).includes(path) && !isExcludedPath(path, excludedIds(log));
+}
+
+/** 하네스가 그 자리에 배포한 적 있는 바이트인가 — 옛 판 지문 + 은퇴한 에이전트의 그 뒤 판. */
+export function isShippedBytes(path: string, sha256: string): boolean {
+  return (
+    isLegacyHarnessFile(path, sha256) ||
+    retiredTrackAgent(path)?.laterBytes.includes(sha256) === true
+  );
 }
 
 /** 하네스가 배포했다가 은퇴시킨 `.claude/` 정책 파일인가(`RETIRED_PATHS` 는 `.claude/` 상대). */
@@ -184,7 +217,9 @@ export function recorded(
   // 같은 이름이 다시 배포되면(대상이면) 은퇴가 아니다 — 그때는 보통 대상으로 읽는다
   const retired = () => isRetiredPath(path) && !isTarget(path);
   const legacyOwned = () =>
-    clis.includes("claude") && (isTarget(path) || retired()) && !isExcludedPath(path, excluded);
+    clis.includes("claude") &&
+    (isTarget(path) || retired() || recordedRetiredSpots(log).includes(path)) &&
+    !isExcludedPath(path, excluded);
 
   const external = log.externalFiles?.find((f) => f.path === path);
   if (external) return { state: "sha", sha256: external.sha256 };
@@ -200,8 +235,12 @@ export function recorded(
   if (scanned) {
     // 은퇴 경로 — 옛 스캔 sha 는 하네스 내용의 증거가 아니다(설치자 동명 파일일 수 있다). 치우되 백업을 남긴다
     if (retired()) return legacyOwned() ? { state: "no-sha" } : { state: "none" };
-    if (writer || legacyOwned()) return { state: "sha", sha256: scanned.sha256 };
-    return { state: "none" }; // 필터에 걸린 옛 항목 — 기록 없음(지우지 않는 쪽)
+    if (!writer && !legacyOwned()) return { state: "none" }; // 필터에 걸린 옛 항목 — 기록 없음(지우지 않는 쪽)
+    // ADR-129 — v26.132~161 은 설치 뒤 디스크를 다시 훑어 설치자가 고친 바이트의 sha 를 적기도 했고, 새 형식 기록도 그 항목을 이어받는다.
+    // 은퇴한 에이전트는 배포한 바이트를 다 안다 — 그 바이트가 아닌 sha 는 하네스 내용의 증거가 아니다
+    if (retiredTrackAgent(path) && !isShippedBytes(path, scanned.sha256))
+      return { state: "no-sha" };
+    return { state: "sha", sha256: scanned.sha256 };
   }
 
   const root = log.rootFiles?.find((f) => f.path === path && f.change !== "displaced");
@@ -252,7 +291,10 @@ function scanFieldOf(log: InstallLog, path: string): "present" | "absent" | "out
   if (policy === undefined) return "outside";
   return present(
     (log.policyFiles ?? []).some(
-      (f) => f.path.startsWith(`${policy.dir}/`) && !RETIRED_PATHS.includes(f.path),
+      (f) =>
+        f.path.startsWith(`${policy.dir}/`) &&
+        !RETIRED_PATHS.includes(f.path) &&
+        !retiredTrackAgent(`${CLAUDE_DIR}${f.path}`),
     ),
   );
 }

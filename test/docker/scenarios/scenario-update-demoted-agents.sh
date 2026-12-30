@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# ADR-090 (#458) — scenario-update-demoted-agents: 트랙에서 강등된 에이전트가 update 화면에 보이는가.
+# ADR-090 (#458) · ADR-129 (#1128) — scenario-update-demoted-agents: 트랙에서 강등된 에이전트는 update 화면에 보이고,
+# 은퇴한 에이전트도 지워도 된다고 말하는가.
 #
 # 왜 별도 시나리오인가: 유닛은 `demotedAgentFiles` 의 판정과 렌더 문구를 각각 본다. 그런데
 # 사용자가 만나는 것은 **옛 릴리즈로 깐 프로젝트를 이 빌드로 update 한 결과**다 — 그 상태는
@@ -10,7 +11,8 @@
 # 검증:
 #   ① 전제 — 26.151.0 tooling 설치본에 `data-analyst.md`·`strategist.md` 가 실재한다
 #      (없으면 이 실행은 무효다. "안내가 없다"가 코드 탓인지 전제 탓인지 갈리지 않는다)
-#   ② 이 빌드로 update → 강등 안내 2행이 **각각 트랙명과 함께** 뜨고, 파일은 남고,
+#   ② 이 빌드로 update → 강등(`data-analyst`) 안내가 **트랙명과 함께** 뜨고 파일은 남는다. 은퇴(`strategist`)도
+#      안내만 뜬다. 그리고
 #      상주 계측의 `agents N` 이 디스크의 `.claude/agents/*.md` 수와 같다 (계측 줄은 정확히 1개)
 #   ③ 이 빌드로 새로 깐 tooling 프로젝트에는 그 안내가 없다 — 같은 grep 이 ② 출력에서는
 #      잡혀야 한다(탐지기 자기검증). 빈 결과는 그 자체로 부재의 증거가 아니다
@@ -85,7 +87,7 @@ fi
 failed=0
 
 ROWS="$(demote_rows "${UPD_LOG}")"
-for pair in "data-analyst:data · full" "strategist:executive · full"; do
+for pair in "data-analyst:data · full"; do
   id="${pair%%:*}"; tracks="${pair#*:}"
   if ! printf '%s\n' "${ROWS}" | grep -q "${id}"; then
     echo "  ✗ FAIL: ${id} 의 강등 안내가 화면에 없다 — 설치자는 죽은 descriptor 를 계속 상주시킨다"
@@ -106,7 +108,19 @@ for pair in "data-analyst:data · full" "strategist:executive · full"; do
     failed=1
   fi
 done
-[[ "${failed}" -eq 0 ]] && echo "✓ ② 강등 안내 2행(트랙명 포함) + 파일 잔존"
+[[ "${failed}" -eq 0 ]] && echo "✓ ② 강등 안내(트랙명 포함) + 파일 잔존"
+
+# --- ② 은퇴한 에이전트 (ADR-129) — tooling 은 지금 기준으로 그 에이전트를 까는 트랙이 아니라 기록이 하네스 것이라 말하지 않는다.
+#     지우지 않고, 배포한 바이트 그대로이므로 지워도 된다고 말한다 ---
+if [[ ! -f "${AGENTS}/strategist.md" ]]; then
+  echo "  ✗ FAIL: update 가 strategist.md 를 지웠다 — tooling 설치본에서는 안내만 한다"
+  failed=1
+elif ! grep -F "strategist" "${UPD_LOG}" | grep -qF ".claude/agents/strategist.md 를 지워도 된다"; then
+  echo "  ✗ FAIL: strategist 의 은퇴 안내가 화면에 없다 — 설치자는 죽은 descriptor 를 계속 상주시킨다"
+  failed=1
+else
+  echo "✓ ② 은퇴 안내(strategist) + 파일 잔존"
+fi
 
 # --- ② 계측이 디스크와 맞는가 ---
 COST_COUNT="$(grep -c "session-start context cost" "${UPD_LOG}")"

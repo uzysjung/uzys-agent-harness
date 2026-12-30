@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-14
 - PR: #457
+- Amended by: ADR-129 (`strategist` 는 트랙 조건부로 남기지 않고 은퇴시켰다)
 - Amends: ADR-088 (은퇴 목록이 늘어난다. 개명·은퇴를 화면이 갈라 말한다는 결정은 그대로다) ·
   ADR-089 (`RETIRED_AGENT_IDS` 가 대안 문구를 종마다 갖는 `RETIRED_AGENTS` 에서 derive 된다.
   "이미 깐 설치본을 우리가 지우지 않는다"는 결정은 그대로다) · ADR-019 (C2·C3 축의 대상이

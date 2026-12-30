@@ -160,6 +160,9 @@ describe("recorded — 기록 있음 · sha 없음(#557 · A8)", () => {
   it("BLOCKER-1 — 은퇴 경로 항목만 든 policyFiles 는 그 디렉터리의 기록이 아니다 — no-sha", () => {
     const claimOnly = log({ policyFiles: [{ path: "rules/nextjs.md", sha256: "x" }] });
     expect(recorded(claimOnly, GIT_POLICY)).toEqual({ state: "no-sha" });
+    // 은퇴한 트랙 에이전트(ADR-129)도 같다 — 이어 적은 하나가 그 폴더의 다른 에이전트를 설치자 것으로 뒤집지 않는다
+    const agentClaim = log({ policyFiles: [{ path: "agents/strategist.md", sha256: "x" }] });
+    expect(recorded(agentClaim, ".claude/agents/reviewer.md")).toEqual({ state: "no-sha" });
     // 대조군 — 같은 디렉터리의 은퇴 아닌 항목이 있으면 다 훑은 기록이다
     const scanned = log({
       policyFiles: [

@@ -566,16 +566,15 @@ describe("화면 — 외부 스킬은 외부 CLI 산출물과 다른 행이다",
     "plan-checker",
     "silent-failure-hunter",
     "build-error-resolver",
+    "strategist",
   ];
   /**
    * #458 — 같은 이유의 강등 판본. v26.151.0 을 **tooling 트랙으로** 깐 프로젝트의
-   * `.claude/agents/` 에 실제로 남아 있던 두 파일이다(리뷰어 컨테이너 실측, PR #457).
+   * `.claude/agents/` 에 실제로 남아 있던 두 파일(리뷰어 컨테이너 실측, PR #457) 중 지금도
+   * 다른 트랙에는 가는 것이다. 나머지 하나(`strategist`)는 ADR-129 에서 은퇴해 위 목록에 있다.
    * 위 목록과 같은 규율: `TRACK_AGENTS` 에서 한 줄을 빼면 여기가 빨간불을 낸다.
    */
-  const DEMOTED_AGENTS_FROM_V26_151_TOOLING_INSTALL: ReadonlyArray<string> = [
-    "data-analyst",
-    "strategist",
-  ];
+  const DEMOTED_AGENTS_FROM_V26_151_TOOLING_INSTALL: ReadonlyArray<string> = ["data-analyst"];
 
   it("v26.151.0 설치본의 은퇴 자산 전부가 이름과 함께 안내된다 (목록 derive 아님)", () => {
     const out = lines({

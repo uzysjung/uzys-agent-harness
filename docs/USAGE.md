@@ -138,7 +138,7 @@ The installed principles tell the agent to keep going through routine steps and 
 | Path | Purpose |
 |---|---|
 | `.claude/rules/*.md` | Rules: git policy, change management, doc governance on every track; test policy and ship checklist on dev tracks; CLI development on `tooling` and `full`. The same rules reach the other CLIs in their own locations |
-| `.claude/agents/*.md` | `reviewer` always; `implementer` on dev tracks; `data-analyst` on `data`/`full`; `strategist` on `executive`/`full` |
+| `.claude/agents/*.md` | `reviewer` always; `implementer` on dev tracks; `data-analyst` on `data`/`full` |
 | `.claude/hooks/*.sh` | Two hooks: `session-start.sh`, `protect-files.sh` — see [Hooks](#hooks) |
 | `.claude/skills/<id>/` | The harness's own skills plus the ones your track pre-checked — whole directories, `references/` included |
 | `.claude/settings.json` | Hook registration, plus a status line that runs the third-party [`@owloops/claude-powerline`](https://www.npmjs.com/package/@owloops/claude-powerline) through `npx`, pinned to a version we checked (a newer release reaches you through a harness release, not on its own). A status line you already have is kept. Merged in place — see *Files you already have* below |
@@ -340,7 +340,7 @@ Asset-by-asset detail per track is in [TRACKS.md](TRACKS.md). Only the surprises
 
 - **`vercel-cli`, `supabase-cli`, and `netlify-cli` are opt-in on every track (ADR-063 · ADR-102).** Each installs a CLI package as a `devDependency`, so add only the one your project deploys to (`--with vercel-cli`); your agent can also run them through `npx` without installing. `csr-supabase` still pre-checks the Supabase *skills*.
 - **`data`** pre-checks one data-specific asset, `anthropic-data-plugin`; the rest is the dev-track set (method skills; `frontend-design` is not pre-checked — `--with frontend-design` adds it).
-- **`executive`** pre-checks `anthropic-document-skills` and brings the `strategist` agent, which carries the evidence and consistency standards for research, decks, and models. Both install on Claude Code only. The document skills run Python 3, LibreOffice, and Poppler (docx also Pandoc), which you install yourself. `finance-skills` is opt-in on any track.
+- **`executive`** pre-checks `anthropic-document-skills`, which install on Claude Code only. They run Python 3, LibreOffice, and Poppler (docx also Pandoc), which you install yourself. `finance-skills` is opt-in on any track.
 - **`base`** and **`tooling`** carry no stack assets; the method skills work the same for a CLI tool or a Markdown project as for an app. `frontend-design` is not pre-checked on either — `--with frontend-design` adds it.
 - An asset you added with `--with` reaches a CLI you add later only if you pass `--with` again, or check it in the wizard.
 - `ssr-htmx` (FastAPI), `ssr-htmx-fastify` and `ssr-htmx-hono` stay server-side — no React assets. Their UI rule loads when the agent works on a template file (Jinja/HTML for FastAPI, server JSX `.tsx` for Fastify and Hono): Tailwind v4 + daisyUI, checked with ast-grep (FastAPI) or `@shadcn/lint` (Fastify, Hono). Each also tells the agent to check the project's htmx major version first — htmx 4 changed attribute inheritance, 4xx/5xx swapping and what the hx-disable attribute does.

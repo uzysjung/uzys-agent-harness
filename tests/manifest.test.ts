@@ -26,23 +26,17 @@ describe("resolveRules", () => {
 
 describe("buildManifest", () => {
   // ADR-090 (#452) — ECC 폴백 에이전트 축이 은퇴로 비었고(그 계약의 표본은 스킬 쪽 C2 테스트가
-  // 이어받는다), 그 자리에 **트랙 조건부 강등**이 들어왔다. 두 에이전트는 전 트랙 상주였는데
+  // 이어받는다), 그 자리에 **트랙 조건부 강등**이 들어왔다. 이 에이전트는 전 트랙 상주였는데
   // 도메인을 안 고른 설치자에게는 열릴 일이 없어 descriptor 만 물고 있었다.
-  it("data-analyst · strategist: 도메인 트랙에만 깔린다 (ADR-090 강등)", () => {
+  it("data-analyst: 도메인 트랙에만 깔린다 (ADR-090 강등)", () => {
     const entry = (id: string) =>
       buildManifest({ tracks: [...TRACKS] }).find((e) => e.source === `agents/${id}.md`);
     const da = entry("data-analyst");
-    const st = entry("strategist");
     expect(da, "data-analyst 가 manifest 에 없다").toBeDefined();
-    expect(st, "strategist 가 manifest 에 없다").toBeDefined();
 
     expect(da?.applies({ tracks: ["data"] })).toBe(true);
     expect(da?.applies({ tracks: ["full"] })).toBe(true);
     expect(da?.applies({ tracks: ["tooling"] })).toBe(false);
-
-    expect(st?.applies({ tracks: ["executive"] })).toBe(true);
-    expect(st?.applies({ tracks: ["full"] })).toBe(true);
-    expect(st?.applies({ tracks: ["tooling"] })).toBe(false);
 
     // 전 트랙 축이 통째로 죽지는 않았다 — 같은 조회로 reviewer 는 어느 트랙에나 깔린다.
     const rv = entry("reviewer");

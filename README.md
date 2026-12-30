@@ -128,8 +128,7 @@ A track is a preset for what you're building.
 | Python data work (DuckDB, PySide6) | `data` |
 | Bash and Markdown tooling | `tooling` |
 | All of the dev tracks above | `full` |
-| Proposals and decks (document skills are Claude Code only and need Python, LibreOffice, and Poppler) | `executive` |
-| PM work or marketing (common setup only, nothing specialized yet) | `project-management` · `growth-marketing` |
+| Proposals, decks, and other non-development work (document skills are Claude Code only and need Python, LibreOffice, and Poppler) | `executive` |
 
 Every track gets the working principles and core skills. The track only pre-checks the stack skills, MCP servers, and plugins that fit. You can change any of them (`--with` / `--without`) or pick more than one track. Details: [docs/TRACKS.md](docs/TRACKS.md).
 
