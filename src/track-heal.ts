@@ -20,7 +20,7 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hashContent, type InstallLog } from "./install-log.js";
-import { buildAssetSpec, buildManifest } from "./manifest.js";
+import { buildAssetSpec, buildManifest, retiredTrackTargets } from "./manifest.js";
 import { DEFAULT_OPTIONS, isTrack, type Track } from "./types.js";
 
 const META_FILE = ".claude/.installed-tracks";
@@ -39,12 +39,13 @@ export function memoTargets(
   };
 }
 
-/** claude 자리(파일 자산 · 번들 스킬 디렉터리)에 트랙이 가져오는 대상 — manifest 렌더(프로젝트 상대). */
+/** claude 자리(파일 자산 · 번들 스킬 디렉터리)에 트랙이 가져오는 대상 — manifest 렌더 + 은퇴 전에 가져오던 자리(프로젝트 상대). */
 export const claudeTargets = memoTargets((tracks) => {
   const spec = buildAssetSpec({ tracks, options: DEFAULT_OPTIONS });
-  return buildManifest(spec)
+  const now = buildManifest(spec)
     .filter((e) => e.applies(spec) && (e.type === "file" || e.target.startsWith(".claude/skills/")))
     .map((e) => e.target);
+  return [...now, ...retiredTrackTargets(tracks)];
 });
 
 /** 기록된 claude 자리 경로(프로젝트 상대) — 파일과 스킬 디렉터리. */

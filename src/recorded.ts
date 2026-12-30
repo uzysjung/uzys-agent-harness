@@ -36,7 +36,7 @@ import { linksToProjectSharedSkill } from "./foreign-slot.js";
 import { listFilesRecursive } from "./fs-ops.js";
 import { type InstallLog, installedClis, POLICY_DIRS } from "./install-log.js";
 import type { FileKind, Recorded } from "./judge.js";
-import { buildManifest, RETIRED_PATHS } from "./manifest.js";
+import { buildManifest, RETIRED_PATHS, retiredTrackTargets } from "./manifest.js";
 import { CLI_BASES, type CliBase, isTrack } from "./types.js";
 
 export type { Recorded } from "./judge.js";
@@ -111,7 +111,9 @@ export function recordedTrackTargets(log: InstallLog): (path: string) => boolean
   // manifest 는 모든 항목을 `applies` 술어와 함께 낸다 — 기록 트랙에 걸리는 것만 대상이다
   const entries = buildManifest(spec).filter((e) => e.applies(spec));
   const templates = join(resolveBundleRoot(), "templates");
+  const retired = retiredTrackTargets(spec.tracks); // 은퇴했어도 그 트랙이 깔던 자리다(ADR-129)
   return (path) =>
+    retired.includes(path) ||
     entries.some((e) =>
       e.type === "dir"
         ? path.startsWith(`${e.target}/`) &&
@@ -132,7 +134,7 @@ export function recordedTrackSpots(log: InstallLog): string[] {
     selectedInternalSkills: INTERNAL_BUNDLED_SKILL_IDS,
   };
   const templates = join(resolveBundleRoot(), "templates");
-  const out: string[] = [];
+  const out: string[] = retiredTrackTargets(spec.tracks);
   for (const e of buildManifest(spec)) {
     if (!e.applies(spec) || !e.target.startsWith(CLAUDE_DIR)) continue;
     if (e.type === "file") out.push(e.target);

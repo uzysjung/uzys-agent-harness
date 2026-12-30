@@ -25,7 +25,7 @@ See the [README](../README.md) for the overview, the [usage guide](USAGE.md) for
 
 "Dev tracks" below means the first eleven. `executive` is the business track: it gets the common rules and the all-track skills, and no development tooling.
 
-`project-management` and `growth-marketing` are no longer offered, because neither ever installed anything of its own. For that work pick `executive`: the same common setup plus the document skills. If you already installed one of them, nothing changes: `update`, `install --track`, and `uninstall --track` still accept the name.
+`project-management` and `growth-marketing` are no longer offered, because neither installs anything of its own. For that work pick `executive`: the same common setup plus the document skills. If you already installed one of them, nothing changes: `update`, `install --track`, and `uninstall --track` still accept the name.
 
 ---
 

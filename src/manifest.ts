@@ -224,8 +224,7 @@ export const RETIRED_AGENTS: ReadonlyArray<{ id: string; instead: string }> = [
   // ADR-129 (#1128) — 제안서 10회 동안 한 번도 불리지 않았고, 문서 스킬은 매번 세션이 직접 불렀다.
   {
     id: "strategist",
-    instead:
-      "제안서 · 발표 자료 · 표는 Claude 가 문서 스킬(pptx · docx · xlsx · pdf)로 직접 만든다",
+    instead: "제안서 · 발표 자료 · 표는 문서 스킬이 맡는다(`--with anthropic-document-skills`)",
   },
 ];
 
@@ -238,13 +237,13 @@ export const RETIRED_AGENTS: ReadonlyArray<{ id: string; instead: string }> = [
  * 하던 회수가 사라진다. 이 목록의 경로는 "기록 있음 · sha 없음" 으로 읽혀 `backup+remove` 로 치워진다(옛 스캔 sha 는
  * 하네스 내용의 증거가 아니므로 설치자가 같은 이름으로 쓴 파일이어도 바이트는 백업에 남는다).
  *
- * **은퇴시키면 여기에 더한다.** writer 가 쓴 기록(`records: "writer"`)만 있으면 그 기록으로 치울 수 있지만, 옛 판에서 곧장
- * 올라오는 설치본은 이 목록이 없으면 은퇴한 파일을 설치자 것으로 읽어 말없이 남긴다. 값은 하나다 — writer 기록이 있는 설치본에서도
- * 고치지 않은 파일의 백업이 하나 남는다(잃는 것은 없고, 이름을 불러 쓰던 설치자는 그 백업으로 되살린다. ADR-129).
+ * **닫힌 목록이다.** 옛 판(디스크 스캔 로그) 전용이다. 새 판이 로그를 쓰기 시작한 뒤(`records: "writer"`)의 은퇴는
+ * 여기에 더하지 않는다 — 이 목록은 트랙을 보지 않아서, 하네스가 깐 적 없는 설치자의 같은 이름 파일까지 치운다. 그 뒤의 은퇴는
+ * 깔던 트랙과 함께 `RETIRED_TRACK_AGENTS` 에 적는다(ADR-129).
  *
  * 범위 = `pruneOrphans` 가 회수하던 `.claude/{rules,agents,commands/uzys,hooks}`(확장자는 `POLICY_DIRS` 그대로).
  * 출처 = `git log --diff-filter=DR --name-status -- templates/rules templates/agents templates/hooks templates/commands`
- * 중 그 범위 · 확장자이고 지금 템플릿에 없는 것 45개(이름 변경 0, 2026-09-27) + `agents/strategist.md`(2026-12-30). 스킬은 범위 밖이다 — 스킬 은퇴는 안내만
+ * 중 그 범위 · 확장자이고 지금 템플릿에 없는 것 45개(이름 변경 0, 2026-09-27). 스킬은 범위 밖이다 — 스킬 은퇴는 안내만
  * 한다(`RETIRED_SKILL_IDS`). 다른 CLI 경로는 옛 스캔 필드에 없다(그쪽은 쓰는 순간 적는 `externalFiles` 뿐이다).
  */
 export const RETIRED_PATHS: ReadonlyArray<string> = [
@@ -272,13 +271,12 @@ export const RETIRED_PATHS: ReadonlyArray<string> = [
   "rules/seo.md",
   "rules/shadcn.md",
   "rules/tauri.md",
-  // agents (6)
+  // agents (5)
   "agents/build-error-resolver.md",
   "agents/code-reviewer.md",
   "agents/plan-checker.md",
   "agents/security-reviewer.md",
   "agents/silent-failure-hunter.md",
-  "agents/strategist.md",
   // commands/uzys (7)
   "commands/uzys/auto.md",
   "commands/uzys/build.md",
@@ -323,12 +321,31 @@ export const RETIRED_HOOK_WIRING_REFS: ReadonlyArray<string> = [
 ];
 
 /**
- * 은퇴 판정용 에이전트 id — `RETIRED_PATHS` 에서 derive 한다(은퇴 목록이 둘로 갈라지지 않게). 대안 문구는
- * `RETIRED_AGENTS` 가 갖고, 두 목록의 id 가 같은지는 `tests/recorded.test.ts` 가 문다.
+ * 은퇴한 트랙 에이전트와 **깔던 트랙** (ADR-129). 새로 깔지 않지만, 기록은 깔던 때와 똑같이 읽는다 — 그 트랙이 기록된 설치본의 이 자리는
+ * 하네스 것이고(`update` · `uninstall` · `uninstall --track` 이 기록의 체크섬대로 치운다), 그 밖의 설치본에 있는 같은 이름의 파일은
+ * 하네스가 깐 적 없는 설치자 것이다. 트랙을 버리고 이름만 남기면 둘을 가를 수 없다.
  */
-export const RETIRED_AGENT_IDS: ReadonlyArray<string> = RETIRED_PATHS.filter((p) =>
-  p.startsWith("agents/"),
-).map((p) => p.slice("agents/".length).replace(/\.md$/, ""));
+const RETIRED_TRACK_AGENTS: ReadonlyArray<readonly [string, string]> = [
+  ["strategist", "executive|full"],
+];
+
+/** 이 트랙들이 예전에 깔았고 지금은 은퇴한 자리(프로젝트 상대) — manifest 로 "기록 트랙의 대상" 을 유도하는 곳이 함께 읽는다. */
+export function retiredTrackTargets(tracks: ReadonlyArray<Track>): string[] {
+  return RETIRED_TRACK_AGENTS.filter(([, pattern]) => anyTrack(tracks, pattern)).map(
+    ([id]) => `.claude/agents/${id}.md`,
+  );
+}
+
+/**
+ * 은퇴 판정용 에이전트 id — 은퇴 목록 둘(`RETIRED_PATHS` · `RETIRED_TRACK_AGENTS`)에서 derive 한다. 대안 문구는
+ * `RETIRED_AGENTS` 가 갖고, 두 쪽의 id 가 같은지는 `tests/recorded.test.ts` 가 문다.
+ */
+export const RETIRED_AGENT_IDS: ReadonlyArray<string> = [
+  ...RETIRED_PATHS.filter((p) => p.startsWith("agents/")).map((p) =>
+    p.slice("agents/".length).replace(/\.md$/, ""),
+  ),
+  ...RETIRED_TRACK_AGENTS.map(([id]) => id),
+];
 
 /**
  * Hooks installed for every project (parity with setup-harness.sh L815-826).

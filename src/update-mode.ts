@@ -727,11 +727,11 @@ export function runUpdateMode(
   //      만든 자동 생성물이라 회수했지만, 에이전트 파일은 사용자가 고쳤을 수 있고 update 시점에
   //      그것을 판정할 기준선이 없다. 그래서 말만 한다.
   // #884 — 두 판정 모두 claude 가 깔린 집합에서만 — 아니면 그 `.claude/agents/` 는 통째로 설치자 것이다(위 앵커 · 훅 판정과 같은 게이트)
-  report.retiredAgents = claudeManaged ? staleAgentFiles(claudeDir) : [];
+  report.retiredAgents = claudeManaged ? staleAgentFiles(projectDir) : [];
   // 3.7) 트랙에서 **강등된** 에이전트 (ADR-090 · #458). 같은 자리에 두는 이유는 사용자가 할 일이
   //      같아서다(지워도 된다). 판정 근거만 다르다 — 은퇴는 목록, 강등은 **이 설치본의 트랙**이다.
   report.demotedAgents = claudeManaged
-    ? demotedAgentFiles(claudeDir, installedTracks(projectDir))
+    ? demotedAgentFiles(projectDir, installedTracks(projectDir))
     : [];
 
   // 4) 외부 CLI 산출물 — v26.134.0 (R-3j-A · ADR-049).
@@ -1263,20 +1263,24 @@ function staleSkillDirs(
  * 카탈로그를 훑어서는 안 보인다. 열거하지 않는 것도 같다: 배선 SSOT 의 `RETIRED_AGENT_IDS` 를
  * 읽으므로 다음 은퇴에서 이 함수가 뒤처지지 않는다.
  */
-function staleAgentFiles(claudeDir: string): string[] {
-  return harnessAgentsOnDisk(claudeDir, RETIRED_AGENT_IDS);
+function staleAgentFiles(projectDir: string): string[] {
+  return harnessAgentsOnDisk(projectDir, RETIRED_AGENT_IDS);
 }
 
 /**
  * `ids` 중 디스크에 **하네스가 배포한 바이트 그대로** 남아 있는 에이전트. 이름만 보면 설치자가 같은 이름으로 쓴 자기 파일
- * (방금 제자리로 되돌려 준 것 포함)에 "지워도 된다" 고 말하게 된다(#1128). 여기까지 남은 파일은 기록에 없는 것뿐이고 — 기록에
- * 있으면 `pruneOrphans` 가 치웠다 — 기록 없이 깔던 판의 바이트는 지문이 다 안다(ADR-111).
+ * (방금 제자리로 되돌려 준 것 포함)에 "지워도 된다" 고 말하게 된다(#1128). 하네스 바이트인지는 기록의 체크섬이나 옛 판의
+ * 지문(ADR-111 — 기록 없이 깔던 판)이 안다. 기록에 있는데 남은 것은 `pruneOrphans` 가 건너뛴 자리다(폴더를 링크로 둔 설치본).
  */
-function harnessAgentsOnDisk(claudeDir: string, ids: ReadonlyArray<string>): string[] {
+function harnessAgentsOnDisk(projectDir: string, ids: ReadonlyArray<string>): string[] {
+  const log = readInstallLog(projectDir);
   return ids.filter((id) => {
-    const file = join(claudeDir, "agents", `${id}.md`);
+    const path = `.claude/agents/${id}.md`;
+    const file = join(projectDir, path);
     if (lstatSync(file, { throwIfNoEntry: false })?.isFile() !== true) return false;
-    return isLegacyHarnessFile(`.claude/agents/${id}.md`, hashContent(readFileSync(file, "utf8")));
+    const sha256 = hashContent(readFileSync(file, "utf8"));
+    const rec = recorded(log, path);
+    return (rec.state === "sha" && rec.sha256 === sha256) || isLegacyHarnessFile(path, sha256);
   });
 }
 
@@ -1290,11 +1294,11 @@ function harnessAgentsOnDisk(claudeDir: string, ids: ReadonlyArray<string>): str
  * **트랙을 모르면 아무 말도 하지 않는다.** install log 가 없는 레거시 설치본이 그쪽이고, 거기서
  * 추측으로 "지워도 된다"고 말하면 실제로 그 트랙의 자산인 파일을 지우게 만든다.
  */
-function demotedAgentFiles(claudeDir: string, tracks: ReadonlyArray<Track>): string[] {
+function demotedAgentFiles(projectDir: string, tracks: ReadonlyArray<Track>): string[] {
   if (tracks.length === 0) return [];
   const demoted = TRACK_AGENTS.filter(([, pattern]) => !anyTrack(tracks, pattern));
   return harnessAgentsOnDisk(
-    claudeDir,
+    projectDir,
     demoted.map(([id]) => id),
   );
 }
@@ -2557,7 +2561,7 @@ function pruneOrphans(
           ctx.projectDir,
           path,
           "retired from the harness",
-          { line: rec.state === "no-sha" ? LINES.retiredRemoved : line, recorded: rec.state },
+          { line, recorded: rec.state },
           backupAbs,
         ),
       );

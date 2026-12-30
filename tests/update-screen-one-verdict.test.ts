@@ -108,7 +108,7 @@ describe("#817 — update 화면은 파일마다 판정이 낸 줄을 말하고,
     // 디스크 — 백업 뒤 치웠다(바뀌지 않는다)
     expect(existsSync(abs(".claude/rules/database.md"))).toBe(false);
     expect(screen).toMatch(
-      /\.claude\/rules\/database\.md — retired from the harness — saved a copy, removed from live/,
+      /\.claude\/rules\/database\.md — retired from the harness — no checksum on record — saved a copy, removed from live/,
     );
     expect(screen).toMatch(/BACKUPS\s+1 file\(s\) saved before removing/);
     expect(screen).not.toContain("may not be your edits");
@@ -163,7 +163,7 @@ describe("#817 — update 화면은 파일마다 판정이 낸 줄을 말하고,
 
     expect(existsSync(abs(RETIRED))).toBe(false);
     expect(screen).toMatch(
-      /\.claude\/rules\/nextjs\.md — retired from the harness — saved a copy, removed from live/,
+      /\.claude\/rules\/nextjs\.md — retired from the harness — no checksum on record — saved a copy, removed from live/,
     );
     expect(screen).toMatch(/BACKUPS\s+1 file\(s\) saved before removing/);
     expect(screen).not.toContain("to keep your edits across updates");

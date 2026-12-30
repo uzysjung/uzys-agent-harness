@@ -1241,6 +1241,8 @@ describe("신규 자산 설치 (#283)", () => {
   });
 
   it("그 트랙을 고른 설치본에는 아무 말도 하지 않는다 — 같은 파일이 트랙에 따라 갈린다", () => {
+    // update 가 새로 쓴 뒤에도 하네스 바이트로 남아야 "안내하지 않는다" 가 트랙 판정의 결과가 된다
+    writeFileSync(join(templatesDir, "agents/data-analyst.md"), oldAgent("data-analyst"));
     const demotedOn = (track: string): string[] => {
       writeInstallLog(projectDir, {
         schemaVersion: 1,

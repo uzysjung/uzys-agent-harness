@@ -39,4 +39,10 @@ describe("트랙 고르기 화면", () => {
     expect(offered()).toContain("growth-marketing");
     expect(offered()).not.toContain("project-management");
   });
+
+  it("기록 없이 흔적으로 추천된 트랙도 보인다 — 체크된 채 안 보이면 고르지 않은 것이 깔린다", async () => {
+    const { defaultPrompts } = await import("../src/prompts.js");
+    await defaultPrompts.selectTracks(["growth-marketing"], STEP);
+    expect(offered()).toContain("growth-marketing");
+  });
 });
